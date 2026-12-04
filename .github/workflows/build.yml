@@ -44,7 +44,17 @@ jobs:
         run: |
           chmod +x gradlew
           set -o pipefail
-          if ! ./gradlew testDebugUnitTest --tests 'com.suso.miiptv.LogoGoldenTest' --tests 'com.suso.miiptv.SecureTest' --tests 'com.suso.miiptv.ParsingTest' --no-daemon -PbuildNumber=${{ github.run_number }} 2>&1 | tee test.log; then
+          run_tests() { ./gradlew testDebugUnitTest --tests 'com.suso.miiptv.LogoGoldenTest' --tests 'com.suso.miiptv.SecureTest' --tests 'com.suso.miiptv.ParsingTest' --no-daemon -PbuildNumber=${{ github.run_number }} 2>&1 | tee test.log; }
+          # Robolectric descarga Android de internet la primera vez; si esa descarga falla
+          # (MavenArtifactFetcher), no es un fallo de la app: se reintenta hasta dos veces.
+          ok=0
+          for intento in 1 2 3; do
+            if run_tests; then ok=1; break; fi
+            grep -q "MavenArtifactFetcher" test.log || break
+            echo "::warning::Falló la descarga de Robolectric (intento $intento); se reintenta"
+            sleep 20
+          done
+          if [ "$ok" != 1 ]; then
             grep -E "Han cambiado|ahora:|antes:|error:|e: " test.log | head -40 | while IFS= read -r l; do echo "::error::$l"; done
             exit 1
           fi
