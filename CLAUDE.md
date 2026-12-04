@@ -1,0 +1,91 @@
+# Pepino IPTV — notas para Claude
+
+Reproductor IPTV propio de Suso (paquete `com.suso.miiptv`) para Android TV, móvil y tablet.
+Kotlin + Jetpack Compose, reproductor Media3 (ExoPlayer) con decodificador ffmpeg.
+
+## Cómo trabajar con Suso
+
+- Responde siempre en **castellano**, corto y claro, sin jerga técnica innecesaria.
+- Si dice «dime qué te parece», «no hagas nada» o «antes de hacerlo dime»: solo opina, no cambies nada.
+  Un «¿qué te parece?» sobre un cambio pequeño suele querer decir que lo hagas.
+- Tras cada cambio subido, dile **qué versión instalar** (ver «Versiones») y qué ha cambiado, en pocas líneas.
+- Es muy sensible a que los **logos de canales** cambien sin querer: no toques `logos/`, `Logos.kt` ni
+  `LogoTone.kt` salvo que lo pida. Si un cambio puede afectarlos, avísale antes.
+- En la tele se usa con mando: cuida siempre el foco (dónde cae el cursor) y que nada se quede inaccesible.
+  En móvil y tablet, con el dedo. Muchas pantallas tienen comportamiento distinto con `Device.touch`.
+
+## Versiones y compilación (no hace falta compilar en el ordenador)
+
+- Repositorio: `jesusvprado-cmd/MI-IPTV` (público, para que funcione la actualización desde la app).
+- Cada push a `main` lanza el workflow **«Compilar APK»** (`.github/workflows/build.yml`): pruebas, compila,
+  firma y publica `MiIPTV.apk` en Releases. El número de ejecución N es la versión **1.N**, y los aparatos la
+  instalan con el actualizador de la app.
+- En otras ramas solo compila y prueba, sin publicar.
+- Ver cómo va: `gh run list -L1 -w build.yml` y `gh run watch <id> --exit-status`.
+- Si falla, los errores de compilación están en las anotaciones del check-run
+  (`gh api repos/jesusvprado-cmd/MI-IPTV/check-runs/<job-id>/annotations`).
+- Pruebas que corre el CI: `LogoGoldenTest`, `SecureTest`, `ParsingTest` (en `app/src/test`).
+- Firma: llave `app/pepino.p12` (cifrada). Su contraseña es el secreto de GitHub `SIGNING_PASSWORD`.
+  **Nunca** escribas la contraseña en el código, en commits ni en mensajes.
+- Cierres: cada versión publica `mapping.txt` en su release, para traducir las trazas del registro de errores
+  (la app está ofuscada con R8). Para versiones antiguas está el workflow «Mapa de errores» (`mapa.yml`).
+- Errores frecuentes al compilar: falta un import, o una API experimental sin `@OptIn(...)`.
+
+## Aparatos de Suso
+
+- **Mi Box 4 y Mi Box 3** (Android 9) en la tele: salida a 1080p 50 Hz. Prefiere el ajuste automático de
+  frecuencia **apagado** (lo activa a mano si hace falta). Poca potencia: cuidado con animaciones pesadas.
+- **Samsung Galaxy S23** (móvil) y **Redmi Pad SE** (tablet, Android 16).
+- Su hermano usa un **Chromecast con Google TV**.
+- Su lista es Xtream Codes por https. Tiene varias listas guardadas («Mis listas»).
+- Ningún aparato está rooteado.
+
+## Probar en los aparatos (adb por la wifi)
+
+Si Suso lo pide, se puede instalar y probar cada versión directamente:
+
+- adb en Windows: `winget install Google.PlatformTools`.
+- **Mi Box:** opciones de desarrollador › depuración USB activada; conectar con `adb connect <IP>:5555`
+  (la IP está en Ajustes › Red de la Mi Box).
+- **Móvil/tablet:** depuración inalámbrica; la primera vez `adb pair <IP>:<puerto>` con el código que enseña.
+- Instalar la última versión publicada:
+  `gh release download -R jesusvprado-cmd/MI-IPTV -p MiIPTV.apk --clobber` y `adb install -r MiIPTV.apk`.
+- Abrir la app: `adb shell monkey -p com.suso.miiptv 1`.
+- Mando: `adb shell input keyevent DPAD_UP|DPAD_DOWN|DPAD_LEFT|DPAD_RIGHT|DPAD_CENTER|BACK`.
+- Captura: `adb exec-out screencap -p > captura.png` (y mírala).
+- Cierres: `adb logcat -d -b crash` o el registro de la app (Ajustes › Registro de errores).
+- No desinstales la app ni borres sus datos sin preguntar: perdería la lista, favoritos y ajustes.
+
+## Mapa del código (`app/src/main/java/com/suso/miiptv/`)
+
+- `data/`
+  - `Repo.kt`: centro de datos (listas, categorías con orden propio, caché, guía).
+  - `Prefs.kt`: todos los ajustes; perfiles, favoritos, «Continuar viendo», listas guardadas.
+  - `XtreamSource.kt`, `M3uSource.kt`: lectura de listas. `Http.kt`: red, caché en disco, mensajes de error.
+  - `XmlTvGuide.kt`: guía XMLTV. `Secure.kt`: cifrado con la llave del aparato y de las copias.
+  - `Maintenance.kt`: registro de errores y copia de seguridad. `Sync.kt`: enviar ajustes por la wifi.
+  - `ReminderAlarms.kt`: avisos de la guía con la app cerrada. `Updater.kt`: actualizaciones desde GitHub.
+  - `Logos.kt`, `ChannelNames.kt`: logos de canales (delicado).
+- `ui/`: pantallas en Compose.
+  - `App.kt`, `MainScreen.kt`, `State.kt`: navegación.
+  - `HomeScreen.kt` (Inicio), `BrowseScreen.kt` (canales/pelis/series), `GuideScreen.kt` (guía),
+    `DetailScreens.kt` (fichas), `SearchScreen.kt`.
+  - `Settings*.kt` (ajustes), `CatOrderScreen.kt`, `HiddenCatsScreen.kt`, `SyncScreen.kt`.
+  - `ItemMenu.kt`: menú al mantener pulsado (categorías, «Continuar viendo»); en carátulas, solo favorito.
+  - `Components.kt`, `Theme.kt` (colores `C.*`, tamaños `Sz.*`), `Focus.kt` (foco con mando), `CatLabel.kt`.
+- `player/`: reproductor (`PlayerActivity`, `PlayerCtl`, `PlayerHolder`, pantallas y paneles).
+- `vpn/`: VPN propia de la app (WARP y WireGuard).
+
+## Decisiones ya tomadas (no deshacer sin preguntar)
+
+- Pulsación larga en una carátula o canal: solo añade/quita de favoritos (sin menú).
+- Carátula con el cursor: marco verde fino con línea oscura interior y título en verde.
+  Canales: solo aumento de tamaño, sin marco ni letra verde.
+- Guía con mando: ◀ corto retrocede una hora; ◀ mantenido vuelve al grupo abierto del menú.
+  Guía táctil: toda la parrilla se desliza a la vez con inercia; tocar el logo abre la programación en lista.
+- Episodios vistos: solo el tic verde, sin la palabra «visto».
+- Categorías: sin «Series» delante en Series, ni «Cine»/«Saga» en Películas; mayúsculas convertidas a
+  mayúscula inicial respetando siglas.
+- Ordenar categorías en el móvil: tocar una y después tocar el sitio donde va.
+- Descargar películas para ver sin conexión: descartado.
+- Pepino+ (versión con AllDebrid): descartado; solo se mantiene Pepino IPTV.
