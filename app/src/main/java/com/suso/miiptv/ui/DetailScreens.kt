@@ -711,6 +711,7 @@ private fun SeasonRow(season: Int, count: Int, expanded: Boolean, onClick: () ->
             .fillMaxWidth()
             .memFocus("season_$season") { focused = it }
             .tvClick(onClick = onClick)
+            .focusVeil(focused)
             .padding(end = 12.dp, top = 9.dp, bottom = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -735,6 +736,7 @@ private fun SeasonWatchedRow(season: Int, allWatched: Boolean, onClick: () -> Un
             .padding(start = 26.dp)
             .memFocus("season_watched_$season") { focused = it }
             .tvClick(onClick = onClick)
+            .focusVeil(focused)
             .padding(end = 12.dp, top = 7.dp, bottom = 7.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -758,6 +760,7 @@ private fun EpisodeRow(ep: Episode, progress: Prefs.Progress?, focusKey: String,
             .padding(start = 26.dp)
             .memFocus(focusKey) { focused = it }
             .tvClick(onLongClick = onLong, onClick = onClick)
+            .focusVeil(focused)
             .padding(end = 12.dp, top = 9.dp, bottom = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

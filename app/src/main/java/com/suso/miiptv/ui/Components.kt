@@ -140,6 +140,7 @@ fun TvButton(
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
             .memFocus(focusKey) { focused = it }
             .tvClick(onClick = onClick)
+            .then(if (vertical) Modifier.focusVeil(focused) else Modifier)
             .height(46.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -157,13 +158,19 @@ fun TvButton(
     }
 }
 
-/** Línea verde vertical que marca dónde está el cursor en los menús que bajan (ocupa siempre 10 dp de ancho). */
+/**
+ * Margen a la izquierda de las opciones de los menús que bajan (antes llevaba la línea verde del cursor;
+ * ahora el cursor se marca con [focusVeil], el recuadro gris tenue de Pepino+).
+ */
 @Composable
+@Suppress("UNUSED_PARAMETER")
 fun FocusBar(active: Boolean, height: androidx.compose.ui.unit.Dp = 26.dp, color: Color = C.greenSoft) {
-    val bar = if (active) 3.dp else 0.dp
-    Box(Modifier.width(bar).height(height).clip(RoundedCornerShape(2.dp)).background(color))
-    Spacer(Modifier.width(10.dp - bar))
+    Spacer(Modifier.width(14.dp))
 }
+
+/** Recuadro gris tenue y redondeado detrás de la opción con el cursor (como en Ajustes y en el menú de arriba). */
+fun Modifier.focusVeil(on: Boolean, radius: androidx.compose.ui.unit.Dp = 10.dp): Modifier =
+    background(if (on) C.focusFill else Color.Transparent, RoundedCornerShape(radius))
 
 /** Aumento de la carátula con el cursor (antes 1,08 con marco verde). */
 const val POSTER_FOCUS_SCALE = 1.15f

@@ -52,10 +52,18 @@ import com.suso.miiptv.ui.ChannelLogoImage
 import com.suso.miiptv.data.Repo
 import com.suso.miiptv.ui.C
 import com.suso.miiptv.ui.tvClick
+import com.suso.miiptv.ui.focusVeil
 import com.suso.miiptv.vpn.VpnManager
 import kotlinx.coroutines.delay
 
 // Paneles del reproductor: lista de canales, opciones (audio, subtítulos, imagen), teclado numérico y otros reproductores.
+
+/**
+ * «Atrás» con un panel abierto: se cierra al soltar la tecla (al pulsarla solo se retiene). Antes Android quitaba
+ * el cursor del panel con el primer «atrás» y el panel se quedaba a la vista sin responder.
+ */
+private fun closesPanel(e: androidx.compose.ui.input.key.KeyEvent): Boolean =
+    e.key == Key.Back && e.type == KeyEventType.KeyUp
 
 /** Lista lateral de canales (flecha izquierda en directo). */
 @Composable
@@ -67,11 +75,17 @@ internal fun ChannelListPanel(ctl: PlayerCtl, onPick: (Int) -> Unit, onClose: ()
             .width(400.dp)
             .background(Color(0xF00A0A0A))
             .onPreviewKeyEvent { e ->
-                if (e.type == KeyEventType.KeyDown && e.key == Key.DirectionRight) {
-                    onClose()
-                    true
-                } else {
-                    false
+                when {
+                    closesPanel(e) -> {
+                        onClose()
+                        true
+                    }
+                    e.key == Key.Back -> true
+                    e.type == KeyEventType.KeyDown && e.key == Key.DirectionRight -> {
+                        onClose()
+                        true
+                    }
+                    else -> false
                 }
             }
     ) {
@@ -165,11 +179,17 @@ internal fun OptionsPanel(
             .width(380.dp)
             .background(Color(0xF00A0A0A))
             .onPreviewKeyEvent { e ->
-                if (e.type == KeyEventType.KeyDown && e.key == Key.DirectionLeft) {
-                    onClose()
-                    true
-                } else {
-                    false
+                when {
+                    closesPanel(e) -> {
+                        onClose()
+                        true
+                    }
+                    e.key == Key.Back -> true
+                    e.type == KeyEventType.KeyDown && e.key == Key.DirectionLeft -> {
+                        onClose()
+                        true
+                    }
+                    else -> false
                 }
             }
             .verticalScroll(rememberScrollState())
@@ -315,6 +335,7 @@ internal fun TrackRow(label: String, selected: Boolean, requestFocus: Boolean, o
             .focusRequester(fr)
             .onFocusChanged { focused = it.isFocused }
             .tvClick(onClick = onClick)
+            .focusVeil(focused)
             .padding(end = 10.dp, top = 10.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

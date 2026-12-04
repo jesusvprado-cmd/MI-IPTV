@@ -60,6 +60,19 @@ class ParsingTest {
     fun tearDown() = server.shutdown()
 
     @Test
+    fun episodiosSinNumero() {
+        fun ep(id: String, n: Int) = com.suso.miiptv.data.Episode(id, 1, n, "T$id", null, null, null, "u$id")
+        // Todos a 0: se numeran en el orden en que vienen.
+        val ceros = com.suso.miiptv.data.numberEpisodes(listOf(ep("a", 0), ep("b", 0), ep("c", 0)))
+        assertEquals(listOf("a", "b", "c"), ceros.map { it.id })
+        assertEquals(listOf(1, 2, 3), ceros.map { it.number })
+        // Números buenos: se respetan y se ordenan.
+        val bien = com.suso.miiptv.data.numberEpisodes(listOf(ep("b", 2), ep("a", 1), ep("c", 3)))
+        assertEquals(listOf("a", "b", "c"), bien.map { it.id })
+        assertEquals(listOf(1, 2, 3), bien.map { it.number })
+    }
+
+    @Test
     fun listaM3u() = runBlocking {
         val src = M3uSource(Config("m3u", m3uUrl = server.url("/lista.m3u").toString()))
         val liveCats = src.categories(Kind.LIVE).map { it.name }

@@ -161,7 +161,10 @@ class XtreamSource(private val cfg: Config) : Source {
         fun addEp(e: JSONObject, seasonKey: Int?) {
             val id = e.str("id") ?: return
             val season = e.str("season")?.toIntOrNull() ?: seasonKey ?: 1
-            val num = e.str("episode_num")?.toIntOrNull() ?: 0
+            // Algunos proveedores mandan el número a 0 o vacío: se saca del título («S01E02») o, si no, del orden.
+            val num = e.str("episode_num")?.toIntOrNull()?.takeIf { it > 0 }
+                ?: e.str("title")?.let { EP_IN_TITLE.find(it)?.groupValues?.get(1)?.toIntOrNull() }
+                ?: 0
             val ei = e.optJSONObject("info")
             val ext = e.str("container_extension") ?: "mp4"
             val dur = ei?.str("duration_secs")?.toLongOrNull()?.takeIf { it > 0 }?.let { fmtDuration(it) }
@@ -216,7 +219,7 @@ class XtreamSource(private val cfg: Config) : Source {
             backdrop = info.firstStr("backdrop_path"),
             cast = info.str("cast"),
             rating = info.str("rating") ?: item.rating,
-            seasons = seasons.entries.map { it.key to it.value.sortedBy { e -> e.number } },
+            seasons = seasons.entries.map { it.key to numberEpisodes(it.value) },
         )
     }
 
@@ -327,4 +330,18 @@ class XtreamSource(private val cfg: Config) : Source {
         Kind.MOVIE -> "$base/movie/$u/$p/${item.id}.${item.ext ?: "mp4"}"
         Kind.SERIES -> ""
     }
+}
+
+/** «S01E02», «s1 e2», «1x02»: número de episodio dentro del título. */
+private val EP_IN_TITLE = Regex("""(?i)(?:\bS\d{1,2}\s*E|\b\d{1,2}x)(\d{1,3})\b""")
+
+/**
+ * Episodios de una temporada en orden. Si el proveedor no da números (todos a 0) o los repite,
+ * se numeran 1, 2, 3… en el orden en que vienen.
+ */
+internal fun numberEpisodes(eps: List<Episode>): List<Episode> {
+    val sorted = eps.sortedBy { it.number }
+    val nums = sorted.map { it.number }
+    val usable = nums.all { it > 0 } && nums.toSet().size == nums.size
+    return if (usable) sorted else eps.mapIndexed { i, e -> e.copy(number = i + 1) }
 }

@@ -229,7 +229,8 @@ private fun MenuOption(
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
             .memFocus(focusKey) { focused = it }
             .tvClick { onClick() }
-            .padding(vertical = 9.dp),
+            .focusVeil(focused)
+            .padding(end = 12.dp, top = 9.dp, bottom = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         FocusBar(focused, height = 20.dp)

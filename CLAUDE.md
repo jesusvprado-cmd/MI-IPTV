@@ -90,7 +90,8 @@ Si Suso lo pide, se puede instalar y probar cada versión directamente:
   Guía táctil: toda la parrilla se desliza a la vez con inercia; tocar el logo abre la programación en lista.
 - Menús con el aspecto de Pepino+: la opción resaltada (menú de arriba, menú de Ajustes, categorías) lleva un
   recuadro redondeado tenue detrás (`C.focusFill`) y texto en verde, sin raya verde a la izquierda; sin línea
-  bajo el menú de arriba.
+  bajo el menú de arriba. Igual en temporadas, episodios, botones en columna, menú de mantener pulsado y pistas
+  del reproductor (`Modifier.focusVeil`; `FocusBar` ya solo deja el margen).
 - Episodios vistos: solo el tic verde, sin la palabra «visto».
 - Categorías: sin «Series» delante en Series, ni «Cine»/«Saga» en Películas; mayúsculas convertidas a
   mayúscula inicial respetando siglas.

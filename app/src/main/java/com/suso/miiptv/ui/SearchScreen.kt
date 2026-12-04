@@ -22,6 +22,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
@@ -33,6 +36,7 @@ import kotlinx.coroutines.delay
 @Composable
 fun SearchScreen() {
     val kb = LocalSoftwareKeyboardController.current
+    val fm = androidx.compose.ui.platform.LocalFocusManager.current
     val dv = Repo.dataVersion
     var q by remember { mutableStateOf(UiState.searchQuery) }
     var res by remember { mutableStateOf<SearchResult?>(null) }
@@ -88,7 +92,11 @@ fun SearchScreen() {
                 }) else null,
                 shape = if (touch) androidx.compose.foundation.shape.RoundedCornerShape(28.dp) else OutlinedTextFieldDefaults.shape,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions(onSearch = { kb?.hide() }),
+                // Con el mando, «buscar» en el teclado lleva directamente a los resultados.
+                keyboardActions = KeyboardActions(onSearch = {
+                    kb?.hide()
+                    if (!touch) fm.moveFocus(androidx.compose.ui.focus.FocusDirection.Down)
+                }),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = C.gold,
                     unfocusedBorderColor = C.fieldBorder,
@@ -97,6 +105,20 @@ fun SearchScreen() {
                 modifier = Modifier
                     .padding(start = gap)
                     .weight(1f)
+                    // Con el mando, ▼ y ▲ salen de la caja (a los resultados y al menú de arriba):
+                    // el cuadro de texto se los quedaba para mover el cursor de la letra y no había forma de salir.
+                    .then(if (touch) Modifier else Modifier.onPreviewKeyEvent { e ->
+                        val dir = when (e.key) {
+                            androidx.compose.ui.input.key.Key.DirectionDown -> androidx.compose.ui.focus.FocusDirection.Down
+                            androidx.compose.ui.input.key.Key.DirectionUp -> androidx.compose.ui.focus.FocusDirection.Up
+                            else -> return@onPreviewKeyEvent false
+                        }
+                        if (e.type == androidx.compose.ui.input.key.KeyEventType.KeyDown) {
+                            kb?.hide()
+                            fm.moveFocus(dir)
+                        }
+                        true
+                    })
                     .memFocus("search_field"),
             )
           }

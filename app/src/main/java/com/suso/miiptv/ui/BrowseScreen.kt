@@ -169,6 +169,9 @@ fun BrowseScreen(kind: Kind) {
         val rail: @Composable (Modifier) -> Unit = { railMod -> LazyColumn(
                 state = st.cats,
                 modifier = railMod.width(railWidth(narrow)).fillMaxHeight()
+                    // Al entrar en la lista (p. ej. ▼ desde el menú de arriba), el cursor va a la categoría abierta;
+                    // antes caía en la primera («Favoritos») y, al pasar por encima, esa se abría sola.
+                    .focusProperties { enter = { st.catReqs[sel].orDefault() } }
                     .onFocusChanged { catsFocused = it.hasFocus },
                 contentPadding = PaddingValues(start = if (narrow) 6.dp else 22.dp, end = 6.dp, top = 14.dp, bottom = 24.dp),
             ) {
