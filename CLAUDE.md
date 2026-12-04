@@ -79,7 +79,8 @@ Si Suso lo pide, se puede instalar y probar cada versión directamente:
 ## Decisiones ya tomadas (no deshacer sin preguntar)
 
 - Pulsación larga en una carátula o canal: solo añade/quita de favoritos (sin menú).
-- Carátula con el cursor: marco verde fino con línea oscura interior y título en verde.
+- Carátula con el cursor (como en Pepino+): sin marco, crece bastante (`POSTER_FOCUS_SCALE`) y título en verde.
+- Menú de arriba: solo el logo, sin el nombre «Pepino IPTV».
   Canales: solo aumento de tamaño, sin marco ni letra verde.
 - Guía con mando: ◀ corto retrocede una hora; ◀ mantenido vuelve al grupo abierto del menú.
   Guía táctil: toda la parrilla se desliza a la vez con inercia; tocar el logo abre la programación en lista.

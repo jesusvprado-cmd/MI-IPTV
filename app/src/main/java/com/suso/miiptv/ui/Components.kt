@@ -39,6 +39,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
@@ -164,6 +165,9 @@ fun FocusBar(active: Boolean, height: androidx.compose.ui.unit.Dp = 26.dp, color
     Spacer(Modifier.width(10.dp - bar))
 }
 
+/** Aumento de la carátula con el cursor (antes 1,08 con marco verde). */
+const val POSTER_FOCUS_SCALE = 1.15f
+
 /** Carátula vertical de película o serie. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -182,15 +186,18 @@ fun PosterCard(
 ) {
     var focused by remember { mutableStateOf(false) }
     var loaded by remember(image) { mutableStateOf(false) }
-    val scale by animateFloatAsState(if (focused) 1.08f else 1f, Motion.focusSpec(), label = "poster")
-    val borderA by animateFloatAsState(if (focused) 1f else 0f, Motion.focusSpec(), label = "pb")
+    // Como en Pepino+: sin marco; la carátula con el cursor crece bastante (con su título) y queda por encima de las vecinas.
+    val scale by animateFloatAsState(if (focused) POSTER_FOCUS_SCALE else 1f, Motion.focusSpec(), label = "poster")
     val shape = RoundedCornerShape(8.dp)
-    Column(modifier) {
+    Column(
+        modifier
+            .zIndex(if (focused) 1f else 0f)
+            .graphicsLayer { scaleX = scale; scaleY = scale },
+    ) {
         Box(
             Modifier
                 .fillMaxWidth()
                 .aspectRatio(2f / 3f)
-                .graphicsLayer { scaleX = scale; scaleY = scale }
                 .memFocus(focusKey) {
                     focused = it
                     if (it && image != null) Ambient.image = image
@@ -199,10 +206,6 @@ fun PosterCard(
                 .tvClick(onLong, onClick)
                 .clip(shape)
                 .background(C.card)
-                // Cursor: marco fino en el verde claro de la app, con una línea oscura por dentro para que también
-                // se distinga sobre las carátulas claras (el marco anterior, verde a blanco, se perdía en ellas).
-                .border(2.dp, C.gold.copy(alpha = borderA), shape)
-                .border(3.dp, Color.Black.copy(alpha = 0.6f * borderA), shape)
         ) {
             if (image != null) {
                 if (!loaded) Box(Modifier.fillMaxSize().shimmer(RoundedCornerShape(0.dp)))

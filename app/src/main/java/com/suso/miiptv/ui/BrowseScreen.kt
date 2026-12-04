@@ -94,7 +94,9 @@ fun BrowseScreen(kind: Kind) {
             val chips = com.suso.miiptv.data.Device.touch && (maxWidth < 600.dp || maxHeight > maxWidth)
             val narrowRail = maxWidth < 700.dp
             Row(Modifier.fillMaxSize()) {
-                if (!chips) Spacer(Modifier.width(railWidth(narrowRail)))
+                // Con mando, las categorías van por encima (no ocupan sitio): solo el margen de la cuadrícula.
+                val overlay = !chips && !narrowRail && !com.suso.miiptv.data.Device.touch
+                if (!chips) Spacer(Modifier.width(if (overlay) 30.dp else railWidth(narrowRail)))
                 Box(Modifier.weight(1f).fillMaxHeight()) { SkeletonGrid(kind) }
             }
         }
@@ -158,11 +160,16 @@ fun BrowseScreen(kind: Kind) {
         // Móvil, o tablet en vertical: categorías en una fila deslizable arriba en vez de la columna de la izquierda
         // (así la cuadrícula usa todo el ancho).
         val chips = com.suso.miiptv.data.Device.touch && (maxWidth < 600.dp || maxHeight > maxWidth)
-        Row(Modifier.fillMaxSize()) {
-            if (!chips) LazyColumn(
+        // Películas y Series con mando: la cuadrícula ocupa todo el ancho y las categorías solo aparecen, por encima,
+        // con el cursor en ellas (◀ desde la primera columna). Arriba queda el título de la categoría con una flecha.
+        val overlayRail = !chips && !narrow && kind != Kind.LIVE && !com.suso.miiptv.data.Device.touch
+        val rail: @Composable (Modifier) -> Unit = { railMod -> LazyColumn(
                 state = st.cats,
-                modifier = Modifier.width(railWidth(narrow)).fillMaxHeight()
-                    .onFocusChanged { catsFocused = it.hasFocus },
+                modifier = railMod.width(railWidth(narrow)).fillMaxHeight()
+                    .onFocusChanged { catsFocused = it.hasFocus }
+                    // ▼ desde el menú de arriba con las categorías escondidas: a las carátulas, no a la lista invisible.
+                    .focusProperties { enter = { d -> if (overlayRail && d == FocusDirection.Down) gridTarget() else FocusRequester.Default } }
+                    .focusGroup(),
                 contentPadding = PaddingValues(start = if (narrow) 6.dp else 22.dp, end = 6.dp, top = 14.dp, bottom = 24.dp),
             ) {
                 val ck = uniqueKeys(allCats) { it.id }
@@ -186,9 +193,25 @@ fun BrowseScreen(kind: Kind) {
                     }
                     }
                 }
-            }
-            Column(Modifier.weight(1f).fillMaxHeight()) {
+            } }
+        Box(Modifier.fillMaxSize()) {
+        Row(Modifier.fillMaxSize()) {
+            if (!chips && !overlayRail) rail(Modifier)
+            Column(Modifier.weight(1f).fillMaxHeight().then(if (overlayRail) Modifier.padding(start = 30.dp) else Modifier)) {
                 if (chips) CategoryChips(allCats, sel, kind) { id -> st.selected = id }
+                if (overlayRail) {
+                    val selName = allCats.firstOrNull { it.id == sel }?.let { catLabel(it.name, kind) } ?: ""
+                    val n = content?.size
+                    Row(Modifier.padding(start = 10.dp, top = 14.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                        Text("‹", color = C.textInactive, fontSize = Sz.sub, fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.width(12.dp))
+                        Text(selName, color = Color.White, fontSize = Sz.sub, fontWeight = FontWeight.Bold, maxLines = 1)
+                        if (n != null && n > 0) Text(
+                            "  ·  $n " + if (kind == Kind.MOVIE) (if (n == 1) "película" else "películas") else (if (n == 1) "serie" else "series"),
+                            color = C.textFaint, fontSize = Sz.body, maxLines = 1,
+                        )
+                    }
+                }
                 if (kind == Kind.LIVE && !narrow && !com.suso.miiptv.data.Device.touch) LiveHeader(st.focused) // en táctil, sin previsualización: más sitio para los canales
                 val its = content
                 val ie = contentErr
@@ -312,6 +335,25 @@ fun BrowseScreen(kind: Kind) {
                 }
             }
         }
+        if (overlayRail) {
+            // Lista de categorías por encima de las carátulas: siempre está (para que ◀ llegue a ella), pero solo se ve
+            // con el cursor dentro. Fundido sencillo, sin mover la cuadrícula (ligero para la Mi Box).
+            val railA by androidx.compose.animation.core.animateFloatAsState(
+                if (catsFocused) 1f else 0f, Motion.focusSpec(), label = "rail",
+            )
+            Box(
+                Modifier
+                    .width(railWidth(narrow) + 70.dp)
+                    .fillMaxHeight()
+                    .graphicsLayer { alpha = railA }
+                    .background(
+                        androidx.compose.ui.graphics.Brush.horizontalGradient(
+                            0f to C.bg, 0.78f to C.bg.copy(alpha = 0.97f), 1f to Color.Transparent,
+                        )
+                    ),
+            ) { rail(Modifier) }
+        }
+        }
     }
 }
 
@@ -381,7 +423,8 @@ internal fun gridSpec(kind: Kind, maxWidth: androidx.compose.ui.unit.Dp, maxHeig
         // Filas enteras que caben: 2 en la tele; en táctil según el alto (móvil 2 / 1, tablet 2-4).
         val rows = if (tvGrid) 2 else (maxHeight / 260.dp).toInt().coerceIn(1, 4)
         val titleH = 7.dp + (Sz.small.value * 1.5f * fontScale).dp + 4.dp
-        val h = (maxHeight - 12.dp - (titleH.value * rows).dp - (20 * (rows - 1)).dp - 8.dp) / rows
+        // En la tele, margen de arriba mayor (26 en vez de 14): la carátula con el cursor crece y no debe cortarse.
+        val h = (maxHeight - (if (tvGrid) 24.dp else 12.dp) - (titleH.value * rows).dp - (20 * (rows - 1)).dp - 8.dp) / rows
         val w = h * 2f / 3f
         val pads = if (tvGrid) 44.dp else touchPad * 2
         val n = ((maxWidth - pads + gapH) / (128.dp + gapH)).toInt().coerceAtLeast(1)
@@ -398,7 +441,7 @@ internal fun gridSpec(kind: Kind, maxWidth: androidx.compose.ui.unit.Dp, maxHeig
         else if (posterFit != null) GridCells.FixedSize(posterFit)
         else GridCells.Adaptive(if (kind == Kind.LIVE) (if (tvGrid) 92.dp else 112.dp) else 128.dp),
         padding = if (!tvGrid) PaddingValues(start = touchPad, end = touchPad, top = 12.dp, bottom = 40.dp)
-        else PaddingValues(start = 14.dp, end = 30.dp, top = 14.dp, bottom = 40.dp),
+        else PaddingValues(start = 14.dp, end = 30.dp, top = if (kind == Kind.LIVE) 14.dp else 26.dp, bottom = 40.dp),
         hArrangement = if (posterFit != null) Arrangement.spacedBy(gapH, androidx.compose.ui.Alignment.CenterHorizontally)
         else Arrangement.spacedBy(if (phoneGrid) 10.dp else if (compact) 14.dp else if (kind == Kind.LIVE) (if (tvGrid) 12.dp else 14.dp) else 18.dp),
         vGap = if (phoneGrid) 10.dp else if (kind == Kind.LIVE) (if (tvGrid) 12.dp else 14.dp) else 20.dp,

@@ -109,12 +109,8 @@ private fun TopBar(restoring: Boolean, compact: Boolean = false) {
                 .onFocusChanged { UiState.topBarFocused = it.hasFocus },
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            // Solo el logo, sin el nombre (como en Pepino+): el menú queda más despejado.
             Logo(34.dp)
-            Spacer(Modifier.width(10.dp))
-            androidx.compose.material3.Text(
-                BrandName(), color = androidx.compose.ui.graphics.Color.White, fontSize = Sz.sub,
-                fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold, maxLines = 1,
-            )
             Spacer(Modifier.width(12.dp))
             if (compact) Spacer(Modifier.weight(1f))
             if (!compact) Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
