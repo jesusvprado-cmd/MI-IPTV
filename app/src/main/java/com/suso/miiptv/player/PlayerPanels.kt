@@ -106,10 +106,11 @@ internal fun ChannelListPanel(ctl: PlayerCtl, onPick: (Int) -> Unit, onClose: ()
                         .focusRequester(fr)
                         .onFocusChanged { focused = it.isFocused }
                         .tvClick { onPick(i) }
-                        .clip(RoundedCornerShape(6.dp))
+                        // Como el resto de la app: gris tenue y texto verde con el cursor (antes, blanco brillante).
+                        .clip(RoundedCornerShape(10.dp))
                         .background(
                             when {
-                                focused -> Color.White
+                                focused -> C.focusFill
                                 i == ctl.index -> C.sel
                                 else -> Color.Transparent
                             }
@@ -118,7 +119,7 @@ internal fun ChannelListPanel(ctl: PlayerCtl, onPick: (Int) -> Unit, onClose: ()
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     val n = p.channel?.num?.takeIf { it > 0 } ?: (i + 1)
-                    Text("$n", color = if (focused) Color.Black else C.gold, fontSize = Sz.body, fontWeight = FontWeight.Bold, modifier = Modifier.width(48.dp))
+                    Text("$n", color = C.gold, fontSize = Sz.body, fontWeight = FontWeight.Bold, modifier = Modifier.width(48.dp))
                     val logo = remember(p.key, Logos.version) { Logos.url(p.title, p.image) }
                     Box(
                         Modifier.width(44.dp).height(28.dp).clip(RoundedCornerShape(4.dp))
@@ -134,7 +135,8 @@ internal fun ChannelListPanel(ctl: PlayerCtl, onPick: (Int) -> Unit, onClose: ()
                     Spacer(Modifier.width(10.dp))
                     Text(
                         p.title,
-                        color = if (focused) Color.Black else Color.White,
+                        color = if (focused) C.gold else Color.White,
+                        fontWeight = if (focused) FontWeight.Bold else FontWeight.Normal,
                         fontSize = Sz.body,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,

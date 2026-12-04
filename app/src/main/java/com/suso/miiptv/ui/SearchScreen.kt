@@ -90,15 +90,18 @@ fun SearchScreen() {
                         modifier = Modifier.clickable { q = "" }.padding(12.dp),
                     )
                 }) else null,
-                shape = if (touch) androidx.compose.foundation.shape.RoundedCornerShape(28.dp) else OutlinedTextFieldDefaults.shape,
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(if (touch) 28.dp else 12.dp),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 // Con el mando, «buscar» en el teclado lleva directamente a los resultados.
                 keyboardActions = KeyboardActions(onSearch = {
                     kb?.hide()
                     if (!touch) fm.moveFocus(androidx.compose.ui.focus.FocusDirection.Down)
                 }),
+                // Con el cursor: fondo gris tenue, como los menús (antes, marco verde intenso).
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = C.gold,
+                    focusedBorderColor = androidx.compose.ui.graphics.Color.Transparent,
+                    focusedContainerColor = C.focusFill,
+                    focusedLeadingIconColor = C.gold,
                     unfocusedBorderColor = C.fieldBorder,
                     cursorColor = C.gold,
                 ),
