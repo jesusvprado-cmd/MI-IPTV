@@ -53,6 +53,8 @@ object C {
     val greenPale = Color(0xFFB8EBAE)
     /** Verde de los iconos del menú de arriba (la lupa), un poco más vivo que [gold] para que se vea igual. */
     val greenIcon = Color(0xFF6FE07A)
+    /** Recuadro tenue detrás de la opción con el cursor en los menús (como en Pepino+). */
+    val focusFill = Color.White.copy(alpha = 0.10f)
     val error = Color(0xFFFF6B6B)
 }
 

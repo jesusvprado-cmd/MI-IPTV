@@ -340,11 +340,10 @@ fun CategoryRow(
     onClick: () -> Unit,
 ) {
     var focused by remember { mutableStateOf(false) }
-    // Como en Ajustes: sin recuadro, con una línea verde a la izquierda. Con el cursor en la lista solo se marca
+    // Como en Ajustes y en Pepino+: recuadro redondeado tenue detrás. Con el cursor en la lista solo se marca
     // la categoría con el cursor (nunca dos a la vez); si estás en la cuadrícula, la categoría abierta, en verde más intenso.
     val active = if (cursorInMenu) focused else selected
     val accent = if (cursorInMenu) C.greenSoft else C.greenStrong
-    val bar = if (active) (if (cursorInMenu) 3.dp else 4.dp) else 0.dp
     Row(
         Modifier
             .fillMaxWidth()
@@ -354,11 +353,11 @@ fun CategoryRow(
                 if (it) onFocused()
             }
             .tvClick(onLongClick = onLongClick, onClick = onClick)
+            .background(if (active) C.focusFill else Color.Transparent, RoundedCornerShape(10.dp))
             .height(46.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.width(bar).height(24.dp).clip(RoundedCornerShape(2.dp)).background(accent))
-        Spacer(Modifier.width(14.dp - bar))
+        Spacer(Modifier.width(14.dp))
         Text(
             name,
             color = if (active) accent else C.text2,

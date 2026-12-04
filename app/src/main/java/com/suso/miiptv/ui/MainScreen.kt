@@ -127,7 +127,7 @@ private fun TopBar(restoring: Boolean, compact: Boolean = false) {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Box {
-                        Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                             Tab.values().forEach { t ->
                                 TopTab(
                                     text = t.label,
@@ -168,7 +168,6 @@ private fun TopBar(restoring: Boolean, compact: Boolean = false) {
             val vpnOn = com.suso.miiptv.vpn.VpnManager.state == com.suso.miiptv.vpn.VpnManager.State.ON
             TopIcon(Icons.Filled.Settings, "Ajustes", "tab_settings", centerDot = if (vpnOn) C.greenStrong else null) { UiState.push(Screen.Settings) }
         }
-        Box(Modifier.fillMaxWidth().height(1.dp).background(C.divider))
     }
 }
 
@@ -212,11 +211,11 @@ private fun TopTab(
             runCatching { focusRequester.requestFocus() }
         }
     }
-    // Sin brillo ni recuadro: la sección con el cursor se pone en dorado y en negrita, al instante.
-    // Con el cursor en el menú solo esa va en dorado; si estás abajo, la sección activa.
+    // Como en Pepino+: la sección resaltada lleva un recuadro redondeado tenue detrás y el texto en verde.
+    // Con el cursor en el menú solo se resalta la del cursor; si estás abajo, la sección activa.
+    val highlighted = focused || (selected && !menuFocused)
     val color = when {
-        focused -> C.gold
-        selected && !menuFocused -> C.gold
+        highlighted -> C.gold
         // La lupa: abierta Buscar, se queda en verde aunque el cursor pase al campo de texto.
         icon != null && selected -> C.gold
         else -> C.textInactive
@@ -229,24 +228,21 @@ private fun TopTab(
                 onFocusChange(it)
             }
             .tvClick(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 10.dp),
+            .background(if (highlighted) C.focusFill else Color.Transparent, androidx.compose.foundation.shape.RoundedCornerShape(50))
+            .padding(horizontal = 18.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center,
     ) {
         if (icon != null) {
             // Hueco fijo: el menú no se mueve aunque la lupa crezca un poco con el cursor.
             Box(Modifier.size(28.dp), contentAlignment = Alignment.Center) {
-                Icon(icon, contentDescription = text, tint = iconTint(color), modifier = Modifier.size(if (focused) 28.dp else 25.dp))
+                Icon(icon, contentDescription = text, tint = iconTint(color), modifier = Modifier.size(25.dp))
             }
         } else {
             // Texto invisible en negrita: reserva el ancho para que el menú no se mueva al cambiar el grosor.
             Text(text, color = Color.Transparent, fontSize = Sz.emph, maxLines = 1, fontWeight = FontWeight.ExtraBold)
             Text(
                 text, color = color, fontSize = Sz.emph, maxLines = 1,
-                fontWeight = when {
-                    focused -> FontWeight.ExtraBold
-                    selected && !menuFocused -> FontWeight.SemiBold
-                    else -> FontWeight.Medium
-                },
+                fontWeight = if (highlighted) FontWeight.ExtraBold else FontWeight.Medium,
             )
         }
     }

@@ -83,6 +83,9 @@ Si Suso lo pide, se puede instalar y probar cada versión directamente:
   Canales: solo aumento de tamaño, sin marco ni letra verde.
 - Guía con mando: ◀ corto retrocede una hora; ◀ mantenido vuelve al grupo abierto del menú.
   Guía táctil: toda la parrilla se desliza a la vez con inercia; tocar el logo abre la programación en lista.
+- Menús con el aspecto de Pepino+: la opción resaltada (menú de arriba, menú de Ajustes, categorías) lleva un
+  recuadro redondeado tenue detrás (`C.focusFill`) y texto en verde, sin raya verde a la izquierda; sin línea
+  bajo el menú de arriba.
 - Episodios vistos: solo el tic verde, sin la palabra «visto».
 - Categorías: sin «Series» delante en Series, ni «Cine»/«Saga» en Películas; mayúsculas convertidas a
   mayúscula inicial respetando siglas.

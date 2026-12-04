@@ -113,13 +113,12 @@ fun SideItem(
                 if (f) onFocused()
             }
             .tvClick(onClick = onClick ?: onFocused)
+            // Como en Pepino+: recuadro redondeado tenue detrás de la sección activa (sin la línea verde).
+            .background(if (active) C.focusFill else Color.Transparent, RoundedCornerShape(10.dp))
             .height(48.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // Línea vertical verde a la izquierda de la sección activa (donde está el cursor).
-        val bar = if (active) (if (cursorInMenu) 3.dp else 4.dp) else 0.dp
-        Box(Modifier.width(bar).height(26.dp).clip(RoundedCornerShape(2.dp)).background(accent))
-        Spacer(Modifier.width(14.dp - bar))
+        Spacer(Modifier.width(14.dp))
         Box(Modifier.size(22.dp)) {
             Icon(icon, contentDescription = null, tint = iconColor ?: if (active) accent else C.text2, modifier = Modifier.size(22.dp))
             if (overlay != null) Icon(overlay, contentDescription = null, tint = overlayColor, modifier = Modifier.size(22.dp))
