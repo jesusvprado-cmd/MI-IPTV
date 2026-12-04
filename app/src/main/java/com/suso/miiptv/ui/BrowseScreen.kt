@@ -166,10 +166,7 @@ fun BrowseScreen(kind: Kind) {
         val rail: @Composable (Modifier) -> Unit = { railMod -> LazyColumn(
                 state = st.cats,
                 modifier = railMod.width(railWidth(narrow)).fillMaxHeight()
-                    .onFocusChanged { catsFocused = it.hasFocus }
-                    // ▼ desde el menú de arriba con las categorías escondidas: a las carátulas, no a la lista invisible.
-                    .focusProperties { enter = { d -> if (overlayRail && d == FocusDirection.Down) gridTarget() else FocusRequester.Default } }
-                    .focusGroup(),
+                    .onFocusChanged { catsFocused = it.hasFocus },
                 contentPadding = PaddingValues(start = if (narrow) 6.dp else 22.dp, end = 6.dp, top = 14.dp, bottom = 24.dp),
             ) {
                 val ck = uniqueKeys(allCats) { it.id }
