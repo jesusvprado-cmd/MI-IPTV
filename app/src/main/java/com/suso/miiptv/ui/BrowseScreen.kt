@@ -8,6 +8,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.foundation.focusGroup
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.background
@@ -279,11 +282,22 @@ fun BrowseScreen(kind: Kind) {
                     BoxWithConstraints(Modifier.fillMaxSize()) {
                     // Columnas, márgenes y huecos: los mismos que usa el esqueleto de carga (sin salto al terminar de cargar).
                     val spec = gridSpec(kind, maxWidth, maxHeight)
+                    val fm = androidx.compose.ui.platform.LocalFocusManager.current
                     LazyVerticalGrid(
                         columns = spec.columns,
                         state = st.grid,
                         modifier = Modifier
                             .fillMaxSize()
+                            // Categorías por encima (Películas y Series con mando): la lista no está a la izquierda de las
+                            // carátulas, así que ◀ no la encontraría sola. Si ◀ no puede moverse dentro de la cuadrícula
+                            // (primera columna), el cursor va a la categoría abierta.
+                            .then(if (!overlayRail) Modifier else Modifier.onPreviewKeyEvent { e ->
+                                if (e.key != androidx.compose.ui.input.key.Key.DirectionLeft) return@onPreviewKeyEvent false
+                                if (e.type == androidx.compose.ui.input.key.KeyEventType.KeyDown && !fm.moveFocus(FocusDirection.Left)) {
+                                    st.catReqs[sel]?.let { runCatching { it.requestFocus() } }
+                                }
+                                true
+                            })
                             // ◀ desde la cuadrícula vuelve a la categoría elegida, no a la que quede a la misma altura.
                             .focusProperties {
                                 exit = { d -> if (d == FocusDirection.Left) st.catReqs[sel].orDefault() else FocusRequester.Default }
