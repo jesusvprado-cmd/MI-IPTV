@@ -147,7 +147,8 @@ fun SettingRow(
     trailing: (@Composable (focused: Boolean) -> Unit)? = null,
     onClick: () -> Unit,
 ) {
-    // Sin fondo blanco: con el cursor, línea verde a la izquierda y el título en negrita.
+    // Como el menú de la izquierda (y Pepino+): con el cursor, la tarjeta se aclara con el velo gris tenue y el
+    // título va en verde y negrita, sin la línea verde.
     var focused by remember { mutableStateOf(false) }
     Row(
         Modifier
@@ -157,12 +158,11 @@ fun SettingRow(
             .tvClick { if (enabled) onClick() }
             .clip(RoundedCornerShape(12.dp))
             .background(S.card)
+            .background(if (focused) C.focusFill else Color.Transparent)
             .heightIn(min = 60.dp)
-            .padding(end = 20.dp, top = 12.dp, bottom = 12.dp),
+            .padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        FocusBar(focused, height = 30.dp, color = PaneFocus)
-        Spacer(Modifier.width(10.dp))
         // En el móvil el valor va debajo del texto: al lado no cabe y el título se parte en varias líneas.
         val valueBelow = value != null && isCompactPhone()
         Column(Modifier.weight(1f)) {
@@ -325,11 +325,11 @@ private fun ChoiceItem(label: String, selected: Boolean, fr: FocusRequester, onC
             .focusRequester(fr)
             .memFocus("choice_$label") { focused = it }
             .tvClick(onClick = onClick)
-            .padding(end = 14.dp, top = 12.dp, bottom = 12.dp),
+            // Igual que el resto de Ajustes: velo gris redondeado con el cursor, sin línea verde.
+            .background(if (focused) C.focusFill else Color.Transparent, RoundedCornerShape(10.dp))
+            .padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        FocusBar(focused, color = PaneFocus)
-        Spacer(Modifier.width(4.dp))
         // Botón de opción: círculo, relleno si está elegida.
         Box(
             Modifier
