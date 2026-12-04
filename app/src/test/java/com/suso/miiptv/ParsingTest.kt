@@ -73,6 +73,15 @@ class ParsingTest {
     }
 
     @Test
+    fun anioRepetido() {
+        assertEquals("La otra madre", com.suso.miiptv.ui.withoutYear("La otra madre (2026)", "2026"))
+        assertEquals("Dune [2021]", com.suso.miiptv.ui.withoutYear("Dune [2021]", "2024"))
+        assertEquals("Dune", com.suso.miiptv.ui.withoutYear("Dune [2021]", "2021"))
+        assertEquals("1917", com.suso.miiptv.ui.withoutYear("1917", "2019"))
+        assertEquals("Blade Runner 2049", com.suso.miiptv.ui.withoutYear("Blade Runner 2049", null))
+    }
+
+    @Test
     fun busquedaFlexible() {
         fun hit(name: String, q: String) = com.suso.miiptv.data.SearchEntry(
             com.suso.miiptv.data.searchKey(name), com.suso.miiptv.data.Item(Kind.MOVIE, "1", name),

@@ -53,23 +53,58 @@ import kotlinx.coroutines.delay
 /** Cabecera de TV en directo: vídeo del canal seleccionado y su guía. */
 @Composable
 fun LiveHeader(item: Item?, modifier: Modifier = Modifier) {
+    // Sin canal elegido todavía (al entrar en TV): se enseña el último que viste, con su logo y su guía,
+    // sin ponerlo en marcha (antes, un recuadro negro con «Elige un canal»).
+    val last = if (item == null) rememberLastLive() else null
     Row(modifier.fillMaxWidth().padding(start = 14.dp, end = 30.dp, top = 12.dp, bottom = 4.dp)) {
-        LivePreviewBox(item, Modifier.width(288.dp).aspectRatio(16f / 9f))
+        Box(Modifier.width(288.dp).aspectRatio(16f / 9f)) {
+            LivePreviewBox(item, Modifier.fillMaxSize(), hint = last == null)
+            if (last != null) LastLiveLogo(last)
+        }
         Spacer(Modifier.width(20.dp))
         AnimatedContent(
-            targetState = item,
+            targetState = item ?: last,
             transitionSpec = { fadeIn(tween(Motion.FADE_MS)) togetherWith fadeOut(tween(Motion.FADE_MS / 2)) },
             contentKey = { it?.key },
             label = "liveinfo",
             modifier = Modifier.weight(1f).height(162.dp),
         ) { target ->
-            LiveInfo(target)
+            LiveInfo(target, isLast = item == null && target != null)
+        }
+    }
+}
+
+/** El último canal visto (si sigue en la lista), para la cabecera de TV antes de elegir uno. */
+@Composable
+private fun rememberLastLive(): Item? {
+    val key = Repo.prefs.lastLive ?: return null
+    val dv = Repo.dataVersion
+    val st = androidx.compose.runtime.produceState<Item?>(null, key, dv) {
+        value = runCatching { Repo.items(com.suso.miiptv.data.Kind.LIVE, null).firstOrNull { it.key == key } }.getOrNull()
+    }
+    return st.value
+}
+
+/** Logo del último canal visto sobre el recuadro negro de la vista previa. */
+@Composable
+private fun LastLiveLogo(ch: Item) {
+    val logo = remember(ch.key, com.suso.miiptv.data.Logos.version) { com.suso.miiptv.data.Logos.url(ch.name, ch.image) }
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        if (logo != null) {
+            Box(
+                Modifier.width(120.dp).height(76.dp).clip(RoundedCornerShape(8.dp)).background(Color.White),
+                contentAlignment = Alignment.Center,
+            ) {
+                ChannelLogoImage(logo, Modifier.fillMaxSize().padding(8.dp), fallback = ch.image)
+            }
+        } else {
+            Text(ch.name, color = C.text2, fontSize = Sz.body, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
     }
 }
 
 @Composable
-private fun LiveInfo(item: Item?) {
+private fun LiveInfo(item: Item?, isLast: Boolean = false) {
     var epg by remember(item?.key) { mutableStateOf<List<EpgEntry>>(emptyList()) }
     LaunchedEffect(item?.key) {
         if (item == null) return@LaunchedEffect
@@ -112,14 +147,14 @@ private fun LiveInfo(item: Item?) {
                 )
             }
         }
-        Text("OK  pantalla completa", color = C.gold, fontSize = Sz.small, maxLines = 1)
+        Text(if (isLast) "Último canal visto" else "OK  pantalla completa", color = if (isLast) C.text2 else C.gold, fontSize = Sz.small, maxLines = 1)
     }
 }
 
 /** Recuadro de vídeo que reproduce el canal enfocado (tras una breve pausa al moverse). */
 @OptIn(UnstableApi::class)
 @Composable
-fun LivePreviewBox(item: Item?, modifier: Modifier) {
+fun LivePreviewBox(item: Item?, modifier: Modifier, hint: Boolean = true) {
     val ctx = LocalContext.current
     val epoch = PlayerHolder.epoch
     val player = remember(epoch) { PlayerHolder.get(ctx) }
@@ -164,7 +199,7 @@ fun LivePreviewBox(item: Item?, modifier: Modifier) {
         )
         val err = PlayerHolder.previewError
         when {
-            item == null -> Text("Elige un canal", color = C.text2, fontSize = Sz.body)
+            item == null -> if (hint) Text("Elige un canal", color = C.text2, fontSize = Sz.body)
             err != null -> Text(err, color = C.text2, fontSize = Sz.body)
         }
     }

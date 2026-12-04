@@ -101,7 +101,7 @@ private fun plotLines(text: String?): String? = text?.replace("\\n", "\n")
 
 private fun MovieDetail.header() = HeaderInfo(
     key = item.key,
-    title = title,
+    title = withoutYear(title, year),
     meta = listOfNotNull(year, duration, genre?.replace(",", " /")).joinToString(" · "),
     rating = rating?.takeIf { it != "0" && it != "0.0" },
     plot = plotLines(plot),
@@ -112,7 +112,7 @@ private fun MovieDetail.header() = HeaderInfo(
 
 private fun SeriesDetail.header() = HeaderInfo(
     key = item.key,
-    title = title,
+    title = withoutYear(title, year),
     meta = listOfNotNull(year, genre?.replace(",", " /")).joinToString(" · "),
     rating = rating?.takeIf { it != "0" && it != "0.0" },
     plot = plotLines(plot),
@@ -120,6 +120,13 @@ private fun SeriesDetail.header() = HeaderInfo(
     cast = cast,
     image = backdrop ?: poster ?: item.image,
 )
+
+/** «La otra madre (2026)» → «La otra madre» cuando el año ya sale debajo («2026 · Terror»). */
+internal fun withoutYear(title: String, year: String?): String {
+    if (year.isNullOrBlank()) return title
+    val t = title.replace(Regex("""\s*[(\[]\s*""" + Regex.escape(year.trim()) + """\s*[)\]]\s*$"""), "").trimEnd()
+    return t.ifBlank { title }
+}
 
 private fun basicHeader(item: Item) = HeaderInfo(item.key, item.name, "", item.rating, null, null, null, item.image)
 
@@ -218,6 +225,8 @@ private fun HeaderText(
     titleColor: Color,
     maxPlotLines: Int,
     modifier: Modifier,
+    /** Clave de la ficha abierta: si lo que se ve es otro título (un relacionado), se rotula «Vista previa». */
+    ownKey: String? = null,
     onPlotOverflow: (String, Boolean) -> Unit,
 ) {
     AnimatedContent(
@@ -228,6 +237,13 @@ private fun HeaderText(
         modifier = modifier,
     ) { h ->
         Column(Modifier.fillMaxWidth()) {
+            if (ownKey != null && h.key != ownKey) {
+                Text(
+                    "VISTA PREVIA · OK para abrir", color = C.text2, fontSize = Sz.small,
+                    fontWeight = FontWeight.SemiBold, letterSpacing = 1.2.sp,
+                )
+                Spacer(Modifier.height(4.dp))
+            }
             Text(
                 h.title, color = titleColor, fontSize = Sz.title, fontWeight = FontWeight.Bold,
                 lineHeight = 36.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
@@ -456,7 +472,7 @@ fun MovieDetailScreen(item: Item) {
                         .weight(1f)
                         .padding(start = detailStart(), top = 28.dp, end = 16.dp, bottom = 6.dp),
                 ) {
-                    HeaderText(shown, C.gold, 8, Modifier.weight(1f, fill = false)) { k, o ->
+                    HeaderText(shown, C.gold, 8, Modifier.weight(1f, fill = false), ownKey = own.key) { k, o ->
                         if (k == own.key) hs.overflow = o
                     }
                     Spacer(Modifier.height(16.dp))
@@ -585,7 +601,7 @@ fun SeriesDetailScreen(item: Item) {
         val headerH = (maxHeight * 0.46f).coerceIn(210.dp, 320.dp)
         Column(Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxWidth(detailFrac()).height(headerH).padding(start = detailStart(), top = 28.dp, end = 16.dp)) {
-                HeaderText(shown, C.gold, 4, Modifier.fillMaxWidth().weight(1f)) { k, o ->
+                HeaderText(shown, C.gold, 4, Modifier.fillMaxWidth().weight(1f), ownKey = own.key) { k, o ->
                     if (k == own.key) hs.overflow = o
                 }
                 Spacer(Modifier.height(14.dp))
