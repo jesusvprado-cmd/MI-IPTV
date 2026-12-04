@@ -158,6 +158,13 @@ object Updater {
                             }
                         }
                     }
+                    // Si la conexión se corta a medias, el archivo queda incompleto y el instalador
+                    // daría «error al analizar el paquete»: se avisa claro y se borra.
+                    val got = file.length()
+                    if ((total > 0 && got != total) || got < 1_000_000) {
+                        file.delete()
+                        throw IOException("La descarga no se completó. Vuelve a intentarlo.")
+                    }
                 }
             }
             progress = 1f

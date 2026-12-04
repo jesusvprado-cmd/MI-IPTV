@@ -417,6 +417,11 @@ class Prefs(ctx: Context) {
         get() = sp.getInt("epg_offset", 0)
         set(v) = putInt("epg_offset", v)
 
+    /** La VPN la encendió sola el reproductor (canal que se corta): al volver a abrir la app se deja apagada. */
+    var vpnAutoTemp: Boolean
+        get() = sp.getBoolean("vpn_auto_temp", false)
+        set(v) = putBool("vpn_auto_temp", v)
+
     var vpnMode: String
         get() = str("vpnMode", "off")
         set(v) = putStr("vpnMode", v)

@@ -439,7 +439,7 @@ internal fun SubtitlePreview() {
 }
 
 @Composable
-internal fun ContentSection() {
+internal fun ContentSection(ask: Ask) {
     @Suppress("UNUSED_VARIABLE")
     val sv = Repo.prefs.settingsVersion // se redibuja al momento al cambiar un ajuste
     val ctx = LocalContext.current
@@ -462,8 +462,13 @@ internal fun ContentSection() {
             if (v) com.suso.miiptv.data.Logos.ensureLoaded()
         }
         SettingRow("Borrar «Continuar viendo»", "set_clear", subtitle = "Quita el historial de películas y series empezadas", chevron = false) {
-            p.clearProgress()
-            Actions.toast(ctx, "Historial borrado")
+            // Se pide confirmación: no se puede deshacer (y el cursor empieza en «No»).
+            ask("¿Borrar «Continuar viendo»?", listOf("No, dejarlo" to false, "Sí, borrar el historial" to true), false) { yes ->
+                if (yes == true) {
+                    p.clearProgress()
+                    Actions.toast(ctx, "Historial borrado")
+                }
+            }
         }
     }
 }

@@ -97,6 +97,11 @@ fun PlayerScreen(ctl: PlayerCtl, onExit: () -> Unit) {
         val p = Repo.prefs
         if (VpnManager.state == VpnManager.State.ON || VpnManager.state == VpnManager.State.CONNECTING) {
             VpnManager.disconnect()
+            // Si la había encendido sola el reproductor, al apagarla vuelve a quedar apagada en Ajustes.
+            if (p.vpnAutoTemp) {
+                p.vpnAutoTemp = false
+                p.vpnMode = "off"
+            }
             return
         }
         if (p.vpnMode == "off") p.vpnMode = if (p.wgConf != null) "wg" else "warp"

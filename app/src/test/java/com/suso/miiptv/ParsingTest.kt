@@ -73,6 +73,19 @@ class ParsingTest {
     }
 
     @Test
+    fun busquedaFlexible() {
+        fun hit(name: String, q: String) = com.suso.miiptv.data.SearchEntry(
+            com.suso.miiptv.data.searchKey(name), com.suso.miiptv.data.Item(Kind.MOVIE, "1", name),
+        ).matches(com.suso.miiptv.data.searchKey(q))
+        assertTrue(hit("Spider-Man: No Way Home", "spiderman"))
+        assertTrue(hit("Spider-Man: No Way Home", "spider man"))
+        assertTrue(hit("El Rey Perdido", "perdido rey"))
+        assertTrue(hit("Amélie", "amelie"))
+        assertTrue(hit("Fast & Furious 9", "fast furious"))
+        assertFalse(hit("El Rey León", "rey perdido"))
+    }
+
+    @Test
     fun listaM3u() = runBlocking {
         val src = M3uSource(Config("m3u", m3uUrl = server.url("/lista.m3u").toString()))
         val liveCats = src.categories(Kind.LIVE).map { it.name }

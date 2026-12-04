@@ -172,6 +172,7 @@ fun SettingsScreen(onChangeList: () -> Unit) {
     }
     fun setVpnMode(m: String) {
         p.vpnMode = m
+        p.vpnAutoTemp = false
         if (m == "off") VpnManager.disconnect()
         else if (m == "wg" && p.wgConf == null) Actions.toast(ctx, "Carga primero tu archivo WireGuard (.conf)")
         else connectVpn()
@@ -187,6 +188,7 @@ fun SettingsScreen(onChangeList: () -> Unit) {
         Actions.toast(ctx, "Perfil cargado: ${VpnManager.profileName(text)}")
         if (p.vpnMode == "wg" || p.vpnMode == "off") {
             p.vpnMode = "wg"
+            p.vpnAutoTemp = false
             connectVpn()
         }
     }
@@ -664,7 +666,7 @@ fun SettingsScreen(onChangeList: () -> Unit) {
                         Sec.VIDEO -> item(key = "video") { VideoSection { t, o, s, f -> ask(t, o, s, f) } }
                         Sec.AUDIO -> item(key = "audio") { AudioSection { t, o, s, f -> ask(t, o, s, f) } }
                         Sec.SUBS -> item(key = "subs") { SubsSection { t, o, s, f -> ask(t, o, s, f) } }
-                        Sec.CONTENT -> item(key = "content") { ContentSection() }
+                        Sec.CONTENT -> item(key = "content") { ContentSection { t, o, s, f -> ask(t, o, s, f) } }
                         Sec.EPG -> item(key = "epg") {
                             EpgSection(ask = { t, o, sel, f -> ask(t, o, sel, f) }, onUrl = { epgUrlDialog = true })
                         }

@@ -32,7 +32,7 @@ object Repo {
     private val itemCache = HashMap<String, List<Item>>()
     /** Guía de cada canal: como mucho la de los últimos 150 canales vistos (antes crecía sin límite). */
     private val epgCache = lru<String, Pair<Long, List<EpgEntry>>>(150)
-    private var searchIndex: List<Pair<String, Item>>? = null
+    private var searchIndex: List<SearchEntry>? = null
     private val searchMutex = Mutex()
 
     private val ADULT = Regex(
@@ -373,7 +373,7 @@ object Repo {
         runCatching { searchIndex() }
     }
 
-    private suspend fun searchIndex(): List<Pair<String, Item>> =
+    private suspend fun searchIndex(): List<SearchEntry> =
         searchMutex.withLock {
             searchIndex ?: run {
                 val everything = ArrayList<Item>()
@@ -386,25 +386,51 @@ object Repo {
                         // Si un tipo falla, se busca en los demás.
                     }
                 }
-                val built = withContext(Dispatchers.Default) { everything.map { norm(it.name) to it } }
+                val built = withContext(Dispatchers.Default) { everything.map { SearchEntry(searchKey(it.name), it) } }
                 searchIndex = built
                 built
             }
         }
 
     suspend fun search(q: String): SearchResult {
-        val nq = norm(q.trim())
+        val nq = searchKey(q)
         // Sin texto no se busca (antes recorría y devolvía todo el catálogo).
-        if (nq.length < 2) return SearchResult(emptyList(), emptyList(), emptyList())
+        if (nq.replace(" ", "").length < 2) return SearchResult(emptyList(), emptyList(), emptyList())
         val idx = searchIndex()
         val found = withContext(Dispatchers.Default) {
-            idx.filter { it.first.contains(nq) && visible(it.second) }.map { it.second }
+            idx.filter { it.matches(nq) && visible(it.item) }
+                // Primero los que empiezan por lo buscado, luego los que lo tienen en medio.
+                .sortedBy { if (it.key.startsWith(nq) || it.compact.startsWith(nq.replace(" ", ""))) 0 else 1 }
+                .map { it.item }
         }
         return SearchResult(
             live = found.filter { it.kind == Kind.LIVE }.take(60),
             movies = found.filter { it.kind == Kind.MOVIE }.take(60),
             series = found.filter { it.kind == Kind.SERIES }.take(60),
         )
+    }
+}
+
+/**
+ * Texto para buscar: minúsculas, sin acentos y sin signos («Spider-Man: No Way Home» → «spider man no way home»).
+ */
+internal fun searchKey(s: String): String = Repo.norm(s).replace(NOT_WORD, " ").trim()
+
+private val NOT_WORD = Regex("[^\\p{L}\\p{N}]+")
+
+/** Un título en el índice de búsqueda, con su texto normalizado y el mismo sin espacios. */
+internal class SearchEntry(val key: String, val item: Item) {
+    val compact: String = key.replace(" ", "")
+
+    /**
+     * Vale si están todas las palabras buscadas, en cualquier orden («rey perdido» encuentra «El rey perdido»
+     * y «perdido rey»), o si coincide quitando espacios («spiderman» encuentra «Spider-Man»).
+     */
+    fun matches(q: String): Boolean {
+        if (key.contains(q)) return true
+        val words = q.split(' ')
+        if (words.size > 1 && words.all { key.contains(it) }) return true
+        return compact.contains(q.replace(" ", ""))
     }
 }
 

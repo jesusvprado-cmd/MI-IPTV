@@ -1034,7 +1034,11 @@ class PlayerCtl(ctx: Context) {
         if (st == com.suso.miiptv.vpn.VpnManager.State.ON || st == com.suso.miiptv.vpn.VpnManager.State.CONNECTING) return false
         // Solo si Android ya dio permiso a la VPN alguna vez (aquí no se puede preguntar).
         if (com.suso.miiptv.vpn.VpnManager.permissionIntent(appCtx) != null) return false
-        if (p.vpnMode == "off") p.vpnMode = if (p.wgConf != null) "wg" else "warp"
+        if (p.vpnMode == "off") {
+            p.vpnMode = if (p.wgConf != null) "wg" else "warp"
+            // Es solo para este rato: antes se quedaba activada en Ajustes para siempre.
+            p.vpnAutoTemp = true
+        }
         if (p.vpnMode == "wg" && p.wgConf == null) return false
         freezeCount = 0
         notice = "El canal se corta · activando la VPN"

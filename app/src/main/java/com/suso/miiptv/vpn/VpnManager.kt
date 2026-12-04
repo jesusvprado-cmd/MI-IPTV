@@ -100,6 +100,11 @@ object VpnManager {
     fun autoStart() {
         if (!::app.isInitialized || autoStarted) return
         autoStarted = true
+        // Si la última vez la encendió sola el reproductor, vuelve a como la tenía el usuario (apagada).
+        if (Repo.prefs.vpnAutoTemp) {
+            Repo.prefs.vpnAutoTemp = false
+            Repo.prefs.vpnMode = "off"
+        }
         // Solo si el usuario lo ha pedido en Ajustes → VPN («Conectar al abrir la app»).
         if (Repo.prefs.vpnAuto && Repo.prefs.vpnMode != "off" && permissionIntent(app) == null) connect()
     }
