@@ -128,7 +128,7 @@ internal fun withoutYear(title: String, year: String?): String {
     return t.ifBlank { title }
 }
 
-private fun basicHeader(item: Item) = HeaderInfo(item.key, item.name, "", item.rating, null, null, null, item.image)
+private fun basicHeader(item: Item) = HeaderInfo(item.key, displayTitle(item.name), "", item.rating, null, null, null, item.image)
 
 internal suspend fun loadHeader(item: Item): HeaderInfo = try {
     if (item.kind == Kind.SERIES) Repo.seriesDetail(item).header() else Repo.movieDetail(item).header()

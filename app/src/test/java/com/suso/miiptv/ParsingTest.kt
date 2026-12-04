@@ -79,6 +79,12 @@ class ParsingTest {
         assertEquals("Dune", com.suso.miiptv.ui.withoutYear("Dune [2021]", "2021"))
         assertEquals("1917", com.suso.miiptv.ui.withoutYear("1917", "2019"))
         assertEquals("Blade Runner 2049", com.suso.miiptv.ui.withoutYear("Blade Runner 2049", null))
+        // En las carátulas: siempre fuera el año del final, sin tocar los números del nombre.
+        assertEquals("9 lunas", com.suso.miiptv.ui.displayTitle("9 lunas (2026)"))
+        assertEquals("Dune", com.suso.miiptv.ui.displayTitle("Dune [2021]"))
+        assertEquals("1917", com.suso.miiptv.ui.displayTitle("1917"))
+        assertEquals("Blade Runner 2049", com.suso.miiptv.ui.displayTitle("Blade Runner 2049"))
+        assertEquals("(2026)", com.suso.miiptv.ui.displayTitle("(2026)"))
     }
 
     @Test

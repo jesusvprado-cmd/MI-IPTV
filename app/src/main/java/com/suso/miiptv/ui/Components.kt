@@ -172,6 +172,15 @@ fun FocusBar(active: Boolean, height: androidx.compose.ui.unit.Dp = 26.dp, color
 fun Modifier.focusVeil(on: Boolean, radius: androidx.compose.ui.unit.Dp = 10.dp): Modifier =
     background(if (on) C.focusFill else Color.Transparent, RoundedCornerShape(radius))
 
+/**
+ * Título sin el año del final: «La otra madre (2026)» → «La otra madre» (también «[2026]»). Los números que son
+ * parte del nombre se quedan: «1917», «Blade Runner 2049».
+ */
+fun displayTitle(name: String): String =
+    name.replace(TRAILING_YEAR, "").trimEnd().ifBlank { name }
+
+private val TRAILING_YEAR = Regex("""\s*[(\[]\s*(19|20)\d{2}\s*[)\]]\s*$""")
+
 /** Aumento de la carátula con el cursor (antes 1,08 con marco verde). */
 const val POSTER_FOCUS_SCALE = 1.15f
 
@@ -191,6 +200,8 @@ fun PosterCard(
     favBadge: Boolean = true,
     onClick: () -> Unit,
 ) {
+    // Sin el año del final, en todas las carátulas (Películas, Series, Inicio, búsqueda, relacionados).
+    val shownTitle = remember(title) { displayTitle(title) }
     var focused by remember { mutableStateOf(false) }
     var loaded by remember(image) { mutableStateOf(false) }
     // Como en Pepino+: sin marco; la carátula con el cursor crece bastante (con su título) y queda por encima de las vecinas.
@@ -230,7 +241,7 @@ fun PosterCard(
                 )
             } else {
                 Text(
-                    title,
+                    shownTitle,
                     color = C.text2,
                     fontSize = Sz.small,
                     textAlign = TextAlign.Center,
@@ -253,7 +264,7 @@ fun PosterCard(
         }
         Spacer(Modifier.height(7.dp))
         Text(
-            title,
+            shownTitle,
             color = if (focused) C.gold else C.text3,
             // En el móvil, un punto menos: el título no le quita protagonismo a la carátula.
             fontSize = if (isCompactPhone()) (Sz.small.value - 1f).sp else Sz.small,

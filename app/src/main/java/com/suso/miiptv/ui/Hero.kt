@@ -218,7 +218,7 @@ fun HeroCarousel(items: List<Item>) {
                     }
                     Spacer(Modifier.height(10.dp))
                     Text(
-                        hh?.title ?: it2.name,
+                        hh?.title ?: displayTitle(it2.name),
                         color = C.gold, fontSize = Sz.title, fontWeight = FontWeight.ExtraBold,
                         lineHeight = 35.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
                     )
