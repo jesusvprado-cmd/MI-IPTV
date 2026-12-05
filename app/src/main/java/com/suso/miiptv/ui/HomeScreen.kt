@@ -30,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
@@ -178,6 +179,7 @@ object HomeFocus {
 }
 
 /** Fila horizontal con título, como en la pantalla de Inicio de las capturas. */
+@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
 fun HomeRowView(row: HomeRow) {
     val ctx = LocalContext.current
@@ -207,6 +209,13 @@ fun HomeRowView(row: HomeRow) {
                 .graphicsLayer { translationX = shift * 6.dp.toPx() },
         )
         LazyRow(
+            // ▶ en la última carátula de la fila no hace nada (antes saltaba a Ajustes, arriba a la derecha).
+            modifier = Modifier.focusProperties {
+                exit = { d ->
+                    if (d == androidx.compose.ui.focus.FocusDirection.Right) androidx.compose.ui.focus.FocusRequester.Cancel
+                    else androidx.compose.ui.focus.FocusRequester.Default
+                }
+            },
             state = UiState.rowState(row.key),
             contentPadding = PaddingValues(horizontal = sideGap(), vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(16.dp),
