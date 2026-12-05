@@ -312,7 +312,14 @@ fun BrowseScreen(kind: Kind) {
                             })
                             // ◀ desde la cuadrícula vuelve a la categoría elegida, no a la que quede a la misma altura.
                             .focusProperties {
-                                exit = { d -> if (d == FocusDirection.Left) st.catReqs[sel].orDefault() else FocusRequester.Default }
+                                // ▶ en la última carátula de la fila no hace nada (antes saltaba a Ajustes, arriba a la derecha).
+                                exit = { d ->
+                                    when (d) {
+                                        FocusDirection.Left -> st.catReqs[sel].orDefault()
+                                        FocusDirection.Right -> FocusRequester.Cancel
+                                        else -> FocusRequester.Default
+                                    }
+                                }
                                 // ▼ desde el menú de arriba: a la primera carátula visible (arriba a la izquierda), no a la más cercana.
                                 enter = { d ->
                                     if (d == FocusDirection.Down) st.grid.layoutInfo.visibleItemsInfo.minOfOrNull { it.index }?.let { st.reqs[it] }.orDefault()
