@@ -251,10 +251,12 @@ fun HeroCarousel(items: List<Item>) {
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                // Película a medias: «Continuar» en vez de «Reproducir» (ya empezaba donde la dejaste).
-                val started = item.kind == Kind.MOVIE &&
-                    remember(Repo.prefs.version, item.key) { Repo.prefs.progress(item.key) } != null
-                val playLabel = if (item.kind == Kind.SERIES) "Ver serie" else if (started) "Continuar" else "Reproducir"
+                // «Ver», o «Continuar» si ya la empezaste (película a medias o serie con algún episodio en curso).
+                val started = remember(Repo.prefs.version, item.key) {
+                    if (item.kind == Kind.SERIES) Repo.prefs.progressList().any { it.play.key.startsWith("EP|${item.id}|") }
+                    else Repo.prefs.progress(item.key) != null
+                }
+                val playLabel = if (started) "Continuar" else "Ver"
                 Box(Modifier.trackFocus { f -> firstFocused = f }) {
                     TvButton(playLabel, "hero_play", icon = Icons.Filled.PlayArrow, filled = true, focusRequester = playFr) {
                         if (item.kind == Kind.MOVIE) playMovie(ctx, item, h) else Actions.open(item)
