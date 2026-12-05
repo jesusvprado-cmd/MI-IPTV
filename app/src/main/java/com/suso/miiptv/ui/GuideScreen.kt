@@ -728,7 +728,6 @@ private fun ProgramCell(
             }
             .clip(RoundedCornerShape(6.dp))
             .background(bg)
-            .then(if (live && !focused) Modifier.border(1.dp, C.gold.copy(alpha = 0.45f), RoundedCornerShape(6.dp)) else Modifier)
             .padding(horizontal = 8.dp),
         contentAlignment = Alignment.CenterStart,
     ) {

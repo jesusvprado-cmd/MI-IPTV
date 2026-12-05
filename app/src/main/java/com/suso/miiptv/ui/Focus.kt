@@ -2,6 +2,7 @@ package com.suso.miiptv.ui
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -71,7 +72,10 @@ fun Modifier.tvClick(onLongClick: (() -> Unit)? = null, onClick: () -> Unit): Mo
     // Con el mando, la pulsación larga de OK se gestiona aquí: en algunos mandos (Mi Box) la del sistema no llega.
     val pressed = remember { androidx.compose.runtime.mutableStateOf(false) }
     val longDone = remember { androidx.compose.runtime.mutableStateOf(false) }
-    val keys = if (onLongClick == null) Modifier else Modifier.onPreviewKeyEvent { e ->
+    // Con mando (tele) no hace falta todo lo de los toques: basta con poder tener el foco y atender OK.
+    // Es mucho más ligero de montar en cada carátula (se nota al bajar por las cuadrículas en la Mi Box).
+    val tv = !com.suso.miiptv.data.Device.touch
+    val keys = if (onLongClick == null && !tv) Modifier else Modifier.onPreviewKeyEvent { e ->
         val k = e.key
         if (k != Key.DirectionCenter && k != Key.Enter && k != Key.NumPadEnter) return@onPreviewKeyEvent false
         val n = e.nativeKeyEvent
@@ -80,7 +84,7 @@ fun Modifier.tvClick(onLongClick: (() -> Unit)? = null, onClick: () -> Unit): Mo
                 if (n.repeatCount == 0) {
                     pressed.value = true
                     longDone.value = false
-                } else if (pressed.value && !longDone.value && (n.repeatCount >= 2 || n.isLongPress)) {
+                } else if (onLongClick != null && pressed.value && !longDone.value && (n.repeatCount >= 2 || n.isLongPress)) {
                     longDone.value = true
                     onLongClick()
                 }
@@ -95,6 +99,7 @@ fun Modifier.tvClick(onLongClick: (() -> Unit)? = null, onClick: () -> Unit): Mo
             else -> false
         }
     }
+    if (tv) return this.then(keys).focusable()
     return this.then(keys).combinedClickable(
         interactionSource = remember { MutableInteractionSource() },
         indication = null,
