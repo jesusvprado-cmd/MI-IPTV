@@ -35,6 +35,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
@@ -203,7 +204,14 @@ fun PosterCard(
     // Sin el año del final, en todas las carátulas (Películas, Series, Inicio, búsqueda, relacionados).
     val shownTitle = remember(title) { displayTitle(title) }
     var focused by remember { mutableStateOf(false) }
-    var loaded by remember(image) { mutableStateOf(false) }
+    val light = com.suso.miiptv.data.Perf.light
+    // En modo ligero no hay brillo de espera: no hace falta saber cuándo termina de cargar (evita recomponer cada carátula).
+    var loaded by remember(image) { mutableStateOf(light) }
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val req = remember(image) {
+        // Carátulas opacas: en modo ligero, colores de 16 bits (la mitad de memoria; no se nota en una foto).
+        coil.request.ImageRequest.Builder(ctx).data(image).allowRgb565(light).build()
+    }
     // Como en Pepino+: sin marco; la carátula con el cursor crece bastante (con su título) y queda por encima de las vecinas.
     val scale by animateFloatAsState(if (focused) POSTER_FOCUS_SCALE else 1f, Motion.focusSpec(), label = "poster")
     val shape = RoundedCornerShape(8.dp)
@@ -228,16 +236,20 @@ fun PosterCard(
             if (image != null) {
                 if (!loaded) Box(Modifier.fillMaxSize().shimmer(RoundedCornerShape(0.dp)))
                 AsyncImage(
-                    model = image,
+                    model = req,
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize(),
-                    onState = { st -> loaded = st !is AsyncImagePainter.State.Loading && st !is AsyncImagePainter.State.Empty },
-                )
-                // Degradado inferior para que las insignias se lean sobre cualquier carátula.
-                Box(
-                    Modifier.align(Alignment.BottomCenter).fillMaxWidth().fillMaxHeight(0.3f)
-                        .background(Brush.verticalGradient(listOf(Color.Transparent, Color(0x99000000))))
+                    // Degradado inferior para que las insignias se lean sobre cualquier carátula (dibujado aquí, sin otra caja).
+                    modifier = Modifier.fillMaxSize().drawWithContent {
+                        drawContent()
+                        val h = size.height * 0.3f
+                        drawRect(
+                            Brush.verticalGradient(listOf(Color.Transparent, Color(0x99000000)), startY = size.height - h, endY = size.height),
+                            topLeft = androidx.compose.ui.geometry.Offset(0f, size.height - h),
+                            size = androidx.compose.ui.geometry.Size(size.width, h),
+                        )
+                    },
+                    onState = if (light) null else { st -> loaded = st !is AsyncImagePainter.State.Loading && st !is AsyncImagePainter.State.Empty },
                 )
             } else {
                 Text(
@@ -462,7 +474,7 @@ fun safeMarquee(on: Boolean): Modifier {
         val max = s.maxValue
         if (max <= 0) return@LaunchedEffect
         while (true) {
-            kotlinx.coroutines.delay(1200)
+            kotlinx.coroutines.delay(if (com.suso.miiptv.data.Perf.light) 2500 else 1200)
             s.animateScrollTo(max, androidx.compose.animation.core.tween(max * 16, easing = androidx.compose.animation.core.LinearEasing))
             kotlinx.coroutines.delay(1500)
             s.scrollTo(0)

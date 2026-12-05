@@ -194,7 +194,11 @@ fun HomeRowView(row: HomeRow) {
                 if (s.hasFocus) HomeFocus.row = row.key
                 else if (HomeFocus.row == row.key) HomeFocus.row = null
             }
-            .graphicsLayer { this.alpha = alpha },
+            .graphicsLayer {
+                this.alpha = alpha
+                // Atenúa cada cosa al dibujarla, sin pintar la fila entera en una imagen aparte (caro en la Mi Box).
+                compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha
+            },
     ) {
         SectionTitle(
             row.title,

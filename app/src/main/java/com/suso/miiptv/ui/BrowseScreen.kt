@@ -213,7 +213,8 @@ fun BrowseScreen(kind: Kind) {
                 if (overlayRail) {
                     val selName = allCats.firstOrNull { it.id == sel }?.let { catLabel(it.name, kind) } ?: ""
                     val n = content?.size
-                    Row(Modifier.padding(start = 10.dp, top = 14.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    // Con la lista de categorías abierta encima, el título se oculta (si no, se transparentaba detrás de «Favoritos»).
+                    Row(Modifier.padding(start = 10.dp, top = 14.dp).graphicsLayer { alpha = if (catsFocused) 0f else 1f }, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                         Text("‹", color = C.textInactive, fontSize = Sz.sub, fontWeight = FontWeight.Bold)
                         Spacer(Modifier.width(12.dp))
                         Text(selName, color = Color.White, fontSize = Sz.sub, fontWeight = FontWeight.Bold, maxLines = 1)
@@ -370,7 +371,7 @@ fun BrowseScreen(kind: Kind) {
                     .graphicsLayer { alpha = railA }
                     .background(
                         androidx.compose.ui.graphics.Brush.horizontalGradient(
-                            0f to C.bg, 0.78f to C.bg.copy(alpha = 0.97f), 1f to Color.Transparent,
+                            0f to C.bg, 0.8f to C.bg, 1f to Color.Transparent,
                         )
                     ),
             ) { rail(Modifier) }

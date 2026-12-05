@@ -177,6 +177,25 @@ object Perf {
         }
     }
 
+    /**
+     * Solo para medir el rendimiento con adb («setprop debug.miiptv.trace 1» y reabrir la app): marca cada pantalla
+     * y pieza en la traza del sistema. Sin esa propiedad no hace nada.
+     */
+    @OptIn(androidx.compose.runtime.InternalComposeTracingApi::class)
+    fun installComposeTrace() {
+        val on = runCatching {
+            Class.forName("android.os.SystemProperties").getMethod("get", String::class.java)
+                .invoke(null, "debug.miiptv.trace") as? String
+        }.getOrNull() == "1"
+        if (!on) return
+        androidx.compose.runtime.Composer.setTracer(object : androidx.compose.runtime.CompositionTracer {
+            override fun isTraceInProgress(): Boolean = true
+            override fun traceEventStart(key: Int, dirty1: Int, dirty2: Int, info: String) =
+                android.os.Trace.beginSection(info.substringBefore(" (").substringAfterLast('.').take(120))
+            override fun traceEventEnd() = android.os.Trace.endSection()
+        })
+    }
+
     /** Aparatos modestos: poca memoria para la app o modelos conocidos (Mi Box). */
     fun isWeak(ctx: Context): Boolean {
         val am = ctx.getSystemService(Context.ACTIVITY_SERVICE) as? android.app.ActivityManager

@@ -73,7 +73,8 @@ internal object HeroState {
     val headers = mutableStateMapOf<String, HeaderInfo>()
 }
 
-private const val SLIDE_MS = 8000
+/** Tiempo de cada destacado; en modo ligero (Mi Box), más largo: cada cambio cuesta. */
+private val SLIDE_MS get() = if (com.suso.miiptv.data.Perf.light) 12000 else 8000
 
 /** Elige los títulos destacados: los más recientes de las filas de películas y series, alternados. */
 fun heroCandidates(rows: List<HomeRow>): List<Item> {
@@ -125,7 +126,7 @@ fun HeroCarousel(items: List<Item>) {
             val f = (android.os.SystemClock.elapsedRealtime() - start).toFloat() / SLIDE_MS
             progress.snapTo(f.coerceAtMost(1f))
             if (f >= 1f) break
-            delay(50)
+            delay(if (com.suso.miiptv.data.Perf.light) 200 else 50)
         }
         HeroState.index = (index + 1) % n
     }
