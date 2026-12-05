@@ -146,6 +146,7 @@ internal fun LiveOverlay(ctl: PlayerCtl, item: PlayItem, fav: Boolean, onFav: ()
             if (!com.suso.miiptv.data.Device.touch) Column(horizontalAlignment = Alignment.End) {
                 Text("▲ ▼  Cambiar canal", color = C.text2, fontSize = Sz.small)
                 Text("◀  Lista de canales", color = C.text2, fontSize = Sz.small)
+                Text("◀ mantenido  Canal anterior", color = C.text2, fontSize = Sz.small)
                 Text("▶  Opciones y favorito", color = C.text2, fontSize = Sz.small)
                 Text("OK mantenido  Número de canal", color = C.text2, fontSize = Sz.small)
             }

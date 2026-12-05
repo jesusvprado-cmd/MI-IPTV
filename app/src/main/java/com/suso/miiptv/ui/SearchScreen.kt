@@ -10,7 +10,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -167,11 +169,14 @@ fun SearchScreen() {
                     Column {
                         SectionTitle("Búsquedas recientes", Modifier.padding(horizontal = gap))
                         Spacer(Modifier.height(8.dp))
+                        // Al bajar desde la caja, el cursor va a la búsqueda más reciente (no a «Borrar» por estar más cerca).
+                        val firstFr = remember { androidx.compose.ui.focus.FocusRequester() }
                         LazyRow(
+                            modifier = Modifier.focusProperties { enter = { firstFr.orDefault() } },
                             contentPadding = PaddingValues(horizontal = gap),
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
-                            items(recents, key = { it }) { t -> RecentChip(t, "recent_$t") {
+                            itemsIndexed(recents, key = { _, t -> t }) { i, t -> RecentChip(t, "recent_$t", fr = if (i == 0) firstFr else null) {
                                 focusFirst = true
                                 q = t
                             } }
@@ -216,10 +221,17 @@ fun SearchScreen() {
 
 /** Una búsqueda reciente: cápsula que se pone gris tenue con el texto verde al tener el cursor. */
 @Composable
-private fun RecentChip(text: String, focusKey: String, muted: Boolean = false, onClick: () -> Unit) {
+private fun RecentChip(
+    text: String,
+    focusKey: String,
+    muted: Boolean = false,
+    fr: androidx.compose.ui.focus.FocusRequester? = null,
+    onClick: () -> Unit,
+) {
     var focused by remember { mutableStateOf(false) }
     androidx.compose.foundation.layout.Box(
         Modifier
+            .then(if (fr != null) Modifier.focusRequester(fr) else Modifier)
             .memFocus(focusKey) { focused = it }
             .tvClick(onClick = onClick)
             .background(
