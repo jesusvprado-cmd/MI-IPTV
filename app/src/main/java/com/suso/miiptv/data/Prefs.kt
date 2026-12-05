@@ -137,6 +137,23 @@ class Prefs(ctx: Context) {
 
     fun isCurrentList(s: SavedList, current: Config?): Boolean = current != null && s.key == listKey(current)
 
+    /** Últimas búsquedas (la más reciente primero, como mucho 8), por perfil. */
+    fun recentSearches(): List<String> = runCatching {
+        val a = JSONArray(sp.getString(pk("recentSearch"), "[]"))
+        (0 until a.length()).map { a.getString(it) }
+    }.getOrDefault(emptyList())
+
+    fun addRecentSearch(q: String) {
+        val t = q.trim()
+        if (t.length < 2) return
+        val l = (listOf(t) + recentSearches().filter { !it.equals(t, true) }).take(8)
+        sp.edit().putString(pk("recentSearch"), JSONArray(l).toString()).apply()
+    }
+
+    fun clearRecentSearches() {
+        sp.edit().remove(pk("recentSearch")).apply()
+    }
+
     var lastLive: String?
         get() = sp.getString(pk("lastLive"), null)
         set(v) {

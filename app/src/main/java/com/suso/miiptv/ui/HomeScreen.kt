@@ -1,6 +1,13 @@
 package com.suso.miiptv.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -103,6 +110,14 @@ fun HomeScreen() {
         }
     }
 
+    // Aviso cuando a la suscripción le quedan 7 días o menos (la fecha está en Ajustes › Cuenta).
+    var expiresIn by remember { mutableStateOf<Long?>(null) }
+    LaunchedEffect(dv) {
+        val exp = Repo.subscriptionExpiry() ?: return@LaunchedEffect
+        val left = exp - System.currentTimeMillis()
+        expiresIn = if (left < 7 * 86_400_000L) exp else null
+    }
+
     val err = error
     val b = base
     when {
@@ -120,6 +135,7 @@ fun HomeScreen() {
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(top = 6.dp, bottom = 40.dp),
                 ) {
+                    if (expiresIn != null) item(key = "expiry") { ExpiryNotice(expiresIn!!) }
                     if (hero.isNotEmpty()) item(key = "hero") { HeroCarousel(hero) }
                     items(rows, key = { it.key }) { row ->
                         // Las filas horizontales mantienen el desplazamiento normal de TV.
@@ -129,6 +145,30 @@ fun HomeScreen() {
                 }
             }
         }
+    }
+}
+
+/** Franja con la fecha en que caduca la suscripción. No coge el cursor: solo informa. */
+@Composable
+private fun ExpiryNotice(exp: Long) {
+    val days = ((exp - System.currentTimeMillis()) / 86_400_000L).toInt()
+    val fecha = java.text.SimpleDateFormat("d 'de' MMMM", java.util.Locale("es", "ES")).format(java.util.Date(exp))
+    val text = when {
+        days < 0 -> "Tu suscripción caducó el $fecha"
+        days == 0 -> "Tu suscripción caduca hoy ($fecha)"
+        days == 1 -> "Tu suscripción caduca mañana ($fecha)"
+        else -> "Tu suscripción caduca en $days días ($fecha)"
+    }
+    Row(
+        Modifier
+            .padding(horizontal = sideGap(), vertical = 6.dp)
+            .background(Color(0x33E0A030), RoundedCornerShape(10.dp))
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text("⚠", color = Color(0xFFFFC857), fontSize = Sz.body)
+        Spacer(Modifier.width(10.dp))
+        Text(text, color = Color.White, fontSize = Sz.body)
     }
 }
 

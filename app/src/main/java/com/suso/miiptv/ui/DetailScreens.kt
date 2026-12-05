@@ -571,7 +571,37 @@ fun SeriesDetailScreen(item: Item) {
     val previewing = hs.previewInfo != null
     val clearPreview = Modifier.onFocusChanged { if (it.hasFocus) hs.previewItem = null }
 
+    // Al volver del reproductor tras ver un episodio, el cursor va al que toca ahora (el siguiente si lo
+    // terminaste), abriendo su temporada si hace falta; antes se quedaba en el que acababas de ver.
+    var watching by remember { mutableStateOf(false) }
+    val epScope = rememberCoroutineScope()
+    val lifecycle = (LocalContext.current as? androidx.lifecycle.LifecycleOwner)?.lifecycle
+    if (lifecycle != null) androidx.compose.runtime.DisposableEffect(lifecycle) {
+        val obs = androidx.lifecycle.LifecycleEventObserver { _, ev ->
+            if (ev == androidx.lifecycle.Lifecycle.Event.ON_RESUME && watching) {
+                watching = false
+                val m = d
+                val cur = Repo.prefs.progressList().firstOrNull { it.play.key.startsWith("EP|${item.id}|") }
+                val epId = cur?.play?.key?.substringAfterLast('|')
+                val season = m?.seasons?.firstOrNull { (_, l) -> l.any { it.id == epId } }?.first
+                if (epId != null && season != null) {
+                    epScope.launch {
+                        if (open != season) {
+                            open = season
+                            delay(350)
+                        }
+                        delay(80)
+                        FocusMemory.focus("ep_$epId")
+                    }
+                }
+            }
+        }
+        lifecycle.addObserver(obs)
+        onDispose { lifecycle.removeObserver(obs) }
+    }
+
     fun playEpisodes(eps: List<Episode>, index: Int) {
+        watching = true
         val m = d ?: return
         // Toda la serie en la cola (todas las temporadas): al terminar el último de una, sigue la siguiente.
         val list = Actions.episodeQueue(item.id, m, item.image)

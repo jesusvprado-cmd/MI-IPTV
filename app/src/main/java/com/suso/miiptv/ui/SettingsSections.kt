@@ -142,9 +142,11 @@ internal fun AccountSection(
                 ask.of(l.name, opts, "") { a ->
                     when (a) {
                         "rename" -> onRenameList(l.key)
-                        "forget" -> {
-                            Repo.prefs.forgetList(l.key)
-                            Actions.toast(ctx, "«${l.name}» quitada de tus listas")
+                        "forget" -> ask.of("¿Quitar «${l.name}» de tus listas?", listOf("No, dejarla" to "no", "Sí, quitarla" to "yes"), "no") { c ->
+                            if (c == "yes") {
+                                Repo.prefs.forgetList(l.key)
+                                Actions.toast(ctx, "«${l.name}» quitada de tus listas")
+                            }
                         }
                     }
                 }

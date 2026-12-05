@@ -73,6 +73,20 @@ object Repo {
     }
 
     /** Vuelve a descargar la lista desde cero (también lo guardado en el aparato). */
+    private var expiryAt: Pair<Long, Long?>? = null
+
+    /**
+     * Fecha de caducidad de la suscripción (o null si no tiene o no se sabe). Se pregunta al servidor como mucho
+     * una vez cada 6 horas.
+     */
+    suspend fun subscriptionExpiry(): Long? {
+        val now = System.currentTimeMillis()
+        expiryAt?.let { (t, v) -> if (now - t < 6 * 3600_000L) return v }
+        val v = runCatching { source?.check()?.expiry }.getOrNull()
+        expiryAt = now to v
+        return v
+    }
+
     fun reload() {
         DiskCache.clear()
         config?.let { activate(it, createSource(it)) }
@@ -398,7 +412,10 @@ object Repo {
         if (nq.replace(" ", "").length < 2) return SearchResult(emptyList(), emptyList(), emptyList())
         val idx = searchIndex()
         val found = withContext(Dispatchers.Default) {
-            idx.filter { it.matches(nq) && visible(it.item) }
+            val exact = idx.filter { it.matches(nq) && visible(it.item) }
+            // Sin nada: se perdona una letra de más, de menos o cambiada en cada palabra («brakin bad»).
+            val words = nq.split(' ').filter { it.isNotEmpty() }
+            (if (exact.isEmpty() && words.any { it.length >= 4 }) idx.filter { it.fuzzy(words) && visible(it.item) } else exact)
                 // Primero los que empiezan por lo buscado, luego los que lo tienen en medio.
                 .sortedBy { if (it.key.startsWith(nq) || it.compact.startsWith(nq.replace(" ", ""))) 0 else 1 }
                 .map { it.item }
@@ -432,6 +449,34 @@ internal class SearchEntry(val key: String, val item: Item) {
         if (words.size > 1 && words.all { key.contains(it) }) return true
         return compact.contains(q.replace(" ", ""))
     }
+
+    private val words: List<String> by lazy { key.split(' ') }
+
+    /** Cada palabra buscada está en el título o se parece a una de sus palabras (una letra de diferencia). */
+    fun fuzzy(q: List<String>): Boolean = q.all { w ->
+        key.contains(w) || (w.length >= 4 && words.any { near(w, it) || (it.length > w.length && near(w, it.take(w.length + 1))) })
+    }
+}
+
+/** ¿Se diferencian en una sola letra (sobra, falta o cambia)? */
+internal fun near(a: String, b: String): Boolean {
+    if (kotlin.math.abs(a.length - b.length) > 1) return false
+    var i = 0
+    var j = 0
+    var edits = 0
+    while (i < a.length && j < b.length) {
+        if (a[i] == b[j]) {
+            i++; j++
+            continue
+        }
+        if (++edits > 1) return false
+        when {
+            a.length > b.length -> i++
+            a.length < b.length -> j++
+            else -> { i++; j++ }
+        }
+    }
+    return edits + (a.length - i) + (b.length - j) <= 1
 }
 
 /** Mapa que guarda como mucho [max] elementos: al pasar, se va el que hace más tiempo que no se usa. */

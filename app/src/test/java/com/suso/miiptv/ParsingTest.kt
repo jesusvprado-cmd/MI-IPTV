@@ -98,6 +98,16 @@ class ParsingTest {
         assertTrue(hit("Amélie", "amelie"))
         assertTrue(hit("Fast & Furious 9", "fast furious"))
         assertFalse(hit("El Rey León", "rey perdido"))
+        // Sin resultados exactos: una letra de diferencia por palabra.
+        fun fuzzy(name: String, q: String) = com.suso.miiptv.data.SearchEntry(
+            com.suso.miiptv.data.searchKey(name), com.suso.miiptv.data.Item(Kind.MOVIE, "1", name),
+        ).fuzzy(com.suso.miiptv.data.searchKey(q).split(' '))
+        assertTrue(fuzzy("Breaking Bad", "brakin bad"))
+        assertTrue(fuzzy("Vikingos", "vikinos"))
+        assertTrue(fuzzy("Outlander", "outlandr"))
+        assertFalse(fuzzy("Lost", "lisboa"))
+        assertTrue(com.suso.miiptv.data.near("casa", "cosa"))
+        assertFalse(com.suso.miiptv.data.near("casa", "cosas2"))
     }
 
     @Test

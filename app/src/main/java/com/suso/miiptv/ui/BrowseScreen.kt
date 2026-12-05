@@ -112,6 +112,14 @@ fun BrowseScreen(kind: Kind) {
     val sel = st.selected?.takeIf { s -> s == FAV || s == RECENT || list.any { it.id == s } }
         ?: (list.firstOrNull()?.id ?: FAV)
 
+    // TV: la primera vez que entras, se abre la categoría del último canal que viste.
+    LaunchedEffect(kind, list) {
+        if (kind != Kind.LIVE || st.selected != null) return@LaunchedEffect
+        val key = Repo.prefs.lastLive ?: return@LaunchedEffect
+        val cat = runCatching { Repo.items(Kind.LIVE, null).firstOrNull { it.key == key }?.categoryId }.getOrNull()
+        if (cat != null && st.selected == null && list.any { it.id == cat }) st.selected = cat
+    }
+
     // Con el mando, la categoría se elige al pasar por encima (con una pequeña pausa).
     var pending by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(pending) {

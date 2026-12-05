@@ -76,6 +76,7 @@ fun PlayerScreen(ctl: PlayerCtl, onExit: () -> Unit) {
     var padOpen by remember { mutableStateOf(false) }
     var typed by remember { mutableStateOf("") }
     var okLong by remember { mutableStateOf(false) }
+    var leftLong by remember { mutableStateOf(false) }
     var reminderOpen by remember { mutableStateOf(false) }
     // La pantalla se mantiene encendida solo mientras se ve (o carga) algo: en pausa, la tele puede poner
     // su salvapantallas y apagarse cuando le toque, como con cualquier otra app.
@@ -242,6 +243,20 @@ fun PlayerScreen(ctl: PlayerCtl, onExit: () -> Unit) {
                 okLong = true
                 typed = ""
                 padOpen = true
+            }
+            return@handler true
+        }
+        // En directo, ◀ también se decide al soltar: corto = lista de canales; mantenido = canal anterior
+        // (los mandos de Mi Box y Chromecast no tienen la tecla «último canal»).
+        if (e.key == Key.DirectionLeft && item.live) {
+            if (e.type == KeyEventType.KeyUp) {
+                if (!leftLong) {
+                    if (ctl.items.size > 1) listOpen = true else show()
+                }
+                leftLong = false
+            } else if (e.type == KeyEventType.KeyDown && e.nativeKeyEvent.repeatCount == 1) {
+                leftLong = true
+                if (!ctl.zapBack()) com.suso.miiptv.ui.AppToast.show("Aún no has cambiado de canal")
             }
             return@handler true
         }

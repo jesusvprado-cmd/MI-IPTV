@@ -5,7 +5,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -41,6 +46,9 @@ fun SearchScreen() {
     var q by remember { mutableStateOf(UiState.searchQuery) }
     var res by remember { mutableStateOf<SearchResult?>(null) }
     var loading by remember { mutableStateOf(false) }
+    var recents by remember { mutableStateOf(Repo.prefs.recentSearches()) }
+    // Al elegir una búsqueda reciente, el cursor pasa al primer resultado (la cápsula desaparece).
+    var focusFirst by remember { mutableStateOf(false) }
 
     // Mientras escribes ya se va cargando el catálogo para buscar: la primera búsqueda no hace esperar tanto.
     LaunchedEffect(dv) { Repo.warmSearch() }
@@ -60,6 +68,24 @@ fun SearchScreen() {
             null
         }
         loading = false
+    }
+    // Búsqueda que ha dado resultados y en la que te quedas un momento: se guarda en «Búsquedas recientes».
+    LaunchedEffect(q.isBlank()) { if (q.isBlank()) recents = Repo.prefs.recentSearches() }
+    LaunchedEffect(res, loading) {
+        if (!focusFirst || loading || q.isBlank() || res == null) return@LaunchedEffect
+        val r = res
+        delay(120)
+        val first = r?.live?.firstOrNull()?.let { "search_live:${it.key}" }
+            ?: r?.movies?.firstOrNull()?.let { "search_movies:${it.key}" }
+            ?: r?.series?.firstOrNull()?.let { "search_series:${it.key}" }
+        focusFirst = false
+        if (first == null || !FocusMemory.focus(first)) FocusMemory.focus("search_field")
+    }
+    LaunchedEffect(res) {
+        val r = res ?: return@LaunchedEffect
+        if (r.live.isEmpty() && r.movies.isEmpty() && r.series.isEmpty()) return@LaunchedEffect
+        delay(2500)
+        Repo.prefs.addRecentSearch(q)
     }
 
     // En el móvil: márgenes estrechos, cuadro en forma de cápsula y texto de ayuda corto (en una línea).
@@ -135,6 +161,41 @@ fun SearchScreen() {
                     color = C.text2, fontSize = Sz.body, modifier = Modifier.padding(horizontal = gap),
                 )
             }
+            r == null && q.isBlank() -> {
+                // Caja vacía: búsquedas recientes y tus favoritos, en vez de «Escribe al menos 2 letras».
+                if (recents.isNotEmpty()) item(key = "recents") {
+                    Column {
+                        SectionTitle("Búsquedas recientes", Modifier.padding(horizontal = gap))
+                        Spacer(Modifier.height(8.dp))
+                        LazyRow(
+                            contentPadding = PaddingValues(horizontal = gap),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            items(recents, key = { it }) { t -> RecentChip(t, "recent_$t") {
+                                focusFirst = true
+                                q = t
+                            } }
+                            item(key = "clear") {
+                                RecentChip("Borrar", "recent_clear", muted = true) {
+                                    Repo.prefs.clearRecentSearches()
+                                    recents = emptyList()
+                                }
+                            }
+                        }
+                        Spacer(Modifier.height(22.dp))
+                    }
+                }
+                val favLive = Repo.favorites(Kind.LIVE)
+                val favVod = Repo.favorites(Kind.MOVIE) + Repo.favorites(Kind.SERIES)
+                if (favLive.isNotEmpty()) item(key = "fav_live") { HomeRowView(HomeRow("search_fav_live", "Tus canales favoritos", Kind.LIVE, favLive)) }
+                if (favVod.isNotEmpty()) item(key = "fav_vod") { HomeRowView(HomeRow("search_fav_vod", "Tus películas y series favoritas", Kind.MOVIE, favVod)) }
+                if (recents.isEmpty() && favLive.isEmpty() && favVod.isEmpty()) item {
+                    Text(
+                        "Escribe al menos 2 letras.",
+                        color = C.text2, fontSize = Sz.body, modifier = Modifier.padding(horizontal = gap),
+                    )
+                }
+            }
             r == null -> item {
                 Text(
                     "Escribe al menos 2 letras.",
@@ -150,5 +211,33 @@ fun SearchScreen() {
                 if (r.series.isNotEmpty()) item { HomeRowView(HomeRow("search_series", "Series (${r.series.size})", Kind.SERIES, r.series)) }
             }
         }
+    }
+}
+
+/** Una búsqueda reciente: cápsula que se pone gris tenue con el texto verde al tener el cursor. */
+@Composable
+private fun RecentChip(text: String, focusKey: String, muted: Boolean = false, onClick: () -> Unit) {
+    var focused by remember { mutableStateOf(false) }
+    androidx.compose.foundation.layout.Box(
+        Modifier
+            .memFocus(focusKey) { focused = it }
+            .tvClick(onClick = onClick)
+            .background(
+                if (focused) C.focusFill else androidx.compose.ui.graphics.Color.White.copy(alpha = 0.05f),
+                androidx.compose.foundation.shape.RoundedCornerShape(50),
+            )
+            .padding(horizontal = 18.dp, vertical = 9.dp),
+    ) {
+        Text(
+            text,
+            color = when {
+                focused -> C.gold
+                muted -> C.text2
+                else -> androidx.compose.ui.graphics.Color.White
+            },
+            fontSize = Sz.body,
+            fontWeight = if (focused) androidx.compose.ui.text.font.FontWeight.SemiBold else androidx.compose.ui.text.font.FontWeight.Normal,
+            maxLines = 1,
+        )
     }
 }
