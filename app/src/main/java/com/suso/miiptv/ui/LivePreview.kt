@@ -10,6 +10,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -175,6 +176,18 @@ fun LivePreviewBox(item: Item?, modifier: Modifier, hint: Boolean = true) {
     DisposableEffect(Unit) {
         onDispose { PlayerHolder.stopPreview() }
     }
+    // Círculo de carga propio (verde y fino); el del reproductor sale azul y grueso.
+    var buffering by remember { mutableStateOf(false) }
+    DisposableEffect(player) {
+        val l = object : androidx.media3.common.Player.Listener {
+            override fun onPlaybackStateChanged(state: Int) {
+                buffering = state == androidx.media3.common.Player.STATE_BUFFERING
+            }
+        }
+        buffering = player.playbackState == androidx.media3.common.Player.STATE_BUFFERING
+        player.addListener(l)
+        onDispose { player.removeListener(l) }
+    }
     Box(modifier.clip(RoundedCornerShape(8.dp)).background(Color.Black), contentAlignment = Alignment.Center) {
         AndroidView(
             factory = { c ->
@@ -184,7 +197,7 @@ fun LivePreviewBox(item: Item?, modifier: Modifier, hint: Boolean = true) {
                     isFocusableInTouchMode = false
                     resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
                     setShutterBackgroundColor(android.graphics.Color.BLACK)
-                    setShowBuffering(PlayerView.SHOW_BUFFERING_ALWAYS)
+                    setShowBuffering(PlayerView.SHOW_BUFFERING_NEVER)
                 }
             },
             onRelease = { v -> v.player = null },
@@ -201,6 +214,9 @@ fun LivePreviewBox(item: Item?, modifier: Modifier, hint: Boolean = true) {
         when {
             item == null -> if (hint) Text("Elige un canal", color = C.text2, fontSize = Sz.body)
             err != null -> Text(err, color = C.text2, fontSize = Sz.body)
+            buffering -> androidx.compose.material3.CircularProgressIndicator(
+                color = C.gold, strokeWidth = 2.5.dp, modifier = Modifier.size(40.dp),
+            )
         }
     }
 }
