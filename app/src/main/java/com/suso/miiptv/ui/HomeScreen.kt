@@ -179,7 +179,7 @@ object HomeFocus {
 }
 
 /** Fila horizontal con título, como en la pantalla de Inicio de las capturas. */
-@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
+@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 fun HomeRowView(row: HomeRow) {
     val ctx = LocalContext.current
