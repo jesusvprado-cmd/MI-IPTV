@@ -132,8 +132,10 @@ fun BrowseScreen(kind: Kind) {
     var contentErr by remember(kind) { mutableStateOf<String?>(null) }
     LaunchedEffect(kind, sel, dv, hv, if (sel == FAV) pv else -1) {
         val changed = st.loadedSel != sel
-        if (changed) content = null
         contentErr = null
+        // La cuadrícula «cargando» solo sale si la categoría tarda en llegar: casi siempre está al momento, y montar
+        // primero el esqueleto y enseguida las carátulas costaba el doble (tirón al cambiar de categoría en la Mi Box).
+        val skeleton = if (changed) launch { delay(150); content = null } else null
         val res: List<Item> = try {
             when (sel) {
                 FAV -> Repo.favorites(kind)
@@ -145,6 +147,7 @@ fun BrowseScreen(kind: Kind) {
             contentErr = e.message ?: "No se pudo cargar el contenido"
             emptyList()
         }
+        skeleton?.cancel()
         if (changed && st.loadedSel != null) {
             st.grid = LazyGridState()
             st.lastIdx = -1

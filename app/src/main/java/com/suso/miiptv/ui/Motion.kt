@@ -58,6 +58,8 @@ fun Modifier.fadeInOnChange(key: Any?): Modifier {
     return this.graphicsLayer {
         alpha = a.value
         translationY = (1f - a.value) * shift
+        // Funde cada carátula al dibujarla, sin pintar la cuadrícula entera en una imagen aparte (caro en la Mi Box).
+        if (com.suso.miiptv.data.Perf.light) compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha
     }
 }
 
