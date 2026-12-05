@@ -212,22 +212,29 @@ fun HeroCarousel(items: List<Item>) {
                 val it2 = items.firstOrNull { it.key == key } ?: item
                 val hh = HeroState.headers[key]
                 Column {
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Pill(if (it2.kind == Kind.SERIES) "SERIE" else "PELÍCULA", Color(0x33FFFFFF), Color.White)
-                        if (isNew(it2)) Pill("NUEVO", C.brand, Color.White)
-                        qualityOf(it2)?.let { Pill(it, Color(0x33FFFFFF), Color.White) }
-                    }
-                    Spacer(Modifier.height(10.dp))
+                    // Primero el título; debajo, en una línea discreta: nota · Serie/Película · año y género, y las etiquetas.
                     Text(
                         hh?.title ?: displayTitle(it2.name),
                         color = C.gold, fontSize = Sz.title, fontWeight = FontWeight.ExtraBold,
                         lineHeight = 35.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
                     )
-                    Spacer(Modifier.height(6.dp))
+                    Spacer(Modifier.height(8.dp))
                     val rating = ratingOf(it2) ?: hh?.rating?.replace(',', '.')?.toFloatOrNull()?.takeIf { it > 0 }
                         ?.let { String.format(java.util.Locale("es", "ES"), "%.1f", if (it > 10) it / 10 else it) }
-                    val meta = listOfNotNull(rating?.let { "★ $it" }, hh?.meta?.takeIf { it.isNotBlank() }).joinToString("   ")
-                    if (meta.isNotBlank()) Text(meta, color = Color.White, fontSize = Sz.body, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    val kindWord = if (it2.kind == Kind.SERIES) "Serie" else "Película"
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (rating != null) {
+                            Text("★ $rating", color = Color.White, fontSize = Sz.body, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                            Text(" · ", color = C.text2, fontSize = Sz.body, maxLines = 1)
+                        }
+                        Text(
+                            listOfNotNull(kindWord, hh?.meta?.takeIf { it.isNotBlank() }).joinToString(" · "),
+                            color = C.text2, fontSize = Sz.body, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false),
+                        )
+                        if (isNew(it2)) { Spacer(Modifier.width(10.dp)); Pill("NUEVO", C.brand, Color.White) }
+                        qualityOf(it2)?.let { Spacer(Modifier.width(6.dp)); Pill(it, Color(0x33FFFFFF), Color.White) }
+                    }
                     hh?.plot?.let {
                         Spacer(Modifier.height(8.dp))
                         Text(it, color = C.textBody, fontSize = Sz.body, lineHeight = 20.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
