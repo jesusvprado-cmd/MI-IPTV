@@ -93,6 +93,7 @@ Si Suso lo pide, se puede instalar y probar cada versión directamente:
   bajo el menú de arriba. Igual en temporadas, episodios, botones en columna, menú de mantener pulsado y pistas
   del reproductor (`Modifier.focusVeil`; `FocusBar` ya solo deja el margen).
 - Episodios vistos: solo el tic verde, sin la palabra «visto».
+- Carátulas sin el año al final del título («(2026)» fuera, `displayTitle`); el año va solo en la ficha.
 - Categorías: sin «Series» delante en Series, ni «Cine»/«Saga» en Películas; mayúsculas convertidas a
   mayúscula inicial respetando siglas.
 - Ordenar categorías en el móvil: tocar una y después tocar el sitio donde va.
