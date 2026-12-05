@@ -1,8 +1,0 @@
-# Perfil de arranque: le dice a Android qué código preparar al instalar la app (va más fluida desde el principio,
-# sobre todo en la Mi Box). Toda la app y la parte de Compose que usan las pantallas.
-HSPLcom/suso/miiptv/**->**(**)**
-Lcom/suso/miiptv/**;
-HSPLandroidx/compose/**->**(**)**
-Landroidx/compose/**;
-HSPLcoil/**->**(**)**
-Lcoil/**;

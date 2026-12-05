@@ -97,5 +97,13 @@ Si Suso lo pide, se puede instalar y probar cada versión directamente:
 - Categorías: sin «Series» delante en Series, ni «Cine»/«Saga» en Películas; mayúsculas convertidas a
   mayúscula inicial respetando siglas.
 - Ordenar categorías en el móvil: tocar una y después tocar el sitio donde va.
+- Inicio: en la cabecera, el título primero y debajo «★ nota · Serie/Película · año · género»; botón «▶ Ver» o
+  «▶ Continuar» (si ya se empezó). El título de la fila con el cursor va en verde, y en la fila de canales de Inicio
+  el nombre del canal con el cursor también (en la sección TV, no).
+- ▶ en la última carátula de una fila de Inicio o de una cuadrícula no hace nada (no sale a Ajustes).
+- Guía: los programas en emisión sin marco verde (solo su fondo algo más verde).
+- Mi Box: el «modo ligero» (automático en Mi Box) hace la cabecera de Inicio más lenta (12 s) y retrasa el título
+  que se desplaza. Medir el rendimiento: `dumpsys gfxinfo` con un recorrido fijo de teclas (el primer ▼ en Películas
+  cae en las categorías, no en las carátulas). En Android 9 no se pueden ver las marcas de Compose en la traza.
 - Descargar películas para ver sin conexión: descartado.
 - Pepino+ (versión con AllDebrid): descartado; solo se mantiene Pepino IPTV.

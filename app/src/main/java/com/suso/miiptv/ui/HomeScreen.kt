@@ -30,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
@@ -178,6 +179,7 @@ object HomeFocus {
 }
 
 /** Fila horizontal con título, como en la pantalla de Inicio de las capturas. */
+@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 fun HomeRowView(row: HomeRow) {
     val ctx = LocalContext.current
@@ -200,14 +202,26 @@ fun HomeRowView(row: HomeRow) {
                 compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha
             },
     ) {
+        // Título de la fila con el cursor, en verde.
         SectionTitle(
             row.title,
-            Modifier
+            color = if (active == row.key) C.gold else Color.White,
+            modifier = Modifier
                 .padding(start = sideGap(), bottom = 10.dp)
                 .graphicsLayer { translationX = shift * 6.dp.toPx() },
         )
+        val rowSt = UiState.rowState(row.key)
+        val bring = remember(rowSt) { rowBringIntoView(rowSt) }
+        androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides bring) {
         LazyRow(
-            state = UiState.rowState(row.key),
+            // ▶ en la última carátula de la fila no hace nada (antes saltaba a Ajustes, arriba a la derecha).
+            modifier = Modifier.focusProperties {
+                exit = { d ->
+                    if (d == androidx.compose.ui.focus.FocusDirection.Right) androidx.compose.ui.focus.FocusRequester.Cancel
+                    else androidx.compose.ui.focus.FocusRequester.Default
+                }
+            },
+            state = rowSt,
             contentPadding = PaddingValues(horizontal = sideGap(), vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {
@@ -245,6 +259,7 @@ fun HomeRowView(row: HomeRow) {
                             x.name, x.image, fk, Modifier.width(if (tv) 100.dp else if (phone) 112.dp else 130.dp), onLong = { ItemMenu.open(x) },
                             nameSize = if (tv) (Sz.body.value - 1.5f).sp else if (phone) Sz.small else Sz.body,
                             subtitle = nowTitle,
+                            greenName = true,
                         ) {
                             Actions.playLive(ctx, row.items, i)
                         }
@@ -255,6 +270,7 @@ fun HomeRowView(row: HomeRow) {
                     }
                 }
             }
+        }
         }
     }
 }

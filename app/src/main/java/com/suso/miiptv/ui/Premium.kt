@@ -183,7 +183,9 @@ fun ratingOf(item: Item?): String? {
     val r = item?.rating?.replace(',', '.')?.toFloatOrNull() ?: return null
     if (r <= 0f) return null
     val v = if (r > 10f) r / 10f else r
-    return String.format(Locale("es", "ES"), "%.1f", v)
+    // Sin String.format (lento en la Mi Box, y se hace en cada carátula): una cifra decimal con coma.
+    val t = kotlin.math.round(v * 10f).toInt()
+    return "${t / 10},${t % 10}"
 }
 
 fun qualityOf(item: Item?): String? {

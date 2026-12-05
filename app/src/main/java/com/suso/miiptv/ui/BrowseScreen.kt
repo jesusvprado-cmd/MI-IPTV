@@ -132,8 +132,10 @@ fun BrowseScreen(kind: Kind) {
     var contentErr by remember(kind) { mutableStateOf<String?>(null) }
     LaunchedEffect(kind, sel, dv, hv, if (sel == FAV) pv else -1) {
         val changed = st.loadedSel != sel
-        if (changed) content = null
         contentErr = null
+        // La cuadrícula «cargando» solo sale si la categoría tarda en llegar: casi siempre está al momento, y montar
+        // primero el esqueleto y enseguida las carátulas costaba el doble (tirón al cambiar de categoría en la Mi Box).
+        val skeleton = if (changed) launch { delay(150); content = null } else null
         val res: List<Item> = try {
             when (sel) {
                 FAV -> Repo.favorites(kind)
@@ -145,6 +147,7 @@ fun BrowseScreen(kind: Kind) {
             contentErr = e.message ?: "No se pudo cargar el contenido"
             emptyList()
         }
+        skeleton?.cancel()
         if (changed && st.loadedSel != null) {
             st.grid = LazyGridState()
             st.lastIdx = -1
@@ -312,7 +315,14 @@ fun BrowseScreen(kind: Kind) {
                             })
                             // ◀ desde la cuadrícula vuelve a la categoría elegida, no a la que quede a la misma altura.
                             .focusProperties {
-                                exit = { d -> if (d == FocusDirection.Left) st.catReqs[sel].orDefault() else FocusRequester.Default }
+                                // ▶ en la última carátula de la fila no hace nada (antes saltaba a Ajustes, arriba a la derecha).
+                                exit = { d ->
+                                    when (d) {
+                                        FocusDirection.Left -> st.catReqs[sel].orDefault()
+                                        FocusDirection.Right -> FocusRequester.Cancel
+                                        else -> FocusRequester.Default
+                                    }
+                                }
                                 // ▼ desde el menú de arriba: a la primera carátula visible (arriba a la izquierda), no a la más cercana.
                                 enter = { d ->
                                     if (d == FocusDirection.Down) st.grid.layoutInfo.visibleItemsInfo.minOfOrNull { it.index }?.let { st.reqs[it] }.orDefault()

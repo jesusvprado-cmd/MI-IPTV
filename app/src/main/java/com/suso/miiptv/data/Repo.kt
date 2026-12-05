@@ -142,7 +142,9 @@ object Repo {
         itemCache[k]?.let { return it }
         val version = dataVersion
         val everything = itemCache["${kind.name}|*"]
-        val raw = if (cat != null && everything != null) everything.filter { it.categoryId == cat } else fetchOnce(k) { src().items(kind, cat) }
+        // Filtrar el catálogo entero (decenas de miles de títulos) se hace fuera de la pantalla: en la Mi Box daba un tirón.
+        val raw = if (cat != null && everything != null) withContext(Dispatchers.Default) { everything.filter { it.categoryId == cat } }
+        else fetchOnce(k) { withContext(Dispatchers.Default) { src().items(kind, cat) } }
         // Mientras se descargaba se cambió o recargó la lista: esto es de la anterior, no se guarda.
         if (version != dataVersion) return raw
         // Canales: nombre sin «Movistar» delante de los autonómicos y familias numeradas en orden (1, 2, 3...).

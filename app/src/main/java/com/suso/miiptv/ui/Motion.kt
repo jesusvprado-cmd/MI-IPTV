@@ -47,6 +47,29 @@ val TvBringIntoView = object : BringIntoViewSpec {
     }
 }
 
+/**
+ * Filas de Inicio: como [TvBringIntoView], pero sin pedir más desplazamiento del que la fila tiene. Cerca del principio
+ * o del final la fila no puede colocar la carátula al 30 %: antes la animación chocaba contra el borde a media
+ * velocidad y el movimiento se notaba brusco (p. ej. al volver de la 3.ª carátula a la 2.ª). Ahora frena suave.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+fun rowBringIntoView(state: androidx.compose.foundation.lazy.LazyListState): BringIntoViewSpec = object : BringIntoViewSpec {
+    override val scrollAnimationSpec: AnimationSpec<Float> = TvBringIntoView.scrollAnimationSpec
+
+    override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float {
+        val want = TvBringIntoView.calculateScrollDistance(offset, size, containerSize)
+        val info = state.layoutInfo
+        val vis = info.visibleItemsInfo
+        if (vis.isEmpty()) return want
+        // Tamaño de cada elemento (en una fila de Inicio son todos iguales) y hueco entre ellos.
+        val step = (vis.first().size + info.mainAxisItemSpacing).toFloat()
+        val scrolled = state.firstVisibleItemIndex * step + state.firstVisibleItemScrollOffset
+        val total = info.totalItemsCount * step - info.mainAxisItemSpacing + info.beforeContentPadding + info.afterContentPadding
+        val remaining = (total - (info.viewportEndOffset - info.viewportStartOffset) - scrolled).coerceAtLeast(0f)
+        return want.coerceIn(-scrolled, remaining)
+    }
+}
+
 /** Aparición suave (fundido y pequeño deslizamiento) cada vez que cambia [key]. */
 @Composable
 fun Modifier.fadeInOnChange(key: Any?): Modifier {
@@ -58,6 +81,8 @@ fun Modifier.fadeInOnChange(key: Any?): Modifier {
     return this.graphicsLayer {
         alpha = a.value
         translationY = (1f - a.value) * shift
+        // Funde cada carátula al dibujarla, sin pintar la cuadrícula entera en una imagen aparte (caro en la Mi Box).
+        if (com.suso.miiptv.data.Perf.light) compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha
     }
 }
 
