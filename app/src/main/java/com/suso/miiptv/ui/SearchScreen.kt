@@ -40,6 +40,7 @@ import com.suso.miiptv.data.Repo
 import com.suso.miiptv.data.SearchResult
 import kotlinx.coroutines.delay
 
+@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
 fun SearchScreen() {
     val kb = LocalSoftwareKeyboardController.current
