@@ -52,6 +52,13 @@ fun SearchScreen() {
     var recents by remember { mutableStateOf(Repo.prefs.recentSearches()) }
     // Al elegir una búsqueda reciente, el cursor pasa al primer resultado (la cápsula desaparece).
     var focusFirst by remember { mutableStateOf(false) }
+    var afterClear by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(afterClear) {
+        val k = afterClear ?: return@LaunchedEffect
+        delay(120)
+        FocusMemory.focus(k)
+        afterClear = null
+    }
 
     // Mientras escribes ya se va cargando el catálogo para buscar: la primera búsqueda no hace esperar tanto.
     LaunchedEffect(dv) { Repo.warmSearch() }
@@ -185,6 +192,10 @@ fun SearchScreen() {
                                 RecentChip("Borrar", "recent_clear", muted = true) {
                                     Repo.prefs.clearRecentSearches()
                                     recents = emptyList()
+                                    // El botón desaparece: el cursor pasa al primer favorito (o a la caja).
+                                    val fl = Repo.favorites(Kind.LIVE).firstOrNull()?.let { "search_fav_live:${it.key}" }
+                                    val fv = (Repo.favorites(Kind.MOVIE) + Repo.favorites(Kind.SERIES)).firstOrNull()?.let { "search_fav_vod:${it.key}" }
+                                    afterClear = fl ?: fv ?: "search_field"
                                 }
                             }
                         }
