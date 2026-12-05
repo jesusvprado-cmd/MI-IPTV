@@ -304,6 +304,8 @@ fun ChannelCard(
     nameSize: androidx.compose.ui.unit.TextUnit = Sz.body,
     /** Línea pequeña bajo el nombre (p. ej. el programa que se emite ahora). */
     subtitle: String? = null,
+    /** Nombre en verde con el cursor (en Inicio; en la sección TV, no). */
+    greenName: Boolean = false,
     onClick: () -> Unit,
 ) {
     var focused by remember { mutableStateOf(false) }
@@ -345,7 +347,7 @@ fun ChannelCard(
         Spacer(Modifier.height(7.dp))
         Text(
             title,
-            color = if (focused) Color.White else C.text3,
+            color = if (focused) (if (greenName) C.gold else Color.White) else C.text3,
             fontSize = nameSize,
             fontWeight = FontWeight.Medium,
             maxLines = 1,
@@ -445,11 +447,11 @@ fun EmptyText(text: String, icon: androidx.compose.ui.graphics.vector.ImageVecto
 }
 
 @Composable
-fun SectionTitle(text: String, modifier: Modifier = Modifier) {
+fun SectionTitle(text: String, modifier: Modifier = Modifier, color: Color = Color.White) {
     // En el móvil, más pequeño: así los títulos de las filas de Inicio caben en una línea.
     val phone = isCompactPhone()
     Text(
-        text, color = Color.White, fontSize = if (phone) Sz.emph else Sz.sub, fontWeight = FontWeight.SemiBold,
+        text, color = color, fontSize = if (phone) Sz.emph else Sz.sub, fontWeight = FontWeight.SemiBold,
         maxLines = if (phone) 1 else Int.MAX_VALUE, overflow = TextOverflow.Ellipsis, modifier = modifier,
     )
 }

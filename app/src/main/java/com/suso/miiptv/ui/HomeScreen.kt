@@ -202,12 +202,17 @@ fun HomeRowView(row: HomeRow) {
                 compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha
             },
     ) {
+        // Título de la fila con el cursor, en verde.
         SectionTitle(
             row.title,
-            Modifier
+            color = if (active == row.key) C.gold else Color.White,
+            modifier = Modifier
                 .padding(start = sideGap(), bottom = 10.dp)
                 .graphicsLayer { translationX = shift * 6.dp.toPx() },
         )
+        val rowSt = UiState.rowState(row.key)
+        val bring = remember(rowSt) { rowBringIntoView(rowSt) }
+        androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides bring) {
         LazyRow(
             // ▶ en la última carátula de la fila no hace nada (antes saltaba a Ajustes, arriba a la derecha).
             modifier = Modifier.focusProperties {
@@ -216,7 +221,7 @@ fun HomeRowView(row: HomeRow) {
                     else androidx.compose.ui.focus.FocusRequester.Default
                 }
             },
-            state = UiState.rowState(row.key),
+            state = rowSt,
             contentPadding = PaddingValues(horizontal = sideGap(), vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {
@@ -254,6 +259,7 @@ fun HomeRowView(row: HomeRow) {
                             x.name, x.image, fk, Modifier.width(if (tv) 100.dp else if (phone) 112.dp else 130.dp), onLong = { ItemMenu.open(x) },
                             nameSize = if (tv) (Sz.body.value - 1.5f).sp else if (phone) Sz.small else Sz.body,
                             subtitle = nowTitle,
+                            greenName = true,
                         ) {
                             Actions.playLive(ctx, row.items, i)
                         }
@@ -264,6 +270,7 @@ fun HomeRowView(row: HomeRow) {
                     }
                 }
             }
+        }
         }
     }
 }
