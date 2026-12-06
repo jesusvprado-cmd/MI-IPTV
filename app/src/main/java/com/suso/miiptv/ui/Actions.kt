@@ -15,12 +15,14 @@ object Actions {
     @Suppress("UNUSED_PARAMETER")
     fun toast(ctx: Context, msg: String) = AppToast.show(msg)
 
-    fun open(item: Item) {
-        when (item.kind) {
-            Kind.MOVIE -> UiState.push(Screen.Movie(item))
-            Kind.SERIES -> UiState.push(Screen.Series(item))
-            Kind.LIVE -> Unit
+    /** replace: abre en lugar de la ficha actual (títulos relacionados), así «Atrás» sale de una vez. */
+    fun open(item: Item, replace: Boolean = false) {
+        val s = when (item.kind) {
+            Kind.MOVIE -> Screen.Movie(item)
+            Kind.SERIES -> Screen.Series(item)
+            Kind.LIVE -> return
         }
+        if (replace) UiState.replaceTop(s) else UiState.push(s)
     }
 
     fun playLive(ctx: Context, list: List<Item>, index: Int, fromPreview: Boolean = false) {

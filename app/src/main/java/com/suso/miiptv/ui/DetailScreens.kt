@@ -216,7 +216,7 @@ private fun RelatedRow(item: Item, onPreview: (Item) -> Unit) {
                 PosterCard(
                     x.name, x.image, "rel_${x.key}", Modifier.width(90.dp),
                     onFocus = { f -> if (f) onPreview(x) },
-                ) { Actions.open(x) }
+                ) { Actions.open(x, replace = true) }
             }
         }
     }

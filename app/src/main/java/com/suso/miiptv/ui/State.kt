@@ -82,6 +82,12 @@ object UiState {
         stack.add(s)
     }
 
+    /** Cambia la pantalla de arriba por otra, sin añadir un paso más a «Atrás» (ficha → ficha relacionada). */
+    fun replaceTop(s: Screen) {
+        if (stack.isEmpty()) return push(s)
+        stack[stack.lastIndex] = s
+    }
+
     fun pop() {
         if (stack.isEmpty()) return
         stack.removeAt(stack.lastIndex)
