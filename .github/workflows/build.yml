@@ -37,6 +37,13 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v5
 
+      # Robolectric (las pruebas) descarga Android de internet y esa descarga falla a menudo: se guarda entre compilaciones.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('app/build.gradle.kts') }}
+          restore-keys: robolectric-
+
       - name: Datos de los logos (van dentro de la app)
         run: python3 .github/scripts/logo_data.py
 
@@ -52,7 +59,7 @@ jobs:
             if run_tests; then ok=1; break; fi
             grep -q "MavenArtifactFetcher" test.log || break
             echo "::warning::Falló la descarga de Robolectric (intento $intento); se reintenta"
-            sleep 20
+            sleep 45
           done
           if [ "$ok" != 1 ]; then
             grep -E "Han cambiado|ahora:|antes:|error:|e: " test.log | head -40 | while IFS= read -r l; do echo "::error::$l"; done
