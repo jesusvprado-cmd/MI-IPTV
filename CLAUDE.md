@@ -102,6 +102,10 @@ Si Suso lo pide, se puede instalar y probar cada versión directamente:
   el nombre del canal con el cursor también (en la sección TV, no).
 - ▶ en la última carátula de una fila de Inicio o de una cuadrícula no hace nada (no sale a Ajustes).
 - Guía: los programas en emisión sin marco verde (solo su fondo algo más verde).
+- Fichas: título primero; debajo «★ nota (verde) · año · duración · género»; en un relacionado, «Vista previa · OK para
+  abrir» en otra línea pequeña. Notas siempre con un decimal y coma («8,3», `ratingText`), también en Inicio (verde).
+- Películas y Series con mando: ▼ desde el menú va a las carátulas; la lista de categorías solo con ◀.
+- Barra de progreso de las carátulas fina (2,5 dp).
 - Mi Box: el «modo ligero» (automático en Mi Box) hace la cabecera de Inicio más lenta (12 s) y retrasa el título
   que se desplaza. Medir el rendimiento: `dumpsys gfxinfo` con un recorrido fijo de teclas (el primer ▼ en Películas
   cae en las categorías, no en las carátulas). En Android 9 no se pueden ver las marcas de Compose en la traza.
