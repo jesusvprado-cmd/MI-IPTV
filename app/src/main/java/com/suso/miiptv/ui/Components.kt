@@ -178,7 +178,13 @@ fun Modifier.focusVeil(on: Boolean, radius: androidx.compose.ui.unit.Dp = 10.dp)
  * parte del nombre se quedan: «1917», «Blade Runner 2049».
  */
 fun displayTitle(name: String): String =
-    name.replace(TRAILING_YEAR, "").trimEnd().ifBlank { name }
+    name.replace(LIST_PREFIX, "").replace(TRAILING_YEAR, "").trim().ifBlank { name }
+
+/** Prefijos de idioma o calidad que ponen algunas listas delante del título: «ES - », «4K-ES-HD - », «[ES] », «ES| ». */
+private val LIST_PREFIX = Regex(
+    """^\s*(?:[\[(]$TAG(?:[\s._|/-]*$TAG)*[\])]\s*[-|:]?\s*|$TAG(?:[\s._|/-]*$TAG)*\s*[-|:]\s*)"""
+)
+private const val TAG = "(?:ES|ESP|SP|EN|ENG|US|UK|LAT|LATAM|MX|AR|FR|DE|PT|CAT|VO|VOS|VOSE|SUB|MULTI|DUAL|4K|8K|UHD|FHD|HD|SD|HDR|HEVC|H265|X265|3D)"
 
 private val TRAILING_YEAR = Regex("""\s*[(\[]\s*(19|20)\d{2}\s*[)\]]\s*$""")
 
