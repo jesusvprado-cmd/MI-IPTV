@@ -237,22 +237,22 @@ private fun HeaderText(
         modifier = modifier,
     ) { h ->
         Column(Modifier.fillMaxWidth()) {
-            if (ownKey != null && h.key != ownKey) {
-                Text(
-                    "VISTA PREVIA · OK para abrir", color = C.text2, fontSize = Sz.small,
-                    fontWeight = FontWeight.SemiBold, letterSpacing = 1.2.sp,
-                )
-                Spacer(Modifier.height(4.dp))
-            }
+            // Primero el título; debajo, la nota con el año y el género; y, si es un relacionado, el aviso de vista previa.
             Text(
                 h.title, color = titleColor, fontSize = Sz.title, fontWeight = FontWeight.Bold,
                 lineHeight = 36.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
             )
             Spacer(Modifier.height(6.dp))
-            if (h.meta.isNotBlank()) Text(h.meta, color = C.text2, fontSize = Sz.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            h.rating?.let {
-                Spacer(Modifier.height(2.dp))
-                Text("★ $it", color = C.gold, fontSize = Sz.body)
+            if (h.rating != null || h.meta.isNotBlank()) Row(verticalAlignment = Alignment.CenterVertically) {
+                h.rating?.let {
+                    Text("★ $it", color = C.gold, fontSize = Sz.body, maxLines = 1)
+                    if (h.meta.isNotBlank()) Text(" · ", color = C.text2, fontSize = Sz.body, maxLines = 1)
+                }
+                if (h.meta.isNotBlank()) Text(h.meta, color = C.text2, fontSize = Sz.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            if (ownKey != null && h.key != ownKey) {
+                Spacer(Modifier.height(4.dp))
+                Text("Vista previa · OK para abrir", color = C.text2, fontSize = Sz.small, maxLines = 1)
             }
             Spacer(Modifier.height(10.dp))
             PlotAndCredits(h, maxPlotLines, Modifier.weight(1f, fill = false)) { o -> onPlotOverflow(h.key, o) }
