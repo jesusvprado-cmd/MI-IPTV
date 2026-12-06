@@ -267,7 +267,7 @@ fun PosterCard(
                     Modifier
                         .align(Alignment.BottomStart)
                         .fillMaxWidth()
-                        .height(4.dp)
+                        .height(2.5.dp) // fina: más elegante (antes 4)
                         .background(Color(0x99000000))
                 ) {
                     Box(Modifier.fillMaxWidth(progress.coerceIn(0f, 1f)).fillMaxHeight().background(C.gold))
