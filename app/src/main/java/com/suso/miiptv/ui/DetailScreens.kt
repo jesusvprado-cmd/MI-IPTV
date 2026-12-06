@@ -200,13 +200,15 @@ private fun RelatedRow(item: Item, onPreview: (Item) -> Unit) {
         }
     }
     if (related.isEmpty()) return
+    // Mismo margen que el resto de la ficha (en el móvil y la tablet es más estrecho que en la tele).
+    val side = detailStart()
     Column(Modifier.fillMaxWidth().fadeInOnChange(related.size)) {
         Text(
             "Títulos relacionados", color = Color.White, fontSize = Sz.emph, fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.padding(start = 48.dp, bottom = 4.dp),
+            modifier = Modifier.padding(start = side, bottom = 4.dp),
         )
         LazyRow(
-            contentPadding = PaddingValues(horizontal = 48.dp, vertical = 8.dp),
+            contentPadding = PaddingValues(horizontal = side, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             val rk = uniqueKeys(related) { it.key }
