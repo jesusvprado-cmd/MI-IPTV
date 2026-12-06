@@ -155,6 +155,14 @@ fun BrowseScreen(kind: Kind) {
         st.loadedSel = sel
         st.lastItems = res
         content = res
+        // Prepara por adelantado las categorías de arriba y de abajo: al pasar a ellas, ya están (sin esperar a la red).
+        delay(400)
+        val i = allCats.indexOfFirst { it.id == sel }
+        for (j in listOf(i + 1, i - 1)) {
+            val id = allCats.getOrNull(j)?.id ?: continue
+            if (id == FAV || id == RECENT) continue
+            runCatching { Repo.items(kind, id) }
+        }
     }
 
     // ▶ desde una categoría lleva siempre a la cuadrícula: a la última tarjeta usada si se ve, o a la primera visible.
