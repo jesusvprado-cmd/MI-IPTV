@@ -179,8 +179,11 @@ private val Q4K = Regex("(?i)\\b(4k|uhd|2160p?)\\b")
 private val QHD = Regex("(?i)\\b(fhd|1080p?|hd)\\b")
 
 /** Nota de la carátula («7,8»), o null si no tiene. */
-fun ratingOf(item: Item?): String? {
-    val r = item?.rating?.replace(',', '.')?.toFloatOrNull() ?: return null
+fun ratingOf(item: Item?): String? = ratingText(item?.rating)
+
+/** Nota con un solo decimal y coma («8,3»), venga como venga (7.345, 73, «8,30»...). Null si no hay nota. */
+fun ratingText(raw: String?): String? {
+    val r = raw?.replace(',', '.')?.trim()?.toFloatOrNull() ?: return null
     if (r <= 0f) return null
     val v = if (r > 10f) r / 10f else r
     // Sin String.format (lento en la Mi Box, y se hace en cada carátula): una cifra decimal con coma.

@@ -248,9 +248,10 @@ private fun HeaderText(
                 lineHeight = 36.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
             )
             Spacer(Modifier.height(6.dp))
-            if (h.rating != null || h.meta.isNotBlank()) Row(verticalAlignment = Alignment.CenterVertically) {
-                h.rating?.let {
-                    Text("★ ${it.replace('.', ',')}", color = C.gold, fontSize = Sz.body, maxLines = 1)
+            val shownRating = remember(h.rating) { ratingText(h.rating) }
+            if (shownRating != null || h.meta.isNotBlank()) Row(verticalAlignment = Alignment.CenterVertically) {
+                shownRating?.let {
+                    Text("★ $it", color = C.gold, fontSize = Sz.body, maxLines = 1)
                     if (h.meta.isNotBlank()) Text(" · ", color = C.text2, fontSize = Sz.body, maxLines = 1)
                 }
                 if (h.meta.isNotBlank()) Text(h.meta, color = C.text2, fontSize = Sz.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
