@@ -182,7 +182,14 @@ fun BrowseScreen(kind: Kind) {
                 modifier = railMod.width(railWidth(narrow)).fillMaxHeight()
                     // Al entrar en la lista (p. ej. ▼ desde el menú de arriba), el cursor va a la categoría abierta;
                     // antes caía en la primera («Favoritos») y, al pasar por encima, esa se abría sola.
-                    .focusProperties { enter = { st.catReqs[sel].orDefault() } }
+                    // Con las categorías por encima (Películas y Series con mando), ▼ desde el menú de arriba va a las
+                    // carátulas: la lista solo se abre con ◀ desde la primera columna.
+                    .focusProperties {
+                        enter = { d ->
+                            if (overlayRail && d == FocusDirection.Down && ready) gridTarget()
+                            else st.catReqs[sel].orDefault()
+                        }
+                    }
                     .onFocusChanged { catsFocused = it.hasFocus },
                 contentPadding = PaddingValues(start = if (narrow) 6.dp else 22.dp, end = 6.dp, top = 14.dp, bottom = 24.dp),
             ) {
