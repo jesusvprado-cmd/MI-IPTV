@@ -188,7 +188,12 @@ private fun RelatedRow(item: Item, onPreview: (Item) -> Unit) {
     LaunchedEffect(item.key) {
         if (item.categoryId.isBlank()) return@LaunchedEffect
         related = try {
-            Repo.items(item.kind, item.categoryId).filter { it.key != item.key && Repo.visible(it) }.take(30)
+            // Sin la propia película (aunque esté repetida en la lista con otra clave) y sin títulos repetidos.
+            val own = displayTitle(item.name).lowercase()
+            Repo.items(item.kind, item.categoryId)
+                .filter { it.key != item.key && Repo.visible(it) && displayTitle(it.name).lowercase() != own }
+                .distinctBy { displayTitle(it.name).lowercase() }
+                .take(30)
         } catch (e: Exception) {
             if (e is kotlinx.coroutines.CancellationException) throw e
             emptyList()
@@ -245,7 +250,7 @@ private fun HeaderText(
             Spacer(Modifier.height(6.dp))
             if (h.rating != null || h.meta.isNotBlank()) Row(verticalAlignment = Alignment.CenterVertically) {
                 h.rating?.let {
-                    Text("★ $it", color = C.gold, fontSize = Sz.body, maxLines = 1)
+                    Text("★ ${it.replace('.', ',')}", color = C.gold, fontSize = Sz.body, maxLines = 1)
                     if (h.meta.isNotBlank()) Text(" · ", color = C.text2, fontSize = Sz.body, maxLines = 1)
                 }
                 if (h.meta.isNotBlank()) Text(h.meta, color = C.text2, fontSize = Sz.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
