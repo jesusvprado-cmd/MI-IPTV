@@ -224,7 +224,7 @@ fun HeroCarousel(items: List<Item>) {
                     val kindWord = if (it2.kind == Kind.SERIES) "Serie" else "Película"
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (rating != null) {
-                            Text("★ $rating", color = Color.White, fontSize = Sz.body, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                            Text("★ $rating", color = C.gold, fontSize = Sz.body, fontWeight = FontWeight.SemiBold, maxLines = 1)
                             Text(" · ", color = C.text2, fontSize = Sz.body, maxLines = 1)
                         }
                         Text(
