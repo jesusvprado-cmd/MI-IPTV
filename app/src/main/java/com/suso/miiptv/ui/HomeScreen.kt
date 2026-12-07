@@ -207,7 +207,8 @@ fun HomeRowView(row: HomeRow) {
             row.title,
             color = if (active == row.key) C.gold else Color.White,
             modifier = Modifier
-                .padding(start = sideGap(), bottom = 10.dp)
+                // Con mando la carátula con el cursor crece: más aire para que no toque el título.
+                .padding(start = sideGap(), bottom = if (com.suso.miiptv.data.Device.touch) 10.dp else 24.dp)
                 .graphicsLayer { translationX = shift * 6.dp.toPx() },
         )
         val rowSt = UiState.rowState(row.key)
