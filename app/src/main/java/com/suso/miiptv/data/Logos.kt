@@ -202,7 +202,7 @@ object Logos {
         val first = words.firstOrNull() ?: return false
         if (first in setOf("m", "m+", "movistar", "movistar+", "mplus")) {
             val rest = words.drop(1).filter { it !in setOf("+", "plus", "por") }.joinToString(" ")
-            return rest.isEmpty() || ChannelNames.isOwnMovistar(rest) || Regex("^(los |las )?(romance|baloncesto|basket|primera|1 ?a federacion|federacion|documentales)").containsMatchIn(rest)
+            return rest.isEmpty() || ChannelNames.isOwnMovistar(rest) || Regex("^(los |las )?(romance|thriller|baloncesto|basket|primera|1 ?a federacion|federacion|documentales)").containsMatchIn(rest)
         }
         return WHITE_NAMES.containsMatchIn(words.joinToString(" "))
     }
@@ -347,6 +347,8 @@ object Logos {
             }
         }
         if (Regex("^romance\\b").containsMatchIn(rest)) return OWN_LOGOS + "romance.png"
+        // Thriller: no hay logo oficial en alta calidad; hecho a mano con el «por M+» de los demás canales.
+        if (Regex("^thriller\\b").containsMatchIn(rest)) return OWN_LOGOS + "thriller.png"
         for (m in MPLUS) {
             val hit = m.words.find(rest) ?: continue
             val tail = rest.removePrefix(hit.value).trim()
