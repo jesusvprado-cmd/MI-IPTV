@@ -100,7 +100,8 @@ fun SideItem(
     // Sin recuadro: la sección activa se marca con la línea, el icono en verde y el texto en blanco.
     // Con el cursor en el menú solo se marca la que tiene el cursor (nunca dos a la vez); si no, la sección abierta.
     // Verde = la sección abierta; recuadro = dónde está el cursor.
-    val active = focused || selected
+    // Moviéndote por el menú solo va en verde la del cursor (nunca dos a la vez).
+    val active = focused || (selected && !cursorInMenu)
     val fgBase = C.text2
     // Verde intenso con el cursor en el menú; más claro cuando ya estás dentro de las opciones de esa sección.
     val accent = if (cursorInMenu) PaneFocus else C.greenPale

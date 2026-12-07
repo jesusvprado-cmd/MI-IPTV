@@ -210,7 +210,8 @@ private fun TopTab(
     // Como en Pepino+: la sección resaltada lleva un recuadro redondeado tenue detrás y el texto en verde.
     // Con el cursor en el menú solo se resalta la del cursor; si estás abajo, la sección activa.
     // Verde = la sección en la que estás; recuadro (globo) = dónde está el cursor.
-    val color = if (focused || selected) C.gold else C.textInactive
+    // Moviéndote por las pestañas solo va en verde la del cursor (la sección cambia un instante después).
+    val color = if (focused || (selected && !menuFocused)) C.gold else C.textInactive
     Box(
         Modifier
             .focusRequester(focusRequester)
