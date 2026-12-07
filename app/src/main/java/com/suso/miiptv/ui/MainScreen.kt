@@ -130,7 +130,8 @@ private fun TopBar(restoring: Boolean, compact: Boolean = false) {
                                     // Buscar: solo la lupa.
                                     icon = if (t == Tab.SEARCH) Icons.Filled.Search else null,
                                     selected = UiState.tab == t,
-                                    menuFocused = hovered != null,
+                                    // También con el cursor en la rueda de Ajustes: así solo ella queda en verde.
+                                    menuFocused = hovered != null || UiState.topBarFocused,
                                     focusKey = "tab_${t.name}",
                                     focusRequester = UiState.tabRequester(t),
                                     requestInitial = !restoring && UiState.tab == t,
@@ -213,7 +214,7 @@ private fun TopTab(
     val color = when {
         highlighted -> C.gold
         // La lupa: abierta Buscar, se queda en verde aunque el cursor pase al campo de texto.
-        icon != null && selected -> C.gold
+        icon != null && selected && !menuFocused -> C.gold
         else -> C.textInactive
     }
     Box(
