@@ -739,7 +739,7 @@ private fun ProgramCell(
             if (archived) Text("↺ ", fontSize = Sz.small, fontWeight = FontWeight.Bold, color = if (focused) Color.Black else C.gold)
             Text(
                 title, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = Sz.small,
-                fontWeight = if (focused || live) FontWeight.SemiBold else FontWeight.Medium,
+                fontWeight = if (live) FontWeight.SemiBold else FontWeight.Medium,
                 color = when {
                     focused -> Color.Black
                     past -> C.text2

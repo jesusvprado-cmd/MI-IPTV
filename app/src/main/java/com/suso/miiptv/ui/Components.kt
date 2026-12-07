@@ -286,7 +286,7 @@ fun PosterCard(
             color = if (focused) C.gold else C.text3,
             // En el móvil, un punto menos: el título no le quita protagonismo a la carátula.
             fontSize = if (isCompactPhone()) (Sz.small.value - 1f).sp else Sz.small,
-            fontWeight = if (focused) FontWeight.SemiBold else FontWeight.Medium,
+            fontWeight = FontWeight.Medium,
             maxLines = 1,
             overflow = if (focused) TextOverflow.Clip else TextOverflow.Ellipsis,
             modifier = safeMarquee(focused),
