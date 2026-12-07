@@ -1,5 +1,8 @@
 package com.suso.miiptv.ui
 
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Row
@@ -188,13 +191,23 @@ fun HomeRowView(row: HomeRow) {
     val dim = active != null && active != row.key
     val alpha by animateFloatAsState(if (dim) 0.55f else 1f, tween(420), label = "rowa")
     val shift by animateFloatAsState(if (active == row.key) 1f else 0f, tween(420), label = "rows")
+    // Al entrar en la fila (desde arriba o desde abajo) se coloca entera a la vista: título, carátulas y la línea
+    // de debajo del título (p. ej. el episodio en «Continuar viendo»), igual en las dos direcciones.
+    val rowView = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
+    val scope = rememberCoroutineScope()
+    val hadFocus = remember { booleanArrayOf(false) }
     Column(
         Modifier
             .fillMaxWidth()
+            .bringIntoViewRequester(rowView)
             .padding(bottom = 22.dp)
             .onFocusChanged { s ->
                 if (s.hasFocus) HomeFocus.row = row.key
                 else if (HomeFocus.row == row.key) HomeFocus.row = null
+                if (s.hasFocus && !hadFocus[0] && !com.suso.miiptv.data.Device.touch) {
+                    scope.launch { kotlinx.coroutines.delay(30); rowView.bringIntoView() }
+                }
+                hadFocus[0] = s.hasFocus
             }
             .graphicsLayer {
                 this.alpha = alpha
