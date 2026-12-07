@@ -55,7 +55,24 @@ class BrowseState {
 
 /** Estado de navegación que sobrevive al ir y volver de las fichas y del reproductor. */
 object UiState {
-    var tab by mutableStateOf(Tab.HOME)
+    private var tabState = mutableStateOf(Tab.HOME)
+
+    /** Al salir de Películas o Series a otra pestaña, su cuadrícula vuelve arriba (la categoría elegida se mantiene).
+     *  Al ir a una ficha y volver no se cambia de pestaña, así que ahí sí se conserva la posición. */
+    var tab: Tab
+        get() = tabState.value
+        set(v) {
+            val old = tabState.value
+            if (v != old) {
+                val kind = when (old) { Tab.MOVIES -> Kind.MOVIE; Tab.SERIES -> Kind.SERIES; else -> null }
+                kind?.let { browseStates[it] }?.let { st ->
+                    st.grid = LazyGridState()
+                    st.lastIdx = -1
+                    st.focused = null
+                }
+            }
+            tabState.value = v
+        }
 
     /** true mientras el cursor está en el menú de arriba (pestañas o ajustes). */
     var topBarFocused by mutableStateOf(false)
