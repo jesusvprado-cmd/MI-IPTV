@@ -108,6 +108,7 @@ Si Suso lo pide, se puede instalar y probar cada versión directamente:
 - Barra de progreso de las carátulas fina (2,5 dp).
 - Menús (arriba, Ajustes, categorías, rueda): texto en verde = la sección en la que estás; recuadro tenue (globo) =
   dónde está el cursor. Nunca negrita al pasar el cursor (en ningún menú, lista ni carátula).
+  Un solo verde para todo eso: el suave (`C.gold`). El verde intenso solo para estados (VPN activa, interruptores).
 - Películas y Series: al volver desde otra pestaña la cuadrícula empieza arriba (desde una ficha, se conserva).
 - Títulos relacionados: abrir uno sustituye la ficha (un solo «Atrás»). Títulos sin prefijos de lista («ES - »).
 - Mi Box: el «modo ligero» (automático en Mi Box) hace la cabecera de Inicio más lenta (12 s) y retrasa el título
