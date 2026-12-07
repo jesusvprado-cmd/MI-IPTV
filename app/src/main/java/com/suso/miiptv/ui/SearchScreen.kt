@@ -102,6 +102,9 @@ fun SearchScreen() {
     val phone = isCompactPhone()
     val gap = sideGap()
     val touch = com.suso.miiptv.data.Device.touch
+    // Como en Inicio: la lista solo se desplaza cuando algo se sale de la pantalla. Con el desplazamiento estándar de la tele
+    // toda la pantalla (también la caja de búsqueda) daba un pequeño salto arriba y abajo en cada cambio de carátula.
+    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides RevealBringIntoView) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = if (phone) 14.dp else 22.dp, bottom = 40.dp)) {
         item {
           androidx.compose.foundation.layout.Row(
@@ -228,6 +231,7 @@ fun SearchScreen() {
                 if (r.series.isNotEmpty()) item { HomeRowView(HomeRow("search_series", "Series (${r.series.size})", Kind.SERIES, r.series)) }
             }
         }
+    }
     }
 }
 
