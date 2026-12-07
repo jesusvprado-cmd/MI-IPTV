@@ -403,11 +403,7 @@ fun CategoryRow(
             name,
             color = if (active) accent else C.text2,
             fontSize = Sz.body,
-            fontWeight = when {
-                active && focused -> FontWeight.ExtraBold
-                active -> FontWeight.SemiBold
-                else -> FontWeight.Medium
-            },
+            fontWeight = FontWeight.Medium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )

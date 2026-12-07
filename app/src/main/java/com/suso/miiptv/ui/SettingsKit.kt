@@ -126,11 +126,7 @@ fun SideItem(
         Spacer(Modifier.width(14.dp))
         Text(
             label, color = if (active) accent else fgBase, fontSize = Sz.emph, maxLines = 1,
-            fontWeight = when {
-                active && focused -> FontWeight.ExtraBold
-                active -> FontWeight.SemiBold
-                else -> FontWeight.Medium
-            },
+            fontWeight = FontWeight.Medium,
         )
     }
 }
