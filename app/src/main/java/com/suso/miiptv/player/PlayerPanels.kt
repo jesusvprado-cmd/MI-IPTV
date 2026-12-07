@@ -136,7 +136,7 @@ internal fun ChannelListPanel(ctl: PlayerCtl, onPick: (Int) -> Unit, onClose: ()
                     Text(
                         p.title,
                         color = if (focused) C.gold else Color.White,
-                        fontWeight = if (focused) FontWeight.Bold else FontWeight.Normal,
+                        fontWeight = FontWeight.Normal,
                         fontSize = Sz.body,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -348,7 +348,7 @@ internal fun TrackRow(label: String, selected: Boolean, requestFocus: Boolean, o
             fontSize = Sz.emph, fontWeight = FontWeight.Bold,
             modifier = Modifier.width(26.dp),
         )
-        Text(label, color = if (focused) C.gold else Color.White, fontSize = Sz.body, fontWeight = if (focused) FontWeight.Bold else FontWeight.Normal, maxLines = 3, overflow = TextOverflow.Ellipsis)
+        Text(label, color = if (focused) C.gold else Color.White, fontSize = Sz.body, fontWeight = FontWeight.Normal, maxLines = 3, overflow = TextOverflow.Ellipsis)
     }
 }
 

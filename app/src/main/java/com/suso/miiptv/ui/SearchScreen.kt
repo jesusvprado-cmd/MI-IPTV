@@ -260,7 +260,7 @@ private fun RecentChip(
                 else -> androidx.compose.ui.graphics.Color.White
             },
             fontSize = Sz.body,
-            fontWeight = if (focused) androidx.compose.ui.text.font.FontWeight.SemiBold else androidx.compose.ui.text.font.FontWeight.Normal,
+            fontWeight = androidx.compose.ui.text.font.FontWeight.Normal,
             maxLines = 1,
         )
     }

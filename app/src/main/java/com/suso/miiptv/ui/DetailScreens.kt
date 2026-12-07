@@ -774,7 +774,7 @@ private fun SeasonRow(season: Int, count: Int, expanded: Boolean, onClick: () ->
         Text(if (expanded) "▾" else "▸", color = tc, fontSize = Sz.emph, modifier = Modifier.width(22.dp))
         Text(
             "Temporada $season", color = tc, fontSize = Sz.sub,
-            fontWeight = if (focused) FontWeight.ExtraBold else FontWeight.SemiBold, modifier = Modifier.weight(1f),
+            fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f),
         )
         Text("$count episodios", color = C.text2, fontSize = Sz.small)
     }
@@ -799,7 +799,7 @@ private fun SeasonWatchedRow(season: Int, allWatched: Boolean, onClick: () -> Un
         Text(
             if (allWatched) "Quitar las marcas de vista de la temporada" else "Marcar toda la temporada como vista",
             color = if (focused) C.gold else C.text2, fontSize = Sz.body,
-            fontWeight = if (focused) FontWeight.Bold else FontWeight.Normal,
+            fontWeight = FontWeight.Normal,
         )
     }
 }
@@ -822,7 +822,7 @@ private fun EpisodeRow(ep: Episode, progress: Prefs.Progress?, focusKey: String,
         Text("${ep.number}", color = C.gold, fontSize = Sz.body, fontWeight = FontWeight.Bold, modifier = Modifier.width(38.dp))
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(sentenceLabel(ep.title), color = when { focused -> C.gold; watched -> C.text2; else -> Color.White }, fontSize = Sz.body, fontWeight = if (focused) FontWeight.Bold else FontWeight.Normal, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                Text(sentenceLabel(ep.title), color = when { focused -> C.gold; watched -> C.text2; else -> Color.White }, fontSize = Sz.body, fontWeight = FontWeight.Normal, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                 if (watched) Text("  ✓", color = C.gold, fontSize = Sz.body, fontWeight = FontWeight.SemiBold)
             }
             if (progress != null && progress.dur > 0) {

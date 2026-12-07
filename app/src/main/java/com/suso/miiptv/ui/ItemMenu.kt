@@ -243,7 +243,7 @@ private fun MenuOption(
         }
         Text(
             text, color = if (focused) C.gold else C.textBody, fontSize = 14.sp,
-            fontWeight = if (focused) FontWeight.Medium else FontWeight.Normal,
+            fontWeight = FontWeight.Normal,
         )
     }
 }

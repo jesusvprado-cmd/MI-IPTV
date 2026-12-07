@@ -238,7 +238,7 @@ private fun TopTab(
             Text(text, color = Color.Transparent, fontSize = Sz.emph, maxLines = 1, fontWeight = FontWeight.ExtraBold)
             Text(
                 text, color = color, fontSize = Sz.emph, maxLines = 1,
-                fontWeight = if (highlighted) FontWeight.ExtraBold else FontWeight.Medium,
+                fontWeight = FontWeight.Medium,
             )
         }
     }
@@ -304,7 +304,7 @@ private fun BottomNav() {
                     Icon(TAB_ICONS.getValue(t), contentDescription = t.label, tint = col, modifier = Modifier.size(24.dp))
                     Text(
                         if (t == Tab.SEARCH) "Buscar" else t.label, color = col, fontSize = Sz.label,
-                        fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium, maxLines = 1,
+                        fontWeight = FontWeight.Medium, maxLines = 1,
                     )
                 }
             }

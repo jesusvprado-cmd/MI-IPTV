@@ -166,7 +166,7 @@ fun SettingRow(
         // En el móvil el valor va debajo del texto: al lado no cabe y el título se parte en varias líneas.
         val valueBelow = value != null && isCompactPhone()
         Column(Modifier.weight(1f)) {
-            Text(title, color = if (focused) PaneFocus else Color.White, fontSize = Sz.emph, fontWeight = if (focused) FontWeight.ExtraBold else FontWeight.Medium)
+            Text(title, color = if (focused) PaneFocus else Color.White, fontSize = Sz.emph, fontWeight = FontWeight.Medium)
             if (subtitle != null) {
                 Spacer(Modifier.height(2.dp))
                 Text(subtitle, color = C.text2, fontSize = Sz.small, lineHeight = 17.sp)
@@ -341,7 +341,7 @@ private fun ChoiceItem(label: String, selected: Boolean, fr: FocusRequester, onC
             if (selected) Box(Modifier.size(10.dp).clip(CircleShape).background(C.gold))
         }
         Spacer(Modifier.width(14.dp))
-        Text(label, color = if (focused) PaneFocus else Color.White, fontSize = Sz.emph, fontWeight = if (focused) FontWeight.ExtraBold else FontWeight.Medium)
+        Text(label, color = if (focused) PaneFocus else Color.White, fontSize = Sz.emph, fontWeight = FontWeight.Medium)
     }
 }
 

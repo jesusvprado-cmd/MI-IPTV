@@ -88,7 +88,7 @@ fun ProfilePicker(onDone: () -> Unit) {
                         Text(
                             p.name, fontSize = Sz.emph,
                             color = if (focused) Color.White else C.text2,
-                            fontWeight = if (focused) FontWeight.Bold else FontWeight.Medium,
+                            fontWeight = FontWeight.Medium,
                         )
                     }
                 }

@@ -152,7 +152,7 @@ fun TvButton(
             Box {
                 // Texto invisible en negrita: reserva el ancho para que los botones no se muevan al pasar el cursor.
                 Text(text, color = Color.Transparent, fontWeight = FontWeight.ExtraBold, fontSize = Sz.emph, maxLines = 1)
-                Text(text, color = fg, fontWeight = if (focused) FontWeight.ExtraBold else FontWeight.SemiBold, fontSize = Sz.emph, maxLines = 1)
+                Text(text, color = fg, fontWeight = FontWeight.SemiBold, fontSize = Sz.emph, maxLines = 1)
             }
         }
         Spacer(Modifier.width(10.dp))

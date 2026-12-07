@@ -430,7 +430,7 @@ fun CategoryChips(cats: List<Category>, selected: String?, kind: com.suso.miiptv
             Text(
                 catLabel(c.name, kind), maxLines = 1, fontSize = Sz.small,
                 color = if (sel) Color.Black else C.text3,
-                fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium,
+                fontWeight = FontWeight.Medium,
                 modifier = Modifier
                     .clip(androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
                     .background(if (sel) C.gold else Color(0xFF1F2A21))
