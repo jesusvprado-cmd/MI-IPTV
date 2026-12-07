@@ -130,8 +130,7 @@ private fun TopBar(restoring: Boolean, compact: Boolean = false) {
                                     // Buscar: solo la lupa.
                                     icon = if (t == Tab.SEARCH) Icons.Filled.Search else null,
                                     selected = UiState.tab == t,
-                                    // También con el cursor en la rueda de Ajustes: así solo ella queda en verde.
-                                    menuFocused = hovered != null || UiState.topBarFocused,
+                                    menuFocused = hovered != null,
                                     focusKey = "tab_${t.name}",
                                     focusRequester = UiState.tabRequester(t),
                                     requestInitial = !restoring && UiState.tab == t,
@@ -210,13 +209,8 @@ private fun TopTab(
     }
     // Como en Pepino+: la sección resaltada lleva un recuadro redondeado tenue detrás y el texto en verde.
     // Con el cursor en el menú solo se resalta la del cursor; si estás abajo, la sección activa.
-    val highlighted = focused || (selected && !menuFocused)
-    val color = when {
-        highlighted -> C.gold
-        // La lupa: abierta Buscar, se queda en verde aunque el cursor pase al campo de texto.
-        icon != null && selected && !menuFocused -> C.gold
-        else -> C.textInactive
-    }
+    // Verde = la sección en la que estás; recuadro (globo) = dónde está el cursor.
+    val color = if (focused || selected) C.gold else C.textInactive
     Box(
         Modifier
             .focusRequester(focusRequester)
@@ -225,7 +219,7 @@ private fun TopTab(
                 onFocusChange(it)
             }
             .tvClick(onClick = onClick)
-            .background(if (highlighted) C.focusFill else Color.Transparent, androidx.compose.foundation.shape.RoundedCornerShape(50))
+            .background(if (focused) C.focusFill else Color.Transparent, androidx.compose.foundation.shape.RoundedCornerShape(50))
             .padding(horizontal = 18.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center,
     ) {
@@ -255,15 +249,14 @@ private fun iconTint(c: Color): Color = if (c == C.gold) C.greenIcon else c
 @Composable
 private fun TopIcon(icon: ImageVector, label: String, focusKey: String, centerDot: Color? = null, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
-    // Igual que las secciones del menú: con el cursor, el mismo verde (sin halo ni recuadro); un pelín más grande.
+    // Igual que las secciones del menú: con el cursor, verde y el mismo recuadro tenue detrás (aquí redondo).
     val color = if (focused) C.gold else C.textInactive
-    val scale by androidx.compose.animation.core.animateFloatAsState(if (focused) 1.1f else 1f, Motion.focusSpec(), label = "gear")
     Box(
         Modifier
             .memFocus(focusKey) { focused = it }
             .tvClick(onClick = onClick)
-            .padding(9.dp)
-            .graphicsLayer { scaleX = scale; scaleY = scale },
+            .background(if (focused) C.focusFill else Color.Transparent, androidx.compose.foundation.shape.CircleShape)
+            .padding(9.dp),
         contentAlignment = Alignment.Center,
     ) {
         Icon(icon, contentDescription = label, tint = iconTint(color), modifier = Modifier.size(26.dp))

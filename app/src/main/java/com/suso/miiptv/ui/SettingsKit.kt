@@ -99,7 +99,8 @@ fun SideItem(
     var focused by remember { mutableStateOf(false) }
     // Sin recuadro: la sección activa se marca con la línea, el icono en verde y el texto en blanco.
     // Con el cursor en el menú solo se marca la que tiene el cursor (nunca dos a la vez); si no, la sección abierta.
-    val active = if (cursorInMenu) focused else selected
+    // Verde = la sección abierta; recuadro = dónde está el cursor.
+    val active = focused || selected
     val fgBase = C.text2
     // Verde intenso con el cursor en el menú; más claro cuando ya estás dentro de las opciones de esa sección.
     val accent = if (cursorInMenu) PaneFocus else C.greenPale
@@ -114,7 +115,7 @@ fun SideItem(
             }
             .tvClick(onClick = onClick ?: onFocused)
             // Como en Pepino+: recuadro redondeado tenue detrás de la sección activa (sin la línea verde).
-            .background(if (active) C.focusFill else Color.Transparent, RoundedCornerShape(10.dp))
+            .background(if (focused) C.focusFill else Color.Transparent, RoundedCornerShape(10.dp))
             .height(48.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
