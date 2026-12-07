@@ -103,8 +103,8 @@ fun SideItem(
     // Moviéndote por el menú solo va en verde la del cursor (nunca dos a la vez).
     val active = focused || (selected && !cursorInMenu)
     val fgBase = C.text2
-    // Verde intenso con el cursor en el menú; más claro cuando ya estás dentro de las opciones de esa sección.
-    val accent = if (cursorInMenu) PaneFocus else C.greenPale
+    // Un solo verde (el suave de toda la app), esté el cursor en el menú o en las opciones.
+    val accent = C.gold
     Row(
         Modifier
             .fillMaxWidth()
@@ -344,4 +344,5 @@ private fun ChoiceItem(label: String, selected: Boolean, fr: FocusRequester, onC
 }
 
 /** Verde intenso de la opción con el cursor dentro de una sección de Ajustes. */
-val PaneFocus = C.greenIntense
+/** Verde de la opción con el cursor: el mismo verde suave de toda la app (menú de arriba, carátulas, notas). */
+val PaneFocus = C.gold

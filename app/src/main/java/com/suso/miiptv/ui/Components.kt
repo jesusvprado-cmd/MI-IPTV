@@ -135,7 +135,7 @@ fun TvButton(
     var focused by remember { mutableStateOf(false) }
     @Suppress("UNUSED_VARIABLE") val principal = filled // «Reproducir» se comporta como los demás.
     // Verde vivo para el botón con el cursor (el verde pastel se veía apagado sobre fondo oscuro).
-    val fg = if (focused) C.greenStrong else C.textInactive // mismo verde que la sección abierta en Ajustes
+    val fg = if (focused) C.gold else C.textInactive // el mismo verde suave de toda la app
     Row(
         modifier
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
@@ -386,7 +386,7 @@ fun CategoryRow(
     // Verde = la categoría abierta; recuadro = dónde está el cursor.
     // Moviéndote por la lista solo va en verde la del cursor (nunca dos a la vez).
     val active = focused || (selected && !cursorInMenu)
-    val accent = if (cursorInMenu) C.greenSoft else C.greenStrong
+    val accent = C.gold // el mismo verde suave de toda la app
     Row(
         Modifier
             .fillMaxWidth()
