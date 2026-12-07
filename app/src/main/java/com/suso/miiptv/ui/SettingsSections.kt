@@ -504,6 +504,8 @@ internal fun AboutSection(onLog: () -> Unit, onBackup: () -> Unit, onRestore: ()
         )
     }
     Spacer(Modifier.height(10.dp))
+    // Mismo aire entre tarjetas que en el resto de secciones de Ajustes.
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
     val scope = rememberCoroutineScope()
     var checking by remember { mutableStateOf(false) }
     SettingRow(
@@ -554,6 +556,7 @@ internal fun AboutSection(onLog: () -> Unit, onBackup: () -> Unit, onRestore: ()
     SettingRow("Registro de errores", "set_log", subtitle = "Lo último que ha fallado, para poder enseñármelo") { onLog() }
     SettingRow("Revisión de logos", "set_logos", subtitle = "Canales sin logo de calidad y lista para mandarme a revisar") {
         UiState.push(Screen.MissingLogos)
+    }
     }
 }
 
