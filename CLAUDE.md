@@ -106,6 +106,10 @@ Si Suso lo pide, se puede instalar y probar cada versión directamente:
   abrir» en otra línea pequeña. Notas siempre con un decimal y coma («8,3», `ratingText`), también en Inicio (verde).
 - Películas y Series con mando: ▼ desde el menú va a las carátulas; la lista de categorías solo con ◀.
 - Barra de progreso de las carátulas fina (2,5 dp).
+- Menús (arriba, Ajustes, categorías, rueda): texto en verde = la sección en la que estás; recuadro tenue (globo) =
+  dónde está el cursor. Nunca negrita al pasar el cursor (en ningún menú, lista ni carátula).
+- Películas y Series: al volver desde otra pestaña la cuadrícula empieza arriba (desde una ficha, se conserva).
+- Títulos relacionados: abrir uno sustituye la ficha (un solo «Atrás»). Títulos sin prefijos de lista («ES - »).
 - Mi Box: el «modo ligero» (automático en Mi Box) hace la cabecera de Inicio más lenta (12 s) y retrasa el título
   que se desplaza. Medir el rendimiento: `dumpsys gfxinfo` con un recorrido fijo de teclas (el primer ▼ en Películas
   cae en las categorías, no en las carátulas). En Android 9 no se pueden ver las marcas de Compose en la traza.
