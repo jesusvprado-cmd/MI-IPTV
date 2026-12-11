@@ -7,7 +7,7 @@ Kotlin + Jetpack Compose, reproductor Media3 (ExoPlayer) con decodificador ffmpe
 
 - Responde siempre en **castellano**, corto y claro, sin jerga técnica innecesaria.
 - Si dice «dime qué te parece», «no hagas nada» o «antes de hacerlo dime»: solo opina, no cambies nada.
-  Un «¿qué te parece?» sobre un cambio pequeño suele querer decir que lo hagas.
+  Si pregunta algo («¿no crees?», «¿qué te parece?»), quiere opinión y opciones, sin cambiar nada. Solo «hazlo» es una orden.
 - Tras cada cambio subido, dile **qué versión instalar** (ver «Versiones») y qué ha cambiado, en pocas líneas.
 - Es muy sensible a que los **logos de canales** cambien sin querer: no toques `logos/`, `Logos.kt` ni
   `LogoTone.kt` salvo que lo pida. Si un cambio puede afectarlos, avísale antes.
@@ -101,7 +101,7 @@ Si Suso lo pide, se puede instalar y probar cada versión directamente:
   «▶ Continuar» (si ya se empezó). El título de la fila con el cursor va en verde, y en la fila de canales de Inicio
   el nombre del canal con el cursor también (en la sección TV, no).
 - ▶ en la última carátula de una fila de Inicio o de una cuadrícula no hace nada (no sale a Ajustes).
-- Guía: casillas en grises neutros (en emisión, algo más claras); la del cursor, recuadro más claro con texto verde, como en los menús. Nada de fondos verdes.
+- Guía: casillas en grises neutros (en emisión, algo más claras); la del cursor, recuadro más claro con texto verde, como en los menús. Nada de fondos verdes. Columna de canales solo con el logo (el nombre completo sale arriba, junto al horario); sin logo, el nombre dentro del recuadro.
 - Fichas: título primero; debajo «★ nota (verde) · año · duración · género»; en un relacionado, «Vista previa · OK para
   abrir» en otra línea pequeña. Notas siempre con un decimal y coma («8,3», `ratingText`), también en Inicio (verde).
 - Películas y Series con mando: ▼ desde el menú va a las carátulas; la lista de categorías solo con ◀.

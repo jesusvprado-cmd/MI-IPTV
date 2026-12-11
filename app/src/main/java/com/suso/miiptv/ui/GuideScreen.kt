@@ -173,7 +173,6 @@ fun GuideScreen() {
     }
     // Móvil, o tablet en vertical: categorías como píldoras arriba y la parrilla a todo el ancho.
     val gcfg = androidx.compose.ui.platform.LocalConfiguration.current
-    val phoneW = touch && gcfg.screenWidthDp < 600
     val compact = touch && (gcfg.screenWidthDp < 600 || gcfg.screenHeightDp > gcfg.screenWidthDp)
 
     // Volver al menú de grupos: siempre al grupo abierto, no al que quede a la altura del cursor.
@@ -293,7 +292,8 @@ fun GuideScreen() {
                             .padding(horizontal = 18.dp, vertical = 9.dp),
                     )
                 }
-                val chW = if (phoneW) 116.dp else if (compact) 170.dp else 200.dp
+                // Solo el logo (el nombre completo sale arriba, junto al horario): más ancho para los programas.
+                val chW = if (compact) 66.dp else 86.dp
                 val areaW = maxWidth - chW
                 val perMin: Dp = areaW / WIN_MIN.toFloat()
                 val perMinPx = with(androidx.compose.ui.platform.LocalDensity.current) { perMin.toPx() }
@@ -564,7 +564,7 @@ private fun GuideRow(
     }
     val logo = remember(ch.key, Logos.version) { Logos.url(ch.name, ch.image) }
     Row(Modifier.fillMaxWidth().height(58.dp).padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
-        // Canal: logo y nombre
+        // Canal: solo el logo
         Row(
             Modifier.width(chW).fillMaxHeight()
                 .then(if (onChannelTap != null) Modifier.clip(RoundedCornerShape(6.dp)).clickable { onChannelTap() } else Modifier)
@@ -582,9 +582,12 @@ private fun GuideRow(
                 contentAlignment = Alignment.Center,
             ) {
                 if (logo != null) ChannelLogoImage(logo, Modifier.fillMaxSize().padding(5.dp), fallback = ch.image) { shown = it }
-            }
-            Spacer(Modifier.width(if (compact) 6.dp else 8.dp))
-            Text(remember(ch.name) { catLabel(ch.name) }, color = C.text3, fontSize = if (compact) Sz.label else Sz.small, maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 14.sp)
+                // Sin logo: el nombre dentro del recuadro, para que la fila no quede en blanco.
+                else Text(
+                    remember(ch.name) { catLabel(ch.name) }, color = C.text3, fontSize = Sz.label, maxLines = 3,
+                    overflow = TextOverflow.Ellipsis, lineHeight = 12.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    modifier = Modifier.padding(horizontal = 3.dp),
+                )
         }
         // Programas
         Box(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(6.dp)).onFocusChanged { rowFocused = it.hasFocus }) {
