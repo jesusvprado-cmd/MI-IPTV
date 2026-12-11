@@ -588,6 +588,7 @@ private fun GuideRow(
                     overflow = TextOverflow.Ellipsis, lineHeight = 12.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                     modifier = Modifier.padding(horizontal = 3.dp),
                 )
+            }
         }
         // Programas
         Box(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(6.dp)).onFocusChanged { rowFocused = it.hasFocus }) {
