@@ -1,0 +1,84 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.7/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:copyOwnLogos
+> Task :app:preBuild
+> Task :app:preDebugBuild
+> Task :app:checkDebugAarMetadata
+> Task :app:processDebugNavigationResources
+> Task :app:generateDebugResValues
+> Task :app:compileDebugNavigationResources
+> Task :app:mapDebugSourceSetPaths
+> Task :app:generateDebugResources
+> Task :app:packageDebugResources
+> Task :app:mergeDebugResources
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug
+> Task :app:parseDebugLocalResources
+> Task :app:processDebugMainManifest
+> Task :app:processDebugManifest
+> Task :app:preDebugUnitTestBuild
+> Task :app:javaPreCompileDebug
+> Task :app:javaPreCompileDebugUnitTest
+> Task :app:mergeDebugShaders
+> Task :app:compileDebugShaders NO-SOURCE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:mergeDebugAssets
+> Task :app:processDebugUnitTestManifest
+> Task :app:processDebugManifestForPackage
+> Task :app:processDebugResources
+> Task :app:packageDebugUnitTestForUnitTest
+> Task :app:generateDebugUnitTestConfig
+
+> Task :app:compileDebugKotlin
+e: file:///home/runner/work/MI-IPTV/MI-IPTV/app/src/main/java/com/suso/miiptv/player/PlayerScreen.kt:61:27 Unresolved reference 'ReminderPopup'.
+e: file:///home/runner/work/MI-IPTV/MI-IPTV/app/src/main/java/com/suso/miiptv/player/PlayerScreen.kt:532:9 Unresolved reference 'ReminderPopup'.
+e: file:///home/runner/work/MI-IPTV/MI-IPTV/app/src/main/java/com/suso/miiptv/player/PlayerScreen.kt:532:52 Unresolved reference 'it'.
+e: file:///home/runner/work/MI-IPTV/MI-IPTV/app/src/main/java/com/suso/miiptv/player/PlayerScreen.kt:532:60 Cannot infer type for value parameter 'r'. Specify it explicitly.
+e: file:///home/runner/work/MI-IPTV/MI-IPTV/app/src/main/java/com/suso/miiptv/player/PlayerScreen.kt:533:46 Operator '==' cannot be applied to 'String?' and 'Key'.
+e: file:///home/runner/work/MI-IPTV/MI-IPTV/app/src/main/java/com/suso/miiptv/player/PlayerScreen.kt:533:67 Unresolved reference 'channel'.
+e: file:///home/runner/work/MI-IPTV/MI-IPTV/app/src/main/java/com/suso/miiptv/player/PlayerScreen.kt:534:77 Unresolved reference 'channel'.
+e: file:///home/runner/work/MI-IPTV/MI-IPTV/app/src/main/java/com/suso/miiptv/ui/GuideScreen.kt:192:12 Cannot infer type for type parameter 'R'. Specify it explicitly.
+e: file:///home/runner/work/MI-IPTV/MI-IPTV/app/src/main/java/com/suso/miiptv/ui/GuideScreen.kt:193:9 Unresolved reference 'ChannelDaySheet'.
+e: file:///home/runner/work/MI-IPTV/MI-IPTV/app/src/main/java/com/suso/miiptv/ui/GuideScreen.kt:193:51 Cannot infer type for value parameter 'e'. Specify it explicitly.
+e: file:///home/runner/work/MI-IPTV/MI-IPTV/app/src/main/java/com/suso/miiptv/ui/GuideScreen.kt:193:107 Unresolved reference 'start'.
+e: file:///home/runner/work/MI-IPTV/MI-IPTV/app/src/main/java/com/suso/miiptv/ui/GuideScreen.kt:193:125 Unresolved reference 'end'.
+e: file:///home/runner/work/MI-IPTV/MI-IPTV/app/src/main/java/com/suso/miiptv/ui/GuideScreen.kt:197:29 Argument type mismatch: actual type is 'Int', but 'Char' was expected.
+e: file:///home/runner/work/MI-IPTV/MI-IPTV/app/src/main/java/com/suso/miiptv/ui/GuideScreen.kt:197:29 No value passed for parameter 'radix'.
+e: file:///home/runner/work/MI-IPTV/MI-IPTV/app/src/main/java/com/suso/miiptv/ui/GuideScreen.kt:510:13 Unresolved reference 'relDay'.
+e: file:///home/runner/work/MI-IPTV/MI-IPTV/app/src/main/java/com/suso/miiptv/ui/GuideScreen.kt:521:64 Unresolved reference 'relDay'.
+e: file:///home/runner/work/MI-IPTV/MI-IPTV/app/src/main/java/com/suso/miiptv/ui/GuideScreen.kt:601:17 Unresolved reference 'ProgramCell'.
+e: file:///home/runner/work/MI-IPTV/MI-IPTV/app/src/main/java/com/suso/miiptv/ui/GuideScreen.kt:625:21 Unresolved reference 'ProgramCell'.
+e: file:///home/runner/work/MI-IPTV/MI-IPTV/app/src/main/java/com/suso/miiptv/ui/GuideScreen.kt:655:1 Modifier 'private' is not applicable to 'local function'.
+e: file:///home/runner/work/MI-IPTV/MI-IPTV/app/src/main/java/com/suso/miiptv/ui/GuideScreen.kt:740:17 Unresolved reference 'MiniClock'.
+e: file:///home/runner/work/MI-IPTV/MI-IPTV/app/src/main/java/com/suso/miiptv/ui/GuideScreen.kt:789:17 Unresolved reference 'MiniClock'.
+e: file:///home/runner/work/MI-IPTV/MI-IPTV/app/src/main/java/com/suso/miiptv/ui/GuideScreen.kt:817:1 Modifier 'private' is not applicable to 'local function'.
+e: file:///home/runner/work/MI-IPTV/MI-IPTV/app/src/main/java/com/suso/miiptv/ui/GuideScreen.kt:836:1 Modifier 'private' is not applicable to 'local function'.
+e: file:///home/runner/work/MI-IPTV/MI-IPTV/app/src/main/java/com/suso/miiptv/ui/GuideScreen.kt:880:29 Unresolved reference 'DayRow'.
+e: file:///home/runner/work/MI-IPTV/MI-IPTV/app/src/main/java/com/suso/miiptv/ui/GuideScreen.kt:890:1 Modifier 'private' is not applicable to 'local function'.
+e: file:///home/runner/work/MI-IPTV/MI-IPTV/app/src/main/java/com/suso/miiptv/ui/GuideScreen.kt:923:88 Unresolved reference 'MiniClock'.
+e: file:///home/runner/work/MI-IPTV/MI-IPTV/app/src/main/java/com/suso/miiptv/ui/GuideScreen.kt:931:1 Modifier 'private' is not applicable to 'local function'.
+e: file:///home/runner/work/MI-IPTV/MI-IPTV/app/src/main/java/com/suso/miiptv/ui/GuideScreen.kt:945:1 Modifier 'private' is not applicable to 'local function'.
+e: file:///home/runner/work/MI-IPTV/MI-IPTV/app/src/main/java/com/suso/miiptv/ui/GuideScreen.kt:949:2 Syntax error: Expecting '}'.
+e: file:///home/runner/work/MI-IPTV/MI-IPTV/app/src/main/java/com/suso/miiptv/ui/MainScreen.kt:89:5 Unresolved reference 'ReminderPopup'.
+e: file:///home/runner/work/MI-IPTV/MI-IPTV/app/src/main/java/com/suso/miiptv/ui/MainScreen.kt:89:21 Cannot infer type for value parameter 'r'. Specify it explicitly.
+e: file:///home/runner/work/MI-IPTV/MI-IPTV/app/src/main/java/com/suso/miiptv/ui/MainScreen.kt:89:61 Unresolved reference 'channel'.
+
+> Task :app:compileDebugKotlin FAILED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1797027725894.json
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:compileDebugKotlin'.
+> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
+   > Compilation error. See log for more details
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 31s
+24 actionable tasks: 24 executed
