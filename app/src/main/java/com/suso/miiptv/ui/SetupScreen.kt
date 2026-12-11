@@ -95,7 +95,7 @@ fun SetupScreen(canCancel: Boolean, onDone: () -> Unit, onCancel: () -> Unit) {
         if (busy) return
         focus.clearFocus()
         var cfg = if (mode == "xtream") {
-            Config("xtream", server = server.trim(), user = user.trim(), pass = pass.trim())
+            Config("xtream", server = server.trim(), user = user.trim(), pass = pass)
         } else {
             Config("m3u", m3uUrl = m3u.trim(), epgUrl = epg.trim())
         }

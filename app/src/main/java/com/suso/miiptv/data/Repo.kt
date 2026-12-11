@@ -67,6 +67,7 @@ object Repo {
     fun save(cfg: Config, src: Source = createSource(cfg)) {
         // Lista nueva o cambiada: lo guardado de la anterior ya no sirve.
         DiskCache.clear()
+        refreshEpg()
         prefs.saveConfig(cfg)
         prefs.rememberList(cfg)
         activate(cfg, src)
@@ -89,6 +90,7 @@ object Repo {
 
     fun reload() {
         DiskCache.clear()
+        refreshEpg()
         config?.let { activate(it, createSource(it)) }
     }
 

@@ -16,7 +16,7 @@ fun normalizeServer(s: String): String {
 class XtreamSource(private val cfg: Config) : Source {
     private val base = normalizeServer(cfg.server)
     private val u = Uri.encode(cfg.user.trim())
-    private val p = Uri.encode(cfg.pass.trim())
+    private val p = Uri.encode(cfg.pass)
 
     private fun api(action: String?, extra: String = ""): String =
         "$base/player_api.php?username=$u&password=$p" +
