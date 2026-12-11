@@ -101,7 +101,7 @@ Si Suso lo pide, se puede instalar y probar cada versión directamente:
   «▶ Continuar» (si ya se empezó). El título de la fila con el cursor va en verde, y en la fila de canales de Inicio
   el nombre del canal con el cursor también (en la sección TV, no).
 - ▶ en la última carátula de una fila de Inicio o de una cuadrícula no hace nada (no sale a Ajustes).
-- Guía: los programas en emisión sin marco verde (solo su fondo algo más verde).
+- Guía: casillas en grises neutros (en emisión, algo más claras); la del cursor, recuadro más claro con texto verde, como en los menús. Nada de fondos verdes.
 - Fichas: título primero; debajo «★ nota (verde) · año · duración · género»; en un relacionado, «Vista previa · OK para
   abrir» en otra línea pequeña. Notas siempre con un decimal y coma («8,3», `ratingText`), también en Inicio (verde).
 - Películas y Series con mando: ▼ desde el menú va a las carátulas; la lista de categorías solo con ◀.

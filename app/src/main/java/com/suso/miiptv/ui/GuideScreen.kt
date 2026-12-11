@@ -672,10 +672,11 @@ private fun ProgramCell(
     val fr = remember { androidx.compose.ui.focus.FocusRequester() }
     val click by androidx.compose.runtime.rememberUpdatedState(onClick)
     val bg = when {
-        focused -> C.gold
-        live -> Color(0xFF1E3A22)
-        past -> Color(0xFF111813)
-        else -> Color(0xFF18221A)
+        // Como los menús: el cursor es un recuadro más claro con el texto en verde; el resto, grises neutros.
+        focused -> Color.White.copy(alpha = 0.22f)
+        live -> Color.White.copy(alpha = 0.10f)
+        past -> Color.White.copy(alpha = 0.035f)
+        else -> Color.White.copy(alpha = 0.06f)
     }
     Box(
         Modifier
@@ -733,15 +734,15 @@ private fun ProgramCell(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (reminder) {
-                MiniClock(if (focused) Color.Black else C.gold, 13.dp)
+                MiniClock(C.gold, 13.dp)
                 Spacer(Modifier.width(6.dp))
             }
-            if (archived) Text("↺ ", fontSize = Sz.small, fontWeight = FontWeight.Bold, color = if (focused) Color.Black else C.gold)
+            if (archived) Text("↺ ", fontSize = Sz.small, fontWeight = FontWeight.Bold, color = C.gold)
             Text(
                 title, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = Sz.small,
                 fontWeight = if (live) FontWeight.SemiBold else FontWeight.Medium,
                 color = when {
-                    focused -> Color.Black
+                    focused -> C.gold
                     past -> C.text2
                     else -> Color.White
                 },
@@ -890,7 +891,7 @@ private fun DayRow(ch: Item, e: EpgEntry, now: Long, pv: Int, onClick: () -> Uni
     val reminder = remember(pv, e.start) { Repo.prefs.hasReminder("${ch.key}@${e.start}") }
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 2.dp).clip(RoundedCornerShape(10.dp))
-            .background(if (live) Color(0xFF1E3A22) else Color.Transparent)
+            .background(if (live) Color.White.copy(alpha = 0.10f) else Color.Transparent)
             .clickable(enabled = live || archived || !past) { onClick() }
             .padding(horizontal = 8.dp, vertical = 9.dp),
         verticalAlignment = Alignment.Top,
