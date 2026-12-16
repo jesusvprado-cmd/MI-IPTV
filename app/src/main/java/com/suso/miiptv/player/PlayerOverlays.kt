@@ -180,10 +180,7 @@ internal fun VodOverlay(ctl: PlayerCtl, item: PlayItem, icon: Int?, onIcon: (Int
                 item.subtitle?.let {
                     Text(it, color = C.text3, fontSize = Sz.emph, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-                if (ctl.duration > 0) {
-                    val rest = ((ctl.duration - ctl.position).coerceAtLeast(0) / ctl.speed.coerceAtLeast(0.25f)).toLong()
-                    Text("Termina a las ${hm(System.currentTimeMillis() + rest)}", color = C.text2, fontSize = Sz.body)
-                }
+                // Sin «Termina a las…»: lo que queda ya sale a la derecha de la barra.
                 Spacer(Modifier.height(16.dp))
                 // Como en Pepino+: los tiempos a los lados de la barra, lo que llevas y lo que queda.
                 Row(verticalAlignment = Alignment.CenterVertically) {

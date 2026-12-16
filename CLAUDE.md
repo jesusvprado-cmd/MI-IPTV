@@ -121,7 +121,8 @@ Si Suso lo pide, se puede instalar y probar cada versión directamente:
   grande con todo. Con mando el cursor de los iconos es virtual (`icon` en `PlayerScreen`): en películas ▼ baja a
   Subtítulos, en directo ▶ va a Reproducción (ahí está el favorito); ◀ ▶ eligen, OK abre, ▲ ▼ o Atrás salen; al
   cerrar el panel el cursor vuelve a su icono. Menú abre Subtítulos (directo: Reproducción). Las etiquetas FHD,
-  5.1, DOLBY… ya no salen junto al título: están en la línea «Vídeo» del panel de Reproducción.
+  5.1, DOLBY… ya no salen junto al título: están en la línea «Vídeo» del panel de Reproducción. Sin «Termina a las…»
+  (lo que queda ya sale a la derecha de la barra).
 - Sin «olor a IA», como en Pepino+:
   - Ajustes: sin título ni frase en cada apartado (en la tele el nombre solo va en verde en el menú de la izquierda;
     en el móvil sí, con «‹ Ajustes»). La mayoría de opciones sin línea gris; como mucho 6–8 palabras cuando el
