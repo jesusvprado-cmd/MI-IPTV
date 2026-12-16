@@ -130,13 +130,7 @@ private fun LiveInfo(item: Item?, isLast: Boolean = false) {
             Text("${hm(cur.start)} - ${hm(cur.end)}   ${cur.title}", color = Color.White, fontSize = Sz.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.height(5.dp))
             val frac = ((now - cur.start).toFloat() / (cur.end - cur.start).coerceAtLeast(1)).coerceIn(0f, 1f)
-            // Como la barra del reproductor, pero más fina: lo emitido en blanco sobre blanco tenue y un punto verde.
-            BoxWithConstraints(Modifier.fillMaxWidth(0.7f).height(8.dp), contentAlignment = Alignment.CenterStart) {
-                val w = maxWidth
-                Box(Modifier.fillMaxWidth().height(2.dp).clip(RoundedCornerShape(1.dp)).background(Color(0x33FFFFFF)))
-                Box(Modifier.fillMaxWidth(frac).height(2.dp).clip(RoundedCornerShape(1.dp)).background(Color.White))
-                Box(Modifier.offset(x = (w * frac - 4.dp).coerceAtLeast(0.dp)).size(8.dp).clip(CircleShape).background(C.gold))
-            }
+            ProgramBar(frac, Modifier.fillMaxWidth(0.7f))
         }
         if (next != null) {
             Spacer(Modifier.height(5.dp))
@@ -230,4 +224,19 @@ internal fun catalogLine(desc: String?): String? {
     val nl = d.indexOf('\n')
     if (nl <= 0) return null
     return d.substring(0, nl).trim().takeIf { it.isNotEmpty() && it.length <= 60 }
+}
+
+/**
+ * Barra del programa en emisión (cabecera de TV, guía y directo), como la del reproductor pero más fina: lo emitido
+ * en blanco sobre blanco tenue (2 dp) y un punto verde de 8 dp donde va el programa.
+ */
+@Composable
+internal fun ProgramBar(frac: Float, modifier: Modifier = Modifier) {
+    val f = frac.coerceIn(0f, 1f)
+    BoxWithConstraints(modifier.height(8.dp), contentAlignment = Alignment.CenterStart) {
+        val w = maxWidth
+        Box(Modifier.fillMaxWidth().height(2.dp).clip(RoundedCornerShape(1.dp)).background(Color(0x33FFFFFF)))
+        Box(Modifier.fillMaxWidth(f).height(2.dp).clip(RoundedCornerShape(1.dp)).background(Color.White))
+        Box(Modifier.offset(x = (w * f - 4.dp).coerceIn(0.dp, (w - 8.dp).coerceAtLeast(0.dp))).size(8.dp).clip(CircleShape).background(C.gold))
+    }
 }

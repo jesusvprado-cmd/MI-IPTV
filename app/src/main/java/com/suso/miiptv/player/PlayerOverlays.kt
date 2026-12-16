@@ -130,9 +130,7 @@ internal fun LiveOverlay(ctl: PlayerCtl, item: PlayItem, fav: Boolean, onFav: ()
                     val frac = ((now - cur.start).toFloat() / (cur.end - cur.start).coerceAtLeast(1)).coerceIn(0f, 1f)
                     val left = ((cur.end - now) / 60_000).coerceAtLeast(0)
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.fillMaxWidth(0.55f).height(4.dp).clip(RoundedCornerShape(2.dp)).background(Color(0x40FFFFFF))) {
-                            Box(Modifier.fillMaxWidth(frac).fillMaxHeight().clip(RoundedCornerShape(2.dp)).background(C.gold))
-                        }
+                        com.suso.miiptv.ui.ProgramBar(frac, Modifier.fillMaxWidth(0.55f))
                         Spacer(Modifier.width(12.dp))
                         Text(if (left > 0) "Quedan $left min" else "Terminando", color = C.text2, fontSize = Sz.small)
                     }

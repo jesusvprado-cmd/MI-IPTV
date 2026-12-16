@@ -911,9 +911,7 @@ private fun DayRow(ch: Item, e: EpgEntry, now: Long, pv: Int, onClick: () -> Uni
             )
             if (live) {
                 val p = ((now - e.start).toFloat() / (e.end - e.start).coerceAtLeast(1)).coerceIn(0f, 1f)
-                Box(Modifier.padding(top = 6.dp).fillMaxWidth().height(3.dp).clip(RoundedCornerShape(2.dp)).background(Color(0x33FFFFFF))) {
-                    Box(Modifier.fillMaxWidth(p).fillMaxHeight().background(C.gold))
-                }
+                ProgramBar(p, Modifier.padding(top = 3.dp).fillMaxWidth())
             }
         }
         val tag = when {
