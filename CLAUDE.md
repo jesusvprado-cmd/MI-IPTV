@@ -157,5 +157,6 @@ Si Suso lo pide, se puede instalar y probar cada versión directamente:
 - Cabecera de TV (junto a la pantalla pequeña): canal, programa actual con su barra, «Después…» y solo la línea de
   catalogación (`catalogLine`: primera línea corta de la descripción de la guía). Sin sinopsis (salía cortada), sin
   «Último canal visto» y sin «OK pantalla completa».
+  La barra del programa, como la del reproductor pero más fina: 2 dp, lo emitido en blanco y un punto verde de 8 dp.
 - Descargar películas para ver sin conexión: descartado.
 - Pepino+ (versión con AllDebrid): descartado; solo se mantiene Pepino IPTV.

@@ -10,6 +10,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -19,6 +20,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -128,8 +130,12 @@ private fun LiveInfo(item: Item?, isLast: Boolean = false) {
             Text("${hm(cur.start)} - ${hm(cur.end)}   ${cur.title}", color = Color.White, fontSize = Sz.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.height(5.dp))
             val frac = ((now - cur.start).toFloat() / (cur.end - cur.start).coerceAtLeast(1)).coerceIn(0f, 1f)
-            Box(Modifier.fillMaxWidth(0.7f).height(3.dp).background(Color(0x44FFFFFF))) {
-                Box(Modifier.fillMaxWidth(frac).fillMaxHeight().background(C.gold))
+            // Como la barra del reproductor, pero más fina: lo emitido en blanco sobre blanco tenue y un punto verde.
+            BoxWithConstraints(Modifier.fillMaxWidth(0.7f).height(8.dp), contentAlignment = Alignment.CenterStart) {
+                val w = maxWidth
+                Box(Modifier.fillMaxWidth().height(2.dp).clip(RoundedCornerShape(1.dp)).background(Color(0x33FFFFFF)))
+                Box(Modifier.fillMaxWidth(frac).height(2.dp).clip(RoundedCornerShape(1.dp)).background(Color.White))
+                Box(Modifier.offset(x = (w * frac - 4.dp).coerceAtLeast(0.dp)).size(8.dp).clip(CircleShape).background(C.gold))
             }
         }
         if (next != null) {
