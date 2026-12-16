@@ -178,6 +178,9 @@ private fun detailStart() = if (compactDetail()) 18.dp else 48.dp
 private fun buttonsScroll(): Modifier =
     if (compactDetail()) Modifier.horizontalScroll(rememberScrollState()) else Modifier
 
+/** Líneas de sinopsis en las fichas (películas y series); si no cabe entera, «Leer más» la enseña completa. */
+private const val PLOT_LINES = 3
+
 /**
  * Fila de títulos relacionados. Al pasar por encima de uno se avisa con [onPreview]
  * para que la cabecera muestre sus datos sin pulsar OK.
@@ -207,8 +210,9 @@ private fun RelatedRow(item: Item, onPreview: (Item) -> Unit) {
             "Títulos relacionados", color = Color.White, fontSize = Sz.emph, fontWeight = FontWeight.SemiBold,
             modifier = Modifier.padding(start = side, bottom = 4.dp),
         )
+        // Arriba más aire (20 dp): la carátula con el cursor crece y no debe tocar el título de la fila.
         LazyRow(
-            contentPadding = PaddingValues(horizontal = side, vertical = 8.dp),
+            contentPadding = PaddingValues(start = side, end = side, top = 20.dp, bottom = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             val rk = uniqueKeys(related) { it.key }
@@ -474,7 +478,7 @@ fun MovieDetailScreen(item: Item) {
                         .weight(1f)
                         .padding(start = detailStart(), top = 28.dp, end = 16.dp, bottom = 6.dp),
                 ) {
-                    HeaderText(shown, C.gold, 8, Modifier.weight(1f, fill = false), ownKey = own.key) { k, o ->
+                    HeaderText(shown, C.gold, PLOT_LINES, Modifier.weight(1f, fill = false), ownKey = own.key) { k, o ->
                         if (k == own.key) hs.overflow = o
                     }
                     Spacer(Modifier.height(16.dp))
@@ -633,7 +637,7 @@ fun SeriesDetailScreen(item: Item) {
         val headerH = (maxHeight * 0.46f).coerceIn(210.dp, 320.dp)
         Column(Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxWidth(detailFrac()).height(headerH).padding(start = detailStart(), top = 28.dp, end = 16.dp)) {
-                HeaderText(shown, C.gold, 4, Modifier.fillMaxWidth().weight(1f), ownKey = own.key) { k, o ->
+                HeaderText(shown, C.gold, PLOT_LINES, Modifier.fillMaxWidth().weight(1f), ownKey = own.key) { k, o ->
                     if (k == own.key) hs.overflow = o
                 }
                 Spacer(Modifier.height(14.dp))
