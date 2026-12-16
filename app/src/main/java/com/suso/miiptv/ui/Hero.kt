@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -322,22 +323,16 @@ fun HeroCarousel(items: List<Item>) {
                 }
             }
             Spacer(Modifier.height(18.dp))
-            // Indicador de páginas: la actual se va llenando hasta pasar a la siguiente.
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+            // Indicador de páginas: solo puntitos quietos (la actual en verde), sin la barrita que se iba llenando con el
+            // tiempo (a petición de Suso: lo que se mueve distrae de la imagen). Dicen que hay más títulos y en cuál estás.
+            if (n > 1) Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
                 for (i in 0 until n) {
-                    if (i == index) {
-                        Box(Modifier.width(26.dp).height(4.dp).clip(RoundedCornerShape(2.dp)).background(Color(0x44FFFFFF))) {
-                            // El avance se lee al dibujar (no al componer): la portada no se recompone 20 veces por segundo.
-                            Box(
-                                Modifier.fillMaxSize().drawBehind {
-                                    val f = if (focused) 1f else progress.value.coerceIn(0.02f, 1f)
-                                    drawRect(C.gold, size = androidx.compose.ui.geometry.Size(size.width * f, size.height))
-                                }
-                            )
-                        }
-                    } else {
-                        Box(Modifier.width(6.dp).height(4.dp).clip(RoundedCornerShape(2.dp)).background(Color(0x55FFFFFF)))
-                    }
+                    Box(
+                        Modifier.size(5.dp).background(
+                            if (i == index) C.gold else Color.White.copy(alpha = 0.35f),
+                            androidx.compose.foundation.shape.CircleShape,
+                        )
+                    )
                 }
             }
         }

@@ -133,6 +133,7 @@ Si Suso lo pide, se puede instalar y probar cada versión directamente:
   guardan en el aparato (`Tmdb.kt`). Con clave, la portada solo enseña títulos con logo (`rememberHeroItems`: mira
   hasta 24 recientes y se queda con 8); si ninguno lo tiene, los de siempre. La clave nunca va en el código: el repositorio es público.
 - Filas de Inicio (todas): 24 dp entre carátulas, para que la del cursor no toque a sus vecinas al crecer.
+- Portada de Inicio: debajo, solo puntitos quietos (el actual en verde); sin la barrita que se llenaba con el tiempo.
 - Inicio: cada destacado de la portada dura 6 s, también en modo ligero (12 s se hacía muy lento, a petición de Suso).
 - Mi Box: el «modo ligero» (automático en Mi Box) retrasa el título
   que se desplaza. Medir el rendimiento: `dumpsys gfxinfo` con un recorrido fijo de teclas (el primer ▼ en Películas
