@@ -81,7 +81,7 @@ Si Suso lo pide, se puede instalar y probar cada versión directamente:
 - Pulsación larga en una carátula o canal: solo añade/quita de favoritos (sin menú).
 - Carátula con el cursor (como en Pepino+): sin marco, crece bastante (`POSTER_FOCUS_SCALE`) y título en verde.
 - Menú de arriba: solo el logo, sin el nombre «Pepino IPTV».
-- Películas y Series con mando: cuadrícula a todo el ancho con el título «‹ Categoría · N películas» arriba; la
+- Películas y Series con mando: cuadrícula a todo el ancho con el título «‹ Categoría» arriba (sin el número de títulos); la
   lista de categorías va por encima y solo se ve con el cursor en ella (◀ desde la primera columna, que se
   maneja a mano en `BrowseScreen` porque la lista no está a la izquierda). TV y táctil siguen con la columna fija.
   Se prefirió cuadrícula a carrusel (categorías de cientos de títulos).

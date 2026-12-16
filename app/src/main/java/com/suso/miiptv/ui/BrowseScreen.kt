@@ -230,16 +230,12 @@ fun BrowseScreen(kind: Kind) {
                 if (chips) CategoryChips(allCats, sel, kind) { id -> st.selected = id }
                 if (overlayRail) {
                     val selName = allCats.firstOrNull { it.id == sel }?.let { catLabel(it.name, kind) } ?: ""
-                    val n = content?.size
                     // Con la lista de categorías abierta encima, el título se oculta (si no, se transparentaba detrás de «Favoritos»).
                     Row(Modifier.padding(start = 10.dp, top = 14.dp).graphicsLayer { alpha = if (catsFocused) 0f else 1f }, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                         Text("‹", color = C.textInactive, fontSize = Sz.sub, fontWeight = FontWeight.Bold)
                         Spacer(Modifier.width(12.dp))
+                        // Solo el nombre de la categoría, sin «· 431 películas» (no aporta nada).
                         Text(selName, color = Color.White, fontSize = Sz.sub, fontWeight = FontWeight.Bold, maxLines = 1)
-                        if (n != null && n > 0) Text(
-                            "  ·  $n " + if (kind == Kind.MOVIE) (if (n == 1) "película" else "películas") else (if (n == 1) "serie" else "series"),
-                            color = C.textFaint, fontSize = Sz.body, maxLines = 1,
-                        )
                     }
                 }
                 if (kind == Kind.LIVE && !narrow && !com.suso.miiptv.data.Device.touch) LiveHeader(st.focused) // en táctil, sin previsualización: más sitio para los canales
