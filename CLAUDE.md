@@ -104,7 +104,7 @@ Si Suso lo pide, se puede instalar y probar cada versión directamente:
 - Guía: casillas en grises neutros (en emisión, algo más claras); la del cursor, recuadro más claro con texto verde, como en los menús. Nada de fondos verdes. Columna de canales solo con el logo (el nombre completo sale arriba, junto al horario); sin logo, el nombre dentro del recuadro.
 - Fichas: título primero; debajo «★ nota (verde) · año · duración · género»; en un relacionado, sin la línea «Vista
   previa · OK para abrir» (quitada a petición de Suso: OK abre sin que haga falta decirlo). Sinopsis de 3 líneas como
-  máximo en películas y series (`PLOT_LINES`; el resto en «Leer más»), y 20 dp sobre las carátulas relacionadas
+  máximo en películas y series (`PLOT_LINES`; el resto en «Leer más»), y carátulas relacionadas de 105 dp con 24 dp encima
   para que al crecer no toquen «Títulos relacionados». Notas siempre con un decimal y coma («8,3», `ratingText`), también en Inicio (verde).
 - Películas y Series con mando: ▼ desde el menú va a las carátulas; la lista de categorías solo con ◀.
 - Barra de progreso de las carátulas fina (2,5 dp).

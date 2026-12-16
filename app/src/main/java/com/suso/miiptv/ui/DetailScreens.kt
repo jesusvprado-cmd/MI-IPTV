@@ -210,15 +210,15 @@ private fun RelatedRow(item: Item, onPreview: (Item) -> Unit) {
             "Títulos relacionados", color = Color.White, fontSize = Sz.emph, fontWeight = FontWeight.SemiBold,
             modifier = Modifier.padding(start = side, bottom = 4.dp),
         )
-        // Arriba más aire (20 dp): la carátula con el cursor crece y no debe tocar el título de la fila.
+        // Arriba más aire (24 dp): la carátula con el cursor crece y no debe tocar el título de la fila.
         LazyRow(
-            contentPadding = PaddingValues(start = side, end = side, top = 20.dp, bottom = 8.dp),
+            contentPadding = PaddingValues(start = side, end = side, top = 24.dp, bottom = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             val rk = uniqueKeys(related) { it.key }
             itemsIndexed(related, key = { i, _ -> rk[i] }) { _, x ->
                 PosterCard(
-                    x.name, x.image, "rel_${x.key}", Modifier.width(90.dp),
+                    x.name, x.image, "rel_${x.key}", Modifier.width(105.dp),
                     onFocus = { f -> if (f) onPreview(x) },
                 ) { Actions.open(x, replace = true) }
             }
