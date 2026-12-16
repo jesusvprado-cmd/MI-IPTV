@@ -431,6 +431,7 @@ internal fun ContentSection(ask: Ask, onTmdb: () -> Unit = {}) {
             subtitle = "Las de adultos se ocultan solas",
             value = if (p.hasPin) "Con PIN" else null,
         ) { UiState.push(Screen.HiddenCats) }
+        SettingRow("Canales ocultos", "set_hidden_ch") { UiState.push(Screen.HiddenChannels) }
         ToggleRow(
             "Logos de canales en alta calidad", "set_logos", p.hqLogos,
             subtitle = "En lugar de los de tu lista",

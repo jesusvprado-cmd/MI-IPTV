@@ -164,5 +164,8 @@ Si Suso lo pide, se puede instalar y probar cada versión directamente:
   «Último canal visto» y sin «OK pantalla completa».
   La barra del programa en emisión, como la del reproductor pero más fina (`ProgramBar`: 2 dp, lo emitido en blanco y
   un punto verde de 8 dp), igual en la cabecera de TV, la guía y el directo.
+- Canales ocultos (Ajustes › Contenido › Canales ocultos, `HiddenChannelsScreen`): canales sueltos que no se quieren
+  ver («Portada» de Movistar España). No salen en TV, la guía, Inicio, favoritos ni el buscador: `Repo.items` los
+  quita (salvo `withHidden = true`) y `Repo.visible` también. Se guardan en `hidden_ch`.
 - Descargar películas para ver sin conexión: descartado.
 - Pepino+ (versión con AllDebrid): descartado; solo se mantiene Pepino IPTV.

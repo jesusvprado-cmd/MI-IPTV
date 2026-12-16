@@ -57,7 +57,7 @@ fun MissingLogosScreen() {
         }
         val names = cats.associate { it.id to it.name }
         val all = try {
-            Repo.items(Kind.LIVE, null)
+            Repo.items(Kind.LIVE, null, withHidden = true)
         } catch (e: Exception) {
             emptyList()
         }

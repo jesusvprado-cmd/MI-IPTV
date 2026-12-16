@@ -83,7 +83,7 @@ private fun rememberLastLive(): Item? {
     val key = Repo.prefs.lastLive ?: return null
     val dv = Repo.dataVersion
     val st = androidx.compose.runtime.produceState<Item?>(null, key, dv) {
-        value = runCatching { Repo.items(com.suso.miiptv.data.Kind.LIVE, null).firstOrNull { it.key == key } }.getOrNull()
+        value = runCatching { Repo.items(com.suso.miiptv.data.Kind.LIVE, null, withHidden = true).firstOrNull { it.key == key } }.getOrNull()
     }
     return st.value
 }

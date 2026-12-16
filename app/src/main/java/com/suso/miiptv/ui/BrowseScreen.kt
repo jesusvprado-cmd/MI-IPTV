@@ -116,7 +116,7 @@ fun BrowseScreen(kind: Kind) {
     LaunchedEffect(kind, list) {
         if (kind != Kind.LIVE || st.selected != null) return@LaunchedEffect
         val key = Repo.prefs.lastLive ?: return@LaunchedEffect
-        val cat = runCatching { Repo.items(Kind.LIVE, null).firstOrNull { it.key == key }?.categoryId }.getOrNull()
+        val cat = runCatching { Repo.items(Kind.LIVE, null, withHidden = true).firstOrNull { it.key == key }?.categoryId }.getOrNull()
         if (cat != null && st.selected == null && list.any { it.id == cat }) st.selected = cat
     }
 

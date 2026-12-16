@@ -124,6 +124,7 @@ class Prefs(ctx: Context) {
         prog = null
         watchedSet = null
         hidden = null
+        hiddenCh = null
         if (profiles().none { it.id == profileId }) switchProfile(0)
         settingsVersion++
         hiddenVersion++
@@ -489,6 +490,29 @@ class Prefs(ctx: Context) {
         val s = hiddenSet()
         if (hide) s.addAll(keys) else s.removeAll(keys.toSet())
         sp.edit().putStringSet("hidden", HashSet(s)).apply()
+        hiddenVersion++
+    }
+
+    // ---------- Canales ocultos (sueltos, no la categoría entera) ----------
+
+    private var hiddenCh: MutableSet<String>? = null
+
+    private fun hiddenChSet(): MutableSet<String> {
+        hiddenCh?.let { return it }
+        val s = HashSet(sp.getStringSet("hidden_ch", emptySet()) ?: emptySet())
+        hiddenCh = s
+        return s
+    }
+
+    /** ¿Está oculto este canal? ([key] es la de su Item, «LIVE|id»). */
+    fun isChannelHidden(key: String): Boolean = key in hiddenChSet()
+
+    fun hasHiddenChannels(): Boolean = hiddenChSet().isNotEmpty()
+
+    fun setChannelHidden(key: String, hide: Boolean) {
+        val s = hiddenChSet()
+        if (hide) s.add(key) else s.remove(key)
+        sp.edit().putStringSet("hidden_ch", HashSet(s)).apply()
         hiddenVersion++
     }
 

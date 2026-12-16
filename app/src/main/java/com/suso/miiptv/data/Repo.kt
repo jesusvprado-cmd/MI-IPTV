@@ -137,9 +137,21 @@ object Repo {
     suspend fun categories(kind: Kind): List<Category> =
         allCategories(kind).filter { !prefs.isHidden(kind, it.id) }
 
-    fun visible(item: Item): Boolean = item.categoryId.isEmpty() || !prefs.isHidden(item.kind, item.categoryId)
+    fun visible(item: Item): Boolean =
+        (item.categoryId.isEmpty() || !prefs.isHidden(item.kind, item.categoryId)) &&
+            !(item.kind == Kind.LIVE && prefs.isChannelHidden(item.key))
 
-    suspend fun items(kind: Kind, cat: String?): List<Item> {
+    /**
+     * Títulos de una categoría. Los canales ocultos uno a uno (Ajustes › Canales ocultos) no salen en TV, la guía ni
+     * Inicio; con [withHidden] sí (para buscar un canal por su clave o para la propia pantalla de ocultarlos).
+     */
+    suspend fun items(kind: Kind, cat: String?, withHidden: Boolean = false): List<Item> {
+        val l = allItems(kind, cat)
+        if (withHidden || kind != Kind.LIVE || !prefs.hasHiddenChannels()) return l
+        return withContext(Dispatchers.Default) { l.filter { !prefs.isChannelHidden(it.key) } }
+    }
+
+    private suspend fun allItems(kind: Kind, cat: String?): List<Item> {
         val k = "${kind.name}|${cat ?: "*"}"
         itemCache[k]?.let { return it }
         val version = dataVersion
@@ -188,7 +200,7 @@ object Repo {
         val k = "${kind.name}|__recent"
         val sorted = itemCache[k] ?: run {
             allCategories(kind)
-            val everything = items(kind, null)
+            val everything = allItems(kind, null)
             val s = withContext(Dispatchers.Default) { everything.sortedByDescending { it.added } }
             itemCache[k] = s
             s
@@ -398,7 +410,7 @@ object Repo {
                 for (k in Kind.values()) {
                     try {
                         allCategories(k)
-                        everything.addAll(items(k, null))
+                        everything.addAll(allItems(k, null))
                     } catch (e: Exception) {
                         if (e is kotlinx.coroutines.CancellationException) throw e
                         // Si un tipo falla, se busca en los demás.

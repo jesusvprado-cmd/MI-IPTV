@@ -111,7 +111,8 @@ fun GuideScreen() {
     var sel by remember { mutableStateOf(GuideState.sel) }
     LaunchedEffect(cats) { if (sel == null) sel = GuideState.sel }
     var channels by remember { mutableStateOf<List<Item>?>(null) }
-    LaunchedEffect(sel) {
+    // Con «hiddenVersion»: al ocultar un canal en Ajustes, desaparece de la guía al volver.
+    LaunchedEffect(sel, Repo.prefs.hiddenVersion) {
         val s = sel ?: return@LaunchedEffect
         GuideState.sel = s
         channels = null
