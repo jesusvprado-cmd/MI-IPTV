@@ -123,6 +123,7 @@ Si Suso lo pide, se puede instalar y probar cada versión directamente:
 - Títulos relacionados: abrir uno sustituye la ficha (un solo «Atrás»). Títulos sin prefijos de lista («ES - »).
 - Portada de Inicio: solo el título y «★ nota · Serie/Película · año · género» (sin duración, sinopsis ni etiquetas
   NUEVO/FHD), y los botones Ver y Más info.
+- Filas de Inicio (todas): 24 dp entre carátulas, para que la del cursor no toque a sus vecinas al crecer.
 - Inicio: cada destacado de la portada dura 6 s, también en modo ligero (12 s se hacía muy lento, a petición de Suso).
 - Mi Box: el «modo ligero» (automático en Mi Box) retrasa el título
   que se desplaza. Medir el rendimiento: `dumpsys gfxinfo` con un recorrido fijo de teclas (el primer ▼ en Películas

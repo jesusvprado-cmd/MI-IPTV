@@ -237,7 +237,8 @@ fun HomeRowView(row: HomeRow) {
             },
             state = rowSt,
             contentPadding = PaddingValues(horizontal = sideGap(), vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            // 24 dp: la carátula con el cursor crece y, con 16, casi tocaba a sus vecinas (se veía apelmazado).
+            horizontalArrangement = Arrangement.spacedBy(24.dp),
         ) {
             val prog = row.progress
             if (prog != null) {
