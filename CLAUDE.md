@@ -148,7 +148,8 @@ Si Suso lo pide, se puede instalar y probar cada versión directamente:
   Subtítulos, en directo ▶ va a Reproducción (ahí está el favorito); ◀ ▶ eligen, OK abre, ▲ ▼ o Atrás salen; al
   cerrar el panel el cursor vuelve a su icono. Menú abre Subtítulos (directo: Reproducción). En directo, ▲▼ solo cambian de canal con el
   reproductor limpio o con la barra que sale sola al zapear; si la barra se abrió con OK (o ▶), ▼ baja a los iconos
-  y ▲ la cierra (`liveMenu`). Las etiquetas FHD,
+  y ▲ la cierra (`liveMenu`). Atrás con la barra a la vista (o en sus iconos) la esconde; con el reproductor limpio,
+  sale (en directo y en películas). Las etiquetas FHD,
   5.1, DOLBY… ya no salen junto al título: están en la línea «Vídeo» del panel de Reproducción. Sin «Termina a las…»
   (lo que queda ya sale a la derecha de la barra).
 - Sin «olor a IA», como en Pepino+:

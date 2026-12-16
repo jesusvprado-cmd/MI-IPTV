@@ -241,9 +241,11 @@ fun PlayerScreen(ctl: PlayerCtl, onExit: () -> Unit) {
             ctl.scrubPos != null -> ctl.cancelScrub()
             tracksOpen -> closePanel()
             listOpen -> listOpen = false
-            icon != null -> {
+            // Con la barra a la vista (o el cursor en sus iconos), Atrás la esconde y deja el reproductor limpio; con el
+            // reproductor limpio, Atrás sale (antes salía directamente aunque solo quisieras quitar la barra).
+            overlay || icon != null -> {
                 icon = null
-                show()
+                overlay = false
             }
             ctl.backToLive() -> {}
             else -> onExit()
