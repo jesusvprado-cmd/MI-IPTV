@@ -284,14 +284,22 @@ private fun TopIcon(icon: ImageVector, label: String, focusKey: String, centerDo
 
 
 /** Iconos de las secciones (barra de abajo en el móvil). */
+/** Iconos del menú de abajo (móvil en vertical): de líneas finas, como los de Ajustes y del reproductor. */
 private val TAB_ICONS: Map<Tab, ImageVector> by lazy {
     mapOf(
-        Tab.HOME to pathIcon("inicio", "M10,20v-6h4v6h5v-8h3L12,3 2,12h3v8z"),
-        Tab.LIVE to pathIcon("tv", "M21,3H3c-1.1,0 -2,0.9 -2,2v12c0,1.1 0.9,2 2,2h5v2h8v-2h5c1.1,0 1.99,-0.9 1.99,-2L23,5c0,-1.1 -0.9,-2 -2,-2zM21,17H3V5h18v12z"),
-        Tab.GUIDE to SIcons.guide,
-        Tab.MOVIES to SIcons.video,
-        Tab.SERIES to pathIcon("series", "M4,6H2v14c0,1.1 0.9,2 2,2h14v-2H4V6zM20,2H8c-1.1,0 -2,0.9 -2,2v12c0,1.1 0.9,2 2,2h12c1.1,0 2,-0.9 2,-2V4c0,-1.1 -0.9,-2 -2,-2zM12,14.5v-9l6,4.5 -6,4.5z"),
-        Tab.SEARCH to Icons.Filled.Search,
+        Tab.HOME to lineIcon("l_inicio", "M4,10.5L12,4L20,10.5V19a1,1 0,0 1,-1,1H15V14.5H9V20H5a1,1 0,0 1,-1,-1Z"),
+        Tab.LIVE to lineIcon("l_tv", "M4,7.5H20a1,1 0,0 1,1,1V18a1,1 0,0 1,-1,1H4a1,1 0,0 1,-1,-1V8.5a1,1 0,0 1,1,-1Z M8.5,3.5L12,7.5L15.5,3.5"),
+        Tab.GUIDE to SetIcons.guide,
+        Tab.MOVIES to lineIcon(
+            "l_peliculas",
+            "M4,4H20a1,1 0,0 1,1,1V19a1,1 0,0 1,-1,1H4a1,1 0,0 1,-1,-1V5a1,1 0,0 1,1,-1Z M7,4V20 M17,4V20 " +
+                "M3,8.5H7 M3,15.5H7 M17,8.5H21 M17,15.5H21",
+        ),
+        Tab.SERIES to lineIcon(
+            "l_series",
+            "M8,8H19a1,1 0,0 1,1,1V18a1,1 0,0 1,-1,1H8a1,1 0,0 1,-1,-1V9a1,1 0,0 1,1,-1Z M4,15V5a1,1 0,0 1,1,-1H16 M12,11V16L16,13.5Z",
+        ),
+        Tab.SEARCH to lineIcon("l_buscar", "M17.5,10.5A7,7 0,1 1,3.5,10.5A7,7 0,1 1,17.5,10.5Z M15.5,15.5L20.5,20.5"),
     )
 }
 
@@ -312,8 +320,9 @@ private fun BottomNav() {
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
-                    Icon(TAB_ICONS.getValue(t), contentDescription = t.label, tint = col, modifier = Modifier.size(24.dp))
-                    Text(
+                    Icon(TAB_ICONS.getValue(t), contentDescription = if (t == Tab.SEARCH) "Buscar" else t.label, tint = iconTint(col), modifier = Modifier.size(24.dp))
+                    // Solo la sección en la que estás lleva su nombre (en verde); las demás, solo el icono.
+                    if (sel) Text(
                         if (t == Tab.SEARCH) "Buscar" else t.label, color = col, fontSize = Sz.label,
                         fontWeight = FontWeight.Medium, maxLines = 1,
                     )

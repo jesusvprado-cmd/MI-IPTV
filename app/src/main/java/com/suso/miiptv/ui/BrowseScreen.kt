@@ -425,11 +425,13 @@ fun CategoryChips(cats: List<Category>, selected: String?, kind: com.suso.miiptv
             val sel = c.id == selected
             Text(
                 catLabel(c.name, kind), maxLines = 1, fontSize = Sz.small,
-                color = if (sel) Color.Black else C.text3,
+                // Como en la tele: la elegida con el globo tenue y el texto verde; las demás, solo el texto en gris
+                // (antes, píldora verde rellena con letras negras y las demás en gris).
+                color = if (sel) C.gold else C.text2,
                 fontWeight = FontWeight.Medium,
                 modifier = Modifier
                     .clip(androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
-                    .background(if (sel) C.gold else Color(0xFF1F2A21))
+                    .background(if (sel) C.focusFill else Color.Transparent)
                     .combinedClickable(
                         onLongClick = if (kind != null) ({ ItemMenu.openCat(kind, c) }) else null,
                         onClick = { onPick(c.id) },
