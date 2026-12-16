@@ -122,5 +122,14 @@ Si Suso lo pide, se puede instalar y probar cada versión directamente:
   Subtítulos, en directo ▶ va a Reproducción (ahí está el favorito); ◀ ▶ eligen, OK abre, ▲ ▼ o Atrás salen; al
   cerrar el panel el cursor vuelve a su icono. Menú abre Subtítulos (directo: Reproducción). Las etiquetas FHD,
   5.1, DOLBY… ya no salen junto al título: están en la línea «Vídeo» del panel de Reproducción.
+- Sin «olor a IA», como en Pepino+:
+  - Ajustes: sin título ni frase en cada apartado (en la tele el nombre solo va en verde en el menú de la izquierda;
+    en el móvil sí, con «‹ Ajustes»). La mayoría de opciones sin línea gris; como mucho 6–8 palabras cuando el
+    nombre no basta. Rótulos de grupo en gris y minúscula normal (nada de MAYÚSCULAS espaciadas). El valor de la
+    derecha en gris, nunca en verde (un solo verde: el del cursor). Iconos del menú de líneas finas (`SetIcons`).
+  - Ventanas de elegir: la opción elegida solo lleva la ✓ verde (sin circulitos), título sin negrita. Menú de
+    mantener pulsado sin borde verde ni «Atrás para cerrar». Sin textos «OK para…» / «Atrás para…».
+  - Arranque: solo logo y nombre sobre el fondo liso (sin lema, barra ni animaciones). Sin fondo difuminado con la
+    carátula: un solo fondo liso. Insignias de carátulas sin extranegrita ni letras espaciadas.
 - Descargar películas para ver sin conexión: descartado.
 - Pepino+ (versión con AllDebrid): descartado; solo se mantiene Pepino IPTV.

@@ -86,76 +86,31 @@ fun BrandName() = androidx.compose.ui.text.buildAnnotatedString {
 
 private var splashShown = false
 
-/** Pantalla de arranque animada (solo la primera vez que se abre la app en cada sesión). */
+/**
+ * Pantalla de arranque (solo la primera vez que se abre la app en cada sesión): el logo y el nombre sobre el fondo
+ * liso, sin lema, sin barra de carga y sin animaciones; al final solo se desvanece.
+ */
 @Composable
 fun SplashOverlay() {
     val firstTime = remember { !splashShown }
     if (!firstTime) return
     var visible by remember { mutableStateOf(true) }
-    val ring = remember { Animatable(0f) }
-    val mark = remember { Animatable(0f) }
-    val text = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
-        launch { mark.animateTo(1f, tween(650, easing = FastOutSlowInEasing)) }
-        launch { ring.animateTo(1f, tween(900, easing = FastOutSlowInEasing)) }
-        delay(350)
-        text.animateTo(1f, tween(550, easing = LinearEasing))
-        delay(450)
+        delay(1200)
         splashShown = true
         visible = false
     }
-    AnimatedVisibility(visible = visible, enter = androidx.compose.animation.EnterTransition.None, exit = fadeOut(tween(450))) {
+    AnimatedVisibility(visible = visible, enter = androidx.compose.animation.EnterTransition.None, exit = fadeOut(tween(300))) {
         Box(
             Modifier
                 .fillMaxSize()
-                .background(Color.Black)
-                .background(
-                    Brush.radialGradient(
-                        listOf(Color(0x66235C2B), Color.Transparent),
-                        radius = 900f,
-                    )
-                ),
+                .background(C.bg),
             contentAlignment = Alignment.Center,
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                BrandMark(
-                    120.dp, ring.value,
-                    Modifier.graphicsLayer {
-                        val sc = 0.82f + 0.18f * mark.value
-                        scaleX = sc
-                        scaleY = sc
-                        alpha = mark.value
-                    },
-                )
+                BrandMark(120.dp)
                 Spacer(Modifier.height(26.dp))
-                Text(
-                    BrandName(),
-                    color = Color.White,
-                    fontSize = 40.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    modifier = Modifier.graphicsLayer {
-                        alpha = text.value
-                        translationY = (1f - text.value) * 24f
-                    },
-                )
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    "TV  ·  CINE  ·  SERIES",
-                    color = C.gold,
-                    fontSize = Sz.body,
-                    fontWeight = FontWeight.SemiBold,
-                    letterSpacing = 3.sp,
-                    modifier = Modifier.graphicsLayer { alpha = text.value * 0.9f },
-                )
-                Spacer(Modifier.height(30.dp))
-                Box(Modifier.width(140.dp).height(2.dp).background(Color(0x22FFFFFF))) {
-                    Box(
-                        Modifier
-                            .width(140.dp * ring.value)
-                            .height(2.dp)
-                            .background(GoldBrush)
-                    )
-                }
+                Text(BrandName(), color = Color.White, fontSize = 40.sp, fontWeight = FontWeight.Bold)
             }
         }
     }

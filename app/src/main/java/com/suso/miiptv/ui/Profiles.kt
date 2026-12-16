@@ -63,7 +63,7 @@ fun ProfilePicker(onDone: () -> Unit) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             BrandMark(56.dp)
             Spacer(Modifier.height(22.dp))
-            Text("¿Quién está viendo?", color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.ExtraBold)
+            Text("¿Quién está viendo?", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.height(40.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(36.dp)) {
                 list.forEach { p ->

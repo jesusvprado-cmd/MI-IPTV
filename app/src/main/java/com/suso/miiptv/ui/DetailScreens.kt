@@ -368,8 +368,6 @@ private fun FullPlotPanel(info: HeaderInfo, onClose: () -> Unit) {
                 Spacer(Modifier.height(6.dp))
                 Text("Reparto: $it", color = C.text2, fontSize = Sz.body, lineHeight = 21.sp)
             }
-            Spacer(Modifier.height(20.dp))
-            Text("▲▼ desplazar · Atrás para cerrar", color = C.gold, fontSize = Sz.small)
         }
     }
 }

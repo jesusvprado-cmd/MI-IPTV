@@ -473,9 +473,9 @@ private fun InfoPanel(f: Focused?, now: Long, touch: Boolean = false, card: Bool
         val whenTxt = if (e == null) (if (f.loading) "Cargando la guía…" else "Sin guía") else {
             val day = if (DAY.format(Date(e.start)) != DAY.format(Date(now))) DAY.format(Date(e.start)) + " · " else ""
             val state = when {
-                e.start <= now && e.end > now -> "  ·  EN EMISIÓN"
+                e.start <= now && e.end > now -> "  ·  en emisión"
                 e.end <= now && f.ch.archive > 0 && e.archived == false -> "  ·  ya emitido · no está grabado"
-                e.end <= now && f.ch.archive > 0 -> if (touch) "  ·  ya emitido" else "  ·  ya emitido · OK para verlo"
+                e.end <= now && f.ch.archive > 0 -> "  ·  ya emitido"
                 e.end <= now -> "  ·  ya emitido"
                 Repo.prefs.hasReminder("${f.ch.key}@${e.start}") -> "  ·  con recordatorio"
                 else -> ""

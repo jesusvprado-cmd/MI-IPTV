@@ -54,8 +54,7 @@ fun MainScreen() {
     // Si volvemos de una ficha, el foco lo recupera la tarjeta; si no, va a la pestaña.
     val restoring = remember { FocusMemory.restore != null }
     Box(Modifier.fillMaxSize().background(C.bg)) {
-    // Fondo que toma el color de la carátula con el foco (Inicio, Películas y Series).
-    AmbientBackground(enabled = !com.suso.miiptv.data.Perf.light && (UiState.tab == Tab.HOME || UiState.tab == Tab.MOVIES || UiState.tab == Tab.SERIES))
+    // Un solo fondo liso en todas las pantallas, como en Pepino+ (sin el fondo difuminado con la carátula).
     val mainCtx = androidx.compose.ui.platform.LocalContext.current
     // Móvil o tablet en vertical: secciones abajo, como en cualquier app de móvil.
     val compact = com.suso.miiptv.data.Device.touch && androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 700

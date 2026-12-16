@@ -94,7 +94,7 @@ internal fun AccountSection(
         }
         InfoCard(rows, status)
         GroupLabel("Lista")
-        SettingRow("Recargar lista", "set_reload", subtitle = "Vuelve a descargar canales, películas y series") {
+        SettingRow("Recargar lista", "set_reload") {
             Repo.reload()
             Actions.toast(ctx, "Lista recargada")
         }
@@ -102,7 +102,7 @@ internal fun AccountSection(
             val cur = if (cfg.type == "xtream") cfg.server else Uri.parse(cfg.m3uUrl).let { "${it.scheme}://${it.encodedAuthority}" }
             SettingRow(
                 "Cambiar servidor", "set_server",
-                subtitle = if (busy) "Comprobando el servidor…" else "Misma cuenta (usuario y contraseña), otra dirección",
+                subtitle = if (busy) "Comprobando el servidor…" else "Misma cuenta, otra dirección",
             ) {
                 if (busy) return@SettingRow
                 // Con servidores usados antes: se elige de la lista o se escribe otro.
@@ -120,7 +120,7 @@ internal fun AccountSection(
         val others = lists.filter { it !== inUse }
         if (others.isNotEmpty()) SettingRow(
             "Cambiar de lista", "set_switch_list",
-            subtitle = if (busy) "Comprobando la lista…" else "${lists.size} guardadas",
+            subtitle = if (busy) "Comprobando la lista…" else null,
             value = inUse?.name,
         ) {
             if (busy) return@SettingRow
@@ -128,11 +128,8 @@ internal fun AccountSection(
                 others.firstOrNull { it.key == k }?.let { onSwitchList(it.cfg) }
             }
         }
-        SettingRow(
-            "Añadir otra lista", "set_change",
-            subtitle = if (lists.isEmpty()) "Otro servidor, usuario o lista M3U" else "Otro servidor, usuario o lista M3U; la actual queda guardada",
-        ) { onChangeList() }
-        if (lists.isNotEmpty()) SettingRow("Renombrar o quitar listas", "set_manage_lists", subtitle = "Ponles un nombre para reconocerlas") {
+        SettingRow("Añadir otra lista", "set_change") { onChangeList() }
+        if (lists.isNotEmpty()) SettingRow("Renombrar o quitar listas", "set_manage_lists") {
             ask.of("Elige una lista", lists.map { (if (it === inUse) "${it.name}  (en uso)" else it.name) to it.key }, "") { k ->
                 val l = lists.firstOrNull { it.key == k } ?: return@of
                 val opts = buildList {
@@ -197,17 +194,14 @@ internal fun VpnSection(onMode: () -> Unit, onConnect: () -> Unit, onFile: () ->
 
         GroupLabel("Conexión")
         SettingRow("Tipo de VPN", "set_vpn_mode", value = label(VPN_MODE, p.vpnMode)) { onMode() }
-        ToggleRow(
-            "Conectar al abrir la app", "set_vpn_auto", p.vpnAuto,
-            subtitle = "Desactivado: la VPN solo se conecta cuando tú lo pidas",
-        ) { p.vpnAuto = it }
+        ToggleRow("Conectar al abrir la app", "set_vpn_auto", p.vpnAuto) { p.vpnAuto = it }
         ToggleRow(
             "Activarla si un canal se corta", "set_vpn_fallback", p.vpnFallback,
-            subtitle = "Si un directo se congela 3 veces seguidas, conecta la VPN sola y lo reintenta",
+            subtitle = "Si un directo se congela, la conecta sola",
         ) { p.vpnFallback = it }
         ToggleRow(
             "Solo con VPN", "set_vpn_strict", p.vpnStrict,
-            subtitle = "Si la VPN no está conectada, la app no se conecta a nada (ni listas, ni guía, ni vídeo)",
+            subtitle = "Sin VPN, la app no se conecta a nada",
         ) { p.vpnStrict = it }
         if (p.vpnMode != "off") {
             // Una sola fila que cambia de texto: así el foco se queda en ella al conectar o desconectar.
@@ -221,12 +215,8 @@ internal fun VpnSection(onMode: () -> Unit, onConnect: () -> Unit, onFile: () ->
             SettingRow("Nueva cuenta WARP", "set_vpn_renew", subtitle = "Si WARP deja de conectar", chevron = false) { VpnManager.renewWarp() }
         }
         GroupLabel("Perfil WireGuard propio")
-        SettingRow("Cargar archivo .conf", "set_vpn_file", subtitle = "Envíalo a la tele con Send Files to TV") { onFile() }
+        SettingRow("Cargar archivo .conf", "set_vpn_file", subtitle = "Envíalo con Send Files to TV") { onFile() }
         SettingRow("Cargar desde una dirección web", "set_vpn_url") { onUrl() }
-        Text(
-            "Sirve el archivo de Proton VPN (gratis) o de cualquier VPN que ofrezca WireGuard.",
-            color = C.textFaint, fontSize = Sz.small, modifier = Modifier.padding(start = 4.dp, top = 4.dp),
-        )
     }
 }
 
@@ -254,12 +244,8 @@ internal fun EpgSection(ask: Ask, onUrl: () -> Unit) {
     val p = Repo.prefs
     val ctx = LocalContext.current
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        ToggleRow(
-            "Mostrar la guía", "set_epg_on", p.epgEnabled,
-            subtitle = "Programa actual y siguiente en la lista de canales y en el reproductor",
-        ) { p.epgEnabled = it; Repo.refreshEpg() }
+        ToggleRow("Mostrar la guía", "set_epg_on", p.epgEnabled) { p.epgEnabled = it; Repo.refreshEpg() }
         if (p.epgEnabled) {
-            GroupLabel("Origen")
             SettingRow("Guía que se usa", "set_epg_mode", value = label(EPG_MODE, p.epgMode)) {
                 ask.of("Guía que se usa", EPG_MODE, p.epgMode) { v ->
                     p.epgMode = v
@@ -269,7 +255,7 @@ internal fun EpgSection(ask: Ask, onUrl: () -> Unit) {
             val ext = p.epgUrl
             val extName = EPG_PRESETS.firstOrNull { it.second == ext && ext.isNotEmpty() }?.first
                 ?: if (ext.isEmpty()) "Ninguna" else Uri.parse(ext).host ?: ext
-            SettingRow("Guía externa (XMLTV)", "set_epg_url", subtitle = "Sirve para canales sin guía o con la guía mal", value = extName) {
+            SettingRow("Guía externa (XMLTV)", "set_epg_url", subtitle = "Para canales sin guía o con la guía mal", value = extName) {
                 ask.of("Guía externa", EPG_PRESETS, ext) { v ->
                     when (v) {
                         "__custom" -> onUrl()
@@ -282,7 +268,6 @@ internal fun EpgSection(ask: Ask, onUrl: () -> Unit) {
                     }
                 }
             }
-            GroupLabel("Ajustes")
             SettingRow("Ajuste de hora", "set_epg_off", subtitle = "Si la guía va adelantada o atrasada", value = label(EPG_OFFSET, p.epgOffset)) {
                 ask.of("Ajuste de hora", EPG_OFFSET, p.epgOffset) { v ->
                     p.epgOffset = v
@@ -303,30 +288,27 @@ internal fun VideoSection(ask: Ask) {
     val p = Repo.prefs
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         GroupLabel("Imagen")
-        SettingRow("Formato de imagen", "set_res", subtitle = "También se cambia desde el reproductor", value = label(RESIZE, p.resizeMode)) {
+        SettingRow("Formato de imagen", "set_res", value = label(RESIZE, p.resizeMode)) {
             ask.of("Formato de imagen", RESIZE, p.resizeMode) { p.resizeMode = it }
         }
         ToggleRow(
             "Ajustar la frecuencia de la pantalla", "set_afr", p.afr,
-            subtitle = "Cambia a 24, 25, 50 o 60 Hz según el vídeo, si tu tele lo permite",
+            subtitle = "A 24, 25, 50 o 60 Hz según el vídeo",
         ) { p.afr = it }
         SettingRow(
             "Modo ligero", "set_light",
-            subtitle = "Menos animaciones y efectos para que vaya más fluida en aparatos modestos. Se aplica al volver a abrir la app" +
-                if (p.lightMode == "auto") (if (com.suso.miiptv.data.Perf.isWeak(LocalContext.current)) " (este aparato: activado)" else " (este aparato: desactivado)") else "",
+            subtitle = "Se aplica al volver a abrir la app" +
+                if (p.lightMode == "auto") (if (com.suso.miiptv.data.Perf.isWeak(LocalContext.current)) " · aquí, activado" else " · aquí, desactivado") else "",
             value = label(LIGHT, p.lightMode),
         ) {
             ask.of("Modo ligero", LIGHT, p.lightMode) { p.lightMode = it }
         }
         GroupLabel("Reproducción")
-        SettingRow("Búfer", "set_buf", subtitle = "Más alto: menos cortes, pero tarda más en arrancar", value = label(BUFFER, p.bufferMode)) {
+        SettingRow("Búfer", "set_buf", subtitle = "Más alto: menos cortes, tarda más", value = label(BUFFER, p.bufferMode)) {
             ask.of("Búfer", BUFFER, p.bufferMode) { p.bufferMode = it }
         }
-        ToggleRow(
-            "Reproducir el siguiente episodio", "set_autonext", p.autoNext,
-            subtitle = "Al terminar un episodio empieza solo el siguiente, también el de la temporada siguiente",
-        ) { p.autoNext = it }
-        SettingRow("Salto al avanzar o retroceder", "set_seek", subtitle = "En películas y series", value = label(SEEK, p.seekStep)) {
+        ToggleRow("Reproducir el siguiente episodio", "set_autonext", p.autoNext) { p.autoNext = it }
+        SettingRow("Salto al avanzar o retroceder", "set_seek", value = label(SEEK, p.seekStep)) {
             ask.of("Salto al avanzar o retroceder", SEEK, p.seekStep) { p.seekStep = it }
         }
         val ctx = LocalContext.current
@@ -342,10 +324,7 @@ internal fun VideoSection(ask: Ask) {
                 p.externalPlayer = true
             }
         }
-        ToggleRow(
-            "Usar otro reproductor", "set_ext", p.externalPlayer,
-            subtitle = "Abrir los vídeos en VLC, MX Player u otro instalado",
-        ) { on ->
+        ToggleRow("Usar otro reproductor", "set_ext", p.externalPlayer, subtitle = "VLC, MX Player u otro instalado") { on ->
             if (on) pickPlayer() else p.externalPlayer = false
         }
         if (p.externalPlayer) {
@@ -363,13 +342,12 @@ internal fun AudioSection(ask: Ask) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SettingRow(
             "Salida de audio", "set_dec",
-            subtitle = if (p.audioDecode) "La app decodifica Dolby y DTS. Úsalo si algún canal no se oye."
-            else "Dolby y DTS van directos a tu tele o barra de sonido si los admiten",
+            subtitle = "Si algún canal no se oye, cámbialo",
             value = label(AUDIO_OUT, p.audioDecode),
         ) {
             ask.of("Salida de audio", AUDIO_OUT, p.audioDecode) { p.audioDecode = it }
         }
-        SettingRow("Aumentar volumen", "set_boost", subtitle = "Para canales que suenan bajos", value = label(BOOST, p.volumeBoost)) {
+        SettingRow("Aumentar volumen", "set_boost", value = label(BOOST, p.volumeBoost)) {
             ask.of("Aumentar volumen", BOOST, p.volumeBoost) { p.volumeBoost = it }
         }
         SettingRow("Idioma preferido", "set_alang", value = label(AUDIO_LANG, p.audioLang ?: "es")) {
@@ -388,7 +366,6 @@ internal fun SubsSection(ask: Ask) {
         SettingRow("Idioma preferido", "set_slang", value = label(SUB_LANG, p.subLang ?: "")) {
             ask.of("Subtítulos", SUB_LANG, p.subLang ?: "") { p.subLang = it }
         }
-        GroupLabel("Aspecto")
         SettingRow("Tamaño", "set_ssize", value = label(SUB_SIZE, p.subSize)) {
             ask.of("Tamaño", SUB_SIZE, p.subSize) { p.subSize = it }
         }
@@ -417,7 +394,8 @@ internal fun SubtitlePreview() {
             .fillMaxWidth()
             .height(120.dp)
             .clip(RoundedCornerShape(12.dp))
-            .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(Color(0xFF1B3A20), Color(0xFF268332)))),
+            // Fondo gris oscuro liso: se ve como sobre una película, sin el degradado verde.
+            .background(Color(0xFF2A2C2A)),
         contentAlignment = Alignment.BottomCenter,
     ) {
         val textMod = if (p.subBg == "band") {
@@ -447,23 +425,20 @@ internal fun ContentSection(ask: Ask) {
     val ctx = LocalContext.current
     val p = Repo.prefs
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SettingRow(
-            "Ordenar categorías", "set_cat_order",
-            subtitle = "Pon las categorías de canales, películas y series en el orden que quieras",
-        ) { UiState.push(Screen.CatOrder) }
+        SettingRow("Ordenar categorías", "set_cat_order") { UiState.push(Screen.CatOrder) }
         SettingRow(
             "Categorías ocultas", "set_hidden",
-            subtitle = "Las de adultos se ocultan solas. Puedes proteger esta opción con un PIN.",
+            subtitle = "Las de adultos se ocultan solas",
             value = if (p.hasPin) "Con PIN" else null,
         ) { UiState.push(Screen.HiddenCats) }
         ToggleRow(
             "Logos de canales en alta calidad", "set_logos", p.hqLogos,
-            subtitle = "Usa logos de bancos abiertos en lugar de los de tu lista. El nombre del canal no cambia.",
+            subtitle = "En lugar de los de tu lista",
         ) { v ->
             p.hqLogos = v
             if (v) com.suso.miiptv.data.Logos.ensureLoaded()
         }
-        SettingRow("Borrar «Continuar viendo»", "set_clear", subtitle = "Quita el historial de películas y series empezadas", chevron = false) {
+        SettingRow("Borrar «Continuar viendo»", "set_clear", chevron = false) {
             // Se pide confirmación: no se puede deshacer (y el cursor empieza en «No»).
             ask("¿Borrar «Continuar viendo»?", listOf("No, dejarlo" to false, "Sí, borrar el historial" to true), false) { yes ->
                 if (yes == true) {
@@ -495,13 +470,8 @@ internal fun AboutSection(onLog: () -> Unit, onBackup: () -> Unit, onRestore: ()
     ) {
         Logo(64.dp)
         Spacer(Modifier.height(14.dp))
-        Text(BrandName(), color = Color.White, fontSize = Sz.title, fontWeight = FontWeight.Bold)
-        Text("Versión $version", color = C.gold, fontSize = Sz.body)
-        Spacer(Modifier.height(10.dp))
-        Text(
-            "Reproductor para usar con tu propia lista IPTV.\nNo incluye canales ni contenidos.",
-            color = C.text2, fontSize = Sz.body, textAlign = TextAlign.Center, lineHeight = 20.sp,
-        )
+        Text(BrandName(), color = Color.White, fontSize = Sz.title, fontWeight = FontWeight.SemiBold)
+        Text("Versión $version", color = C.text2, fontSize = Sz.body)
     }
     Spacer(Modifier.height(10.dp))
     // Mismo aire entre tarjetas que en el resto de secciones de Ajustes.
@@ -510,7 +480,7 @@ internal fun AboutSection(onLog: () -> Unit, onBackup: () -> Unit, onRestore: ()
     var checking by remember { mutableStateOf(false) }
     SettingRow(
         "Buscar actualizaciones", "set_update",
-        subtitle = if (checking) "Comprobando…" else "Descarga e instala la última versión desde la propia app",
+        subtitle = if (checking) "Comprobando…" else null,
         chevron = false,
     ) {
         if (checking) return@SettingRow
@@ -532,29 +502,29 @@ internal fun AboutSection(onLog: () -> Unit, onBackup: () -> Unit, onRestore: ()
     val last = remember { com.suso.miiptv.data.Backup.readFile()?.let { com.suso.miiptv.data.Backup.date(it) } }
     SettingRow(
         "Guardar copia de seguridad", "set_backup",
-        subtitle = "Lista, ajustes, perfiles, favoritos y vistos, cifrados con una contraseña, en Download/${com.suso.miiptv.data.Backup.FILE_NAME}",
+        subtitle = "Cifrada, en la carpeta Download",
         chevron = false,
     ) { onBackup() }
     SettingRow(
         "Enviar a otros aparatos", "set_sync",
-        subtitle = "Orden de categorías, ocultas, listas, favoritos y ajustes, por la wifi de casa",
+        subtitle = "Por la wifi de casa",
     ) { UiState.push(Screen.Sync) }
     // Pasar favoritos, perfiles y ajustes a otro aparato: la copia cifrada se envía por WhatsApp, Drive, correo,
     // «Send Files to TV»… y en el otro aparato se restaura con la misma contraseña.
     if (com.suso.miiptv.data.Device.touch) SettingRow(
         "Enviar copia a otro aparato", "set_share",
-        subtitle = "La copia cifrada, para restaurarla en otro aparato con la misma contraseña",
+        subtitle = "Se restaura con la misma contraseña",
         chevron = false,
     ) { onShare() }
     SettingRow(
         "Restaurar copia de seguridad", "set_restore",
         subtitle = last?.let { "Copia del " + java.text.SimpleDateFormat("d/M/yyyy HH:mm", java.util.Locale("es", "ES")).format(java.util.Date(it)) }
-            ?: "Busca la copia en la carpeta Download",
+            ?: "Desde la carpeta Download",
         chevron = false,
     ) { onRestore() }
     GroupLabel("Problemas")
-    SettingRow("Registro de errores", "set_log", subtitle = "Lo último que ha fallado, para poder enseñármelo") { onLog() }
-    SettingRow("Revisión de logos", "set_logos", subtitle = "Canales sin logo de calidad y lista para mandarme a revisar") {
+    SettingRow("Registro de errores", "set_log") { onLog() }
+    SettingRow("Revisión de logos", "set_logos", subtitle = "Canales sin logo de calidad") {
         UiState.push(Screen.MissingLogos)
     }
     }
@@ -572,12 +542,10 @@ internal fun ProfilesSection(
     val ctx = LocalContext.current
     val list = p.profiles()
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        GroupLabel("Perfiles")
         list.forEach { pr ->
             val active = pr.id == p.profileId
             SettingRow(
                 pr.name, "set_prof_${pr.id}",
-                subtitle = if (active) "En uso" else null,
                 value = if (active) "✓" else null,
             ) {
                 val opts = buildList {

@@ -81,6 +81,61 @@ object SIcons {
     val info by lazy { pathIcon("info", "M12,2C6.48,2 2,6.48 2,12s4.48,10 10,10 10,-4.48 10,-10S17.52,2 12,2zM13,17h-2v-6h2v6zM13,9h-2V7h2v2z") }
 }
 
+/** Icono de líneas finas (trazo de 1,6 en una cuadrícula de 24), como los del reproductor y Pepino+. */
+fun lineIcon(name: String, path: String): ImageVector =
+    ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f)
+        .addPath(
+            pathData = addPathNodes(path),
+            fill = null,
+            stroke = SolidColor(Color.White),
+            strokeLineWidth = 1.6f,
+            strokeLineCap = androidx.compose.ui.graphics.StrokeCap.Round,
+            strokeLineJoin = androidx.compose.ui.graphics.StrokeJoin.Round,
+        ).build()
+
+/** Iconos del menú de Ajustes: solo líneas, sencillos y del mismo grosor (antes eran los rellenos genéricos). */
+object SetIcons {
+    val account by lazy {
+        lineIcon("l_cuenta", "M15.5,8A3.5,3.5 0,1 1,8.5,8A3.5,3.5 0,1 1,15.5,8Z M5,20c0,-3.6 3.1,-6 7,-6s7,2.4 7,6")
+    }
+    val vpn by lazy {
+        lineIcon("l_vpn", "M12,3.5L19,6.5V11.5c0,4.2 -2.9,7.6 -7,9c-4.1,-1.4 -7,-4.8 -7,-9V6.5Z M9.2,12.2l2,2l3.8,-4")
+    }
+    val video by lazy {
+        lineIcon(
+            "l_video",
+            "M4,5H20a1,1 0,0 1,1,1V16a1,1 0,0 1,-1,1H4a1,1 0,0 1,-1,-1V6a1,1 0,0 1,1,-1Z M8,20H16 M12,17V20 M10.5,8.8V13.2L14.2,11Z",
+        )
+    }
+    val audio by lazy {
+        lineIcon("l_audio", "M4,9.5H7.5L12,5.5V18.5L7.5,14.5H4Z M15.5,9.5A3.5,3.5 0,0 1,15.5,14.5 M18,7A7,7 0,0 1,18,17")
+    }
+    val subs by lazy {
+        lineIcon(
+            "l_subs",
+            "M4,5.5H20a1,1 0,0 1,1,1V17.5a1,1 0,0 1,-1,1H4a1,1 0,0 1,-1,-1V6.5a1,1 0,0 1,1,-1Z M6.5,12H10 M12.5,12H17.5 M6.5,15H14.5",
+        )
+    }
+    val content by lazy {
+        lineIcon(
+            "l_contenido",
+            "M5,4H10a1,1 0,0 1,1,1V10a1,1 0,0 1,-1,1H5a1,1 0,0 1,-1,-1V5a1,1 0,0 1,1,-1Z " +
+                "M14,4H19a1,1 0,0 1,1,1V10a1,1 0,0 1,-1,1H14a1,1 0,0 1,-1,-1V5a1,1 0,0 1,1,-1Z " +
+                "M5,13H10a1,1 0,0 1,1,1V19a1,1 0,0 1,-1,1H5a1,1 0,0 1,-1,-1V14a1,1 0,0 1,1,-1Z " +
+                "M14,13H19a1,1 0,0 1,1,1V19a1,1 0,0 1,-1,1H14a1,1 0,0 1,-1,-1V14a1,1 0,0 1,1,-1Z",
+        )
+    }
+    val guide by lazy {
+        lineIcon(
+            "l_guia",
+            "M4,5H20a1,1 0,0 1,1,1V18a1,1 0,0 1,-1,1H4a1,1 0,0 1,-1,-1V6a1,1 0,0 1,1,-1Z M3,9.5H21 M7,13H12 M15,13H17 M7,16H10 M13,16H17",
+        )
+    }
+    val info by lazy {
+        lineIcon("l_info", "M21,12A9,9 0,1 1,3,12A9,9 0,1 1,21,12Z M12,11V16.5 M12,7.7V7.8")
+    }
+}
+
 /** Elemento del menú lateral de secciones. */
 @Composable
 fun SideItem(
@@ -146,7 +201,7 @@ fun SettingRow(
     onClick: () -> Unit,
 ) {
     // Como el menú de la izquierda (y Pepino+): con el cursor, la tarjeta se aclara con el velo gris tenue y el
-    // título va en verde y negrita, sin la línea verde.
+    // título va en verde (sin negrita), sin la línea verde.
     var focused by remember { mutableStateOf(false) }
     Row(
         Modifier
@@ -171,16 +226,16 @@ fun SettingRow(
             }
             if (valueBelow) {
                 Spacer(Modifier.height(4.dp))
-                Text(value!!, color = C.gold, fontSize = Sz.body, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(value!!, color = C.text2, fontSize = Sz.body, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
         if (value != null && !valueBelow) {
             Spacer(Modifier.width(16.dp))
+            // El valor en gris: nunca dos verdes a la vez (el verde es solo del cursor), como en Pepino+.
             Text(
                 value,
-                color = C.gold,
+                color = C.text2,
                 fontSize = Sz.body,
-                fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.widthIn(max = 260.dp),
@@ -254,15 +309,13 @@ fun InfoCard(rows: List<Pair<String, String>>, status: Pair<String, Color>? = nu
     }
 }
 
-/** Título pequeño para agrupar filas dentro de una sección. */
+/** Título pequeño para agrupar filas dentro de una sección: gris y en minúscula normal (sin mayúsculas espaciadas). */
 @Composable
 fun GroupLabel(text: String) {
     Text(
-        text.uppercase(),
+        text,
         color = C.text2,
-        fontSize = Sz.small,
-        fontWeight = FontWeight.SemiBold,
-        letterSpacing = 1.2.sp,
+        fontSize = Sz.body,
         modifier = Modifier.padding(start = 4.dp, top = 14.dp, bottom = 2.dp),
     )
 }
@@ -299,7 +352,7 @@ fun <T> ChoiceDialog(
                 .border(1.dp, S.line, RoundedCornerShape(16.dp))
                 .padding(vertical = 18.dp),
         ) {
-            Text(title, color = Color.White, fontSize = Sz.sub, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 24.dp))
+            Text(title, color = Color.White, fontSize = Sz.sub, fontWeight = FontWeight.Medium, modifier = Modifier.padding(horizontal = 24.dp))
             Spacer(Modifier.height(10.dp))
             LazyColumn(
                 Modifier.heightIn(max = 380.dp),
@@ -328,18 +381,12 @@ private fun ChoiceItem(label: String, selected: Boolean, fr: FocusRequester, onC
             .padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // Botón de opción: círculo, relleno si está elegida.
-        Box(
-            Modifier
-                .size(20.dp)
-                .clip(CircleShape)
-                .border(2.dp, if (selected) C.gold else C.text2, CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            if (selected) Box(Modifier.size(10.dp).clip(CircleShape).background(C.gold))
-        }
-        Spacer(Modifier.width(14.dp))
-        Text(label, color = if (focused) PaneFocus else Color.White, fontSize = Sz.emph, fontWeight = FontWeight.Medium)
+        // Como en los paneles de Pepino+: la elegida lleva solo la ✓ verde (sin circulitos de formulario).
+        Text(
+            if (selected) "✓" else "", color = C.gold, fontSize = Sz.emph,
+            modifier = Modifier.width(28.dp),
+        )
+        Text(label, color = if (focused) PaneFocus else Color.White, fontSize = Sz.emph, fontWeight = FontWeight.Normal)
     }
 }
 

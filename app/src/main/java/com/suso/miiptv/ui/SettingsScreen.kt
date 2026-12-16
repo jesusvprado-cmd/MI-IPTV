@@ -58,15 +58,15 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.io.File
 
-internal enum class Sec(val label: String, val desc: String) {
-    ACCOUNT("Cuenta", "Tu lista IPTV y el estado de la suscripción."),
-    VPN("VPN", "Se conecta cuando tú quieras."),
-    VIDEO("Vídeo", "Imagen, carga y forma de reproducir."),
-    AUDIO("Audio", "Sonido de canales, películas y series."),
-    SUBS("Subtítulos", "Idioma y aspecto de los subtítulos."),
-    CONTENT("Contenido", "Qué se muestra en la app."),
-    EPG("Guía", "Guía de programación de los canales (EPG)."),
-    ABOUT("Acerca de", ""),
+internal enum class Sec(val label: String) {
+    ACCOUNT("Cuenta"),
+    VPN("VPN"),
+    VIDEO("Vídeo"),
+    AUDIO("Audio"),
+    SUBS("Subtítulos"),
+    CONTENT("Contenido"),
+    EPG("Guía"),
+    ABOUT("Acerca de"),
 }
 
 /** Una pregunta abierta en la ventana de elección. */
@@ -541,20 +541,20 @@ fun SettingsScreen(onChangeList: () -> Unit) {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 8.dp, bottom = 22.dp)) {
                     Logo(32.dp)
                     Spacer(Modifier.width(12.dp))
-                    Text("Ajustes", color = Color.White, fontSize = Sz.title, fontWeight = FontWeight.Bold)
+                    Text("Ajustes", color = Color.White, fontSize = Sz.title, fontWeight = FontWeight.SemiBold)
                 }
                 Sec.values().forEach { s ->
                     SideItem(
                         label = s.label,
                         icon = when (s) {
-                            Sec.ACCOUNT -> SIcons.account
-                            Sec.VPN -> SIcons.shield
-                            Sec.VIDEO -> SIcons.video
-                            Sec.AUDIO -> SIcons.audio
-                            Sec.SUBS -> SIcons.subs
-                            Sec.CONTENT -> SIcons.content
-                            Sec.EPG -> SIcons.guide
-                            Sec.ABOUT -> SIcons.info
+                            Sec.ACCOUNT -> SetIcons.account
+                            Sec.VPN -> SetIcons.vpn
+                            Sec.VIDEO -> SetIcons.video
+                            Sec.AUDIO -> SetIcons.audio
+                            Sec.SUBS -> SetIcons.subs
+                            Sec.CONTENT -> SetIcons.content
+                            Sec.EPG -> SetIcons.guide
+                            Sec.ABOUT -> SetIcons.info
                         },
                         selected = sec == s,
                         cursorInMenu = !inPane && choice == null,
@@ -634,17 +634,15 @@ fun SettingsScreen(onChangeList: () -> Unit) {
                         else PaddingValues(start = 40.dp, end = 48.dp, top = 30.dp, bottom = 48.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    item(key = "title_${sec.name}") {
+                    // Como en Pepino+: sin título ni frase del apartado (su nombre ya está en verde en el menú de la
+                    // izquierda). En el móvil, donde ese menú no se ve, sí va el nombre con la vuelta atrás.
+                    if (compact) item(key = "title_${sec.name}") {
                         Column(Modifier.padding(bottom = 8.dp)) {
-                            if (compact) Text(
+                            Text(
                                 "‹  Ajustes", color = C.gold, fontSize = Sz.emph, fontWeight = FontWeight.SemiBold,
                                 modifier = Modifier.tvClick { mobilePane = false }.padding(vertical = 8.dp),
                             )
-                            Text(sec.label, color = Color.White, fontSize = Sz.title, fontWeight = FontWeight.Bold)
-                            if (sec.desc.isNotEmpty()) {
-                                Spacer(Modifier.height(4.dp))
-                                Text(sec.desc, color = C.text2, fontSize = Sz.body)
-                            }
+                            Text(sec.label, color = Color.White, fontSize = Sz.title, fontWeight = FontWeight.SemiBold)
                         }
                     }
                     when (sec) {

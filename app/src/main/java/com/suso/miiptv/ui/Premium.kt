@@ -131,48 +131,6 @@ fun SkeletonGrid(kind: Kind) {
     }
 }
 
-// ---------------- Fondo ambiental ----------------
-
-/** Imagen de la carátula con el foco: tiñe el fondo de la pantalla. */
-object Ambient {
-    var image by mutableStateOf<String?>(null)
-}
-
-/**
- * Fondo difuminado con la carátula elegida. Para que vaya fluido también en la Mi Box,
- * el difuminado se consigue cargando la imagen diminuta y ampliándola (sin efectos caros).
- */
-@Composable
-fun AmbientBackground(enabled: Boolean) {
-    val target = if (enabled) Ambient.image else null
-    var shown by remember { mutableStateOf(target) }
-    LaunchedEffect(target) {
-        // Espera a que dejes de moverte para cambiar el fondo (así el desplazamiento va fluido).
-        delay(650)
-        shown = target
-    }
-    val ctx = LocalContext.current
-    Crossfade(targetState = shown, animationSpec = tween(700), label = "ambient", modifier = Modifier.fillMaxSize()) { url ->
-        if (url != null) {
-            Box(Modifier.fillMaxSize()) {
-                AsyncImage(
-                    model = remember(url) { ImageRequest.Builder(ctx).data(url).size(18, 27).build() },
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    filterQuality = FilterQuality.Low,
-                    alpha = 0.42f,
-                    modifier = Modifier.fillMaxSize(),
-                )
-                Box(
-                    Modifier.fillMaxSize().background(
-                        Brush.verticalGradient(listOf(Color(0x66000000), Color(0xCC000000), Color.Black))
-                    )
-                )
-            }
-        }
-    }
-}
-
 // ---------------- Insignias de las carátulas ----------------
 
 private val Q4K = Regex("(?i)\\b(4k|uhd|2160p?)\\b")
@@ -215,8 +173,7 @@ fun Pill(text: String, bg: Color, fg: Color, modifier: Modifier = Modifier, comp
             .padding(horizontal = if (compact) 4.dp else 6.dp, vertical = if (compact) 1.dp else 2.dp),
     ) {
         Text(
-            text, color = fg, fontSize = Sz.label, fontWeight = FontWeight.ExtraBold,
-            letterSpacing = if (compact) 0.sp else 0.5.sp,
+            text, color = fg, fontSize = Sz.label, fontWeight = FontWeight.Medium,
             // Compacta: sin el margen interior de la fuente, para que el recuadro se ajuste al texto.
             style = if (compact) androidx.compose.ui.text.TextStyle(
                 platformStyle = androidx.compose.ui.text.PlatformTextStyle(includeFontPadding = false),
@@ -241,7 +198,7 @@ fun BoxScope.PosterBadges(item: Item?, favBadge: Boolean = true) {
             Modifier.align(Alignment.TopStart).padding(6.dp).size(20.dp)
                 .clip(androidx.compose.foundation.shape.CircleShape).background(Color(0xCC000000)),
             contentAlignment = Alignment.Center,
-        ) { Text("✓", color = C.gold, fontSize = Sz.small, fontWeight = FontWeight.ExtraBold) }
+        ) { Text("✓", color = C.gold, fontSize = Sz.small, fontWeight = FontWeight.Medium) }
     }
     // Novedad: circulito amarillo con una «N», discreto, abajo a la derecha.
     if (n) {
@@ -250,7 +207,7 @@ fun BoxScope.PosterBadges(item: Item?, favBadge: Boolean = true) {
                 .clip(androidx.compose.foundation.shape.CircleShape).background(C.gold),
             contentAlignment = Alignment.Center,
         ) {
-            Text("N", color = Color.Black, fontSize = Sz.label, fontWeight = FontWeight.ExtraBold, lineHeight = 11.sp)
+            Text("N", color = Color.Black, fontSize = Sz.label, fontWeight = FontWeight.Medium, lineHeight = 11.sp)
         }
     }
     // En favoritos: corazón verde arriba a la derecha (no en la propia pestaña de Favoritos).

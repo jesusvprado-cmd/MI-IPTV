@@ -126,7 +126,6 @@ fun ItemMenuHost() {
                 .fillMaxWidth(0.86f)
                 .clip(RoundedCornerShape(16.dp))
                 .background(C.card)
-                .border(1.dp, C.gold.copy(alpha = 0.5f), RoundedCornerShape(16.dp))
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
                 .padding(horizontal = 22.dp, vertical = 20.dp)
                 // El cursor no se escapa a la pantalla de detrás mientras está abierto.
@@ -176,7 +175,6 @@ fun ItemMenuHost() {
                     ItemMenu.close()
                     PlayQueue.openExternal(ctx, p.play, p.pos)
                 }
-                MenuFooter()
                 return@Column
             }
             x!!
@@ -206,7 +204,6 @@ fun ItemMenuHost() {
                     PlayQueue.openExternal(ctx, Repo.playItem(x))
                 }
             }
-            MenuFooter()
         }
     }
 }
@@ -248,17 +245,6 @@ private fun MenuOption(
     }
 }
 
-/** En la tele, abajo: cómo cerrar el menú (con el botón Atrás del mando). En el móvil, la flecha de arriba. */
-@Composable
-private fun androidx.compose.foundation.layout.ColumnScope.MenuFooter() {
-    if (com.suso.miiptv.data.Device.touch) return
-    Text(
-        "↩ Atrás para cerrar", color = C.text2, fontSize = Sz.label,
-        modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 8.dp),
-    )
-}
-
-
 /** Menú de una categoría (mantenerla pulsada): ponerla la primera, moverla u ocultarla. */
 @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
@@ -286,7 +272,6 @@ private fun CatMenu(kind: Kind, c: com.suso.miiptv.data.Category) {
                 .fillMaxWidth(0.86f)
                 .clip(RoundedCornerShape(16.dp))
                 .background(C.card)
-                .border(1.dp, C.gold.copy(alpha = 0.5f), RoundedCornerShape(16.dp))
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
                 .padding(horizontal = 22.dp, vertical = 20.dp)
                 .focusProperties { exit = { FocusRequester.Cancel } }
@@ -322,7 +307,6 @@ private fun CatMenu(kind: Kind, c: com.suso.miiptv.data.Category) {
                 Repo.prefs.setHidden(listOf(Repo.prefs.catKey(kind, c.id)), true)
                 AppToast.show("«$name» oculta. Puedes volver a mostrarla en Ajustes › Contenido › Categorías ocultas")
             }
-            MenuFooter()
         }
     }
 }

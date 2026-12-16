@@ -133,7 +133,6 @@ fun HeroCarousel(items: List<Item>) {
 
     val h = HeroState.headers[item.key]
     val image = h?.image ?: item.image
-    LaunchedEffect(image, focused) { if (focused && image != null) Ambient.image = image }
     // Con el foco en la portada, se ve entera (el título no queda cortado por arriba).
     LaunchedEffect(focused) {
         if (focused) {

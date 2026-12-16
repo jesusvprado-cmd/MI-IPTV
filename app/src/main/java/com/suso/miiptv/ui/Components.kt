@@ -232,7 +232,6 @@ fun PosterCard(
                 .aspectRatio(2f / 3f)
                 .memFocus(focusKey) {
                     focused = it
-                    if (it && image != null) Ambient.image = image
                     onFocus?.invoke(it)
                 }
                 .tvClick(onLong, onClick)
