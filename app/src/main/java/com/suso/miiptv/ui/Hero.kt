@@ -196,9 +196,6 @@ fun HeroCarousel(items: List<Item>) {
         Modifier
             .fillMaxWidth()
             .heightIn(min = 300.dp)
-            // ModulateAlpha: sin una capa aparte del tamaño de la portada, que recortaría la imagen que baja por detrás
-            // de «Seguir viendo» al atenuarse.
-            .graphicsLayer { alpha = heroAlpha; compositingStrategy = CompositingStrategy.ModulateAlpha }
             .onPreviewKeyEvent { e ->
                 if (!focused || e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                 when {
@@ -259,17 +256,22 @@ fun HeroCarousel(items: List<Item>) {
             Modifier.matchParentSize().background(
                 // Abajo, donde va la primera fila, más oscuro para que su título y sus carátulas se lean bien.
                 if (bleed > 0.dp) Brush.verticalGradient(
-                    0f to page.copy(alpha = 0.6f), 0.15f to Color.Transparent, 0.45f to Color.Transparent,
+                    // Arriba también se funde con el fondo (antes, borde recto bajo el menú).
+                    0f to page, 0.06f to page.copy(alpha = 0.6f), 0.18f to Color.Transparent, 0.45f to Color.Transparent,
                     0.72f to page.copy(alpha = 0.6f), 0.88f to page.copy(alpha = 0.88f), 1f to page,
                 )
                 else Brush.verticalGradient(0f to page.copy(alpha = 0.6f), 0.18f to Color.Transparent, 0.5f to Color.Transparent, 1f to page)
             )
         )
+        // Con el cursor en las filas, la portada se apaga cubriéndola con el color del fondo, no con transparencia:
+        // con transparencia se veía el borde de abajo de la imagen como un corte seco a negro.
+        Box(Modifier.fillMaxSize().drawBehind { drawRect(page.copy(alpha = 1f - heroAlpha)) })
         }
 
         Column(
             Modifier
                 .align(Alignment.TopStart)
+                .graphicsLayer { alpha = heroAlpha }
                 .padding(start = sideGap(), end = sideGap(), top = 14.dp, bottom = 8.dp)
                 .fillMaxWidth(if (compact) 1f else 0.52f),
         ) {
