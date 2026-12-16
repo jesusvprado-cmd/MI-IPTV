@@ -174,7 +174,8 @@ internal fun VodOverlay(ctl: PlayerCtl, item: PlayItem, icon: Int?, onIcon: (Int
             }
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(item.title, color = C.gold, fontSize = Sz.title, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                    // Sin el año ni prefijos de la lista («ES - »): el año ya sale debajo, junto al género.
+                    Text(com.suso.miiptv.ui.displayTitle(item.title), color = C.gold, fontSize = Sz.title, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                     // Las etiquetas técnicas (FHD, 5.1...) están en el panel de Reproducción, no aquí.
                 }
                 item.subtitle?.let {
