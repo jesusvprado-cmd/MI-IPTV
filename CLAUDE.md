@@ -112,8 +112,8 @@ Si Suso lo pide, se puede instalar y probar cada versión directamente:
   para que al crecer no toquen «Títulos relacionados». Notas siempre con un decimal y coma («8,3», `ratingText`), también en Inicio (verde).
 - Películas y Series con mando: ▼ desde el menú va a las carátulas; la lista de categorías solo con ◀.
 - Carátulas como en Pepino+: solo crece la imagen con el cursor (el título y el año de debajo bajan lo que crece, sin
-  agrandarse); debajo, el título (verde con el cursor) y el año sacado del nombre. Sin nota, calidad ni «N» encima:
-  solo el ✓ de vista y el corazón de favoritos.
+  agrandarse); debajo, el título (verde con el cursor) y el año sacado del nombre. Nada encima de la imagen: ni nota,
+  ni calidad, ni «N», ni ✓ de vista, ni corazón de favoritos.
 - «Continuar viendo»: abajo dentro de la carátula, sobre un degradado oscuro, el episodio y una barra de 2 dp verde
   sobre blanco tenue, con margen a los lados (como en Pepino+).
 - Menús (arriba, Ajustes, categorías, rueda): texto en verde = la sección en la que estás; recuadro tenue (globo) =

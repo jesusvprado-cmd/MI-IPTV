@@ -183,35 +183,3 @@ fun Pill(text: String, bg: Color, fg: Color, modifier: Modifier = Modifier, comp
     }
 }
 
-/**
- * Marcas sobre una carátula, como en Pepino+ (sin nota, calidad ni «N»): solo el ✓ de ya vista y el corazón de
- * favoritos, que dicen algo tuyo.
- */
-@Composable
-fun BoxScope.PosterBadges(item: Item?, favBadge: Boolean = true) {
-    if (item == null) return
-    // Ya vista: un ✓ verde discreto arriba a la izquierda.
-    val pv = com.suso.miiptv.data.Repo.prefs.version
-    val seen = remember(item.key, pv) { com.suso.miiptv.data.Repo.prefs.isWatched(item.key) }
-    if (seen) {
-        Box(
-            Modifier.align(Alignment.TopStart).padding(6.dp).size(20.dp)
-                .clip(androidx.compose.foundation.shape.CircleShape).background(Color(0xCC000000)),
-            contentAlignment = Alignment.Center,
-        ) { Text("✓", color = C.gold, fontSize = Sz.small, fontWeight = FontWeight.Medium) }
-    }
-    // En favoritos: corazón verde arriba a la derecha (no en la propia pestaña de Favoritos).
-    val fav = favBadge && remember(item.key, pv) { com.suso.miiptv.data.Repo.prefs.isFavorite(item.key) }
-    if (fav) {
-        Box(
-            Modifier.align(Alignment.TopEnd).padding(6.dp).size(22.dp)
-                .clip(androidx.compose.foundation.shape.CircleShape).background(Color(0xCC000000)),
-            contentAlignment = Alignment.Center,
-        ) {
-            androidx.compose.material3.Icon(
-                androidx.compose.material.icons.Icons.Filled.Favorite, contentDescription = null,
-                tint = C.fav, modifier = Modifier.size(13.dp),
-            )
-        }
-    }
-}

@@ -266,7 +266,7 @@ fun PosterCard(
                     modifier = Modifier.align(Alignment.Center).padding(8.dp),
                 )
             }
-            PosterBadges(item, favBadge)
+            // Carátula limpia, como en Pepino+: nada encima (ni ✓ de vista ni corazón de favoritos).
             if (progress != null) {
                 // Como en Pepino+: abajo, sobre un degradado oscuro, el episodio (si lo hay) y la barra fina
                 // (2 dp, verde sobre blanco tenue) con un margen a los lados, no pegada al borde.
