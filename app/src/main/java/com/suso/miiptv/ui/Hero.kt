@@ -154,7 +154,9 @@ fun HeroCarousel(items: List<Item>) {
     }
     // Avance automático; se para mientras tienes el foco en la portada.
     val progress = remember(index) { Animatable(0f) }
-    LaunchedEffect(index, focused) {
+    // Con «n» en la clave: mientras se buscan los títulos con logo la portada empieza con uno solo, y al pasar de
+    // 1 a 1 el índice no cambiaba, así que el temporizador no volvía a arrancar y la portada se quedaba parada.
+    LaunchedEffect(index, focused, n) {
         if (focused) {
             progress.snapTo(0f)
             return@LaunchedEffect

@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -523,7 +524,8 @@ private fun TimeHeader(winStart: Long, chW: Dp, perMin: Dp, now: Long) {
         }
         val nx = (now - winStart) / 60_000f
         if (nx in 0f..WIN_MIN.toFloat()) {
-            Box(Modifier.offset(x = chW + perMin * nx - 1.dp, y = 22.dp).width(2.dp).height(8.dp).background(C.gold))
+            // Un punto pequeño abajo (no una raya): la raya se montaba sobre la hora de al lado.
+            Box(Modifier.offset(x = chW + perMin * nx - 3.dp, y = 24.dp).size(6.dp).clip(CircleShape).background(C.gold))
         }
     }
 }
