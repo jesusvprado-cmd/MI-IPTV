@@ -226,11 +226,10 @@ fun PosterCard(
         coil.request.ImageRequest.Builder(ctx).data(image).allowRgb565(light).build()
     }
     // Como en Pepino+: sin marco; la carátula con el cursor crece bastante y queda por encima de las vecinas. Solo crece
-    // la imagen: el título y el año de debajo no cambian de tamaño, bajan lo que crece la carátula para que no los tape.
+    // la imagen: el título de debajo no cambia de tamaño, bajan lo que crece la carátula para que no los tape.
     val scale by animateFloatAsState(if (focused) POSTER_FOCUS_SCALE else 1f, Motion.focusSpec(), label = "poster")
     val shape = RoundedCornerShape(8.dp)
     var widthPx by remember { androidx.compose.runtime.mutableIntStateOf(0) }
-    val year = remember(title) { YEAR_IN_TITLE.find(title)?.groupValues?.get(1) }
     Column(modifier.zIndex(if (focused) 1f else 0f)) {
         Box(
             Modifier
@@ -308,8 +307,9 @@ fun PosterCard(
                 }
             }
         }
-        // Título y, debajo, el año (o la línea que se pase, p. ej. el episodio siguiente), como en Pepino+.
-        val details = if (progress != null) null else subtitle?.takeIf { it.isNotBlank() } ?: year
+        // Debajo, solo el título (sin el año: pantallas más limpias, a petición de Suso) y, si se pasa, una línea
+        // útil como «Siguiente · T1 E4» en «Seguir viendo».
+        val details = if (progress != null) null else subtitle?.takeIf { it.isNotBlank() }
         Column(
             Modifier
                 .graphicsLayer {
@@ -334,9 +334,6 @@ fun PosterCard(
         }
     }
 }
-
-/** Año entre paréntesis al final del nombre que trae la lista («Título (2025)»), para ponerlo bajo la carátula. */
-private val YEAR_IN_TITLE = Regex("""[(\[]\s*((?:19|20)\d{2})\s*[)\]]\s*$""")
 
 /** Tarjeta de canal: logo sobre gris oscuro y nombre debajo. */
 @OptIn(ExperimentalFoundationApi::class)

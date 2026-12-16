@@ -111,8 +111,9 @@ Si Suso lo pide, se puede instalar y probar cada versión directamente:
   máximo en películas y series (`PLOT_LINES`; el resto en «Leer más»), y carátulas relacionadas de 105 dp con 24 dp encima
   para que al crecer no toquen «Títulos relacionados». Notas siempre con un decimal y coma («8,3», `ratingText`), también en Inicio (verde).
 - Películas y Series con mando: ▼ desde el menú va a las carátulas; la lista de categorías solo con ◀.
-- Carátulas como en Pepino+: solo crece la imagen con el cursor (el título y el año de debajo bajan lo que crece, sin
-  agrandarse); debajo, el título (verde con el cursor) y el año sacado del nombre. Nada encima de la imagen: ni nota,
+- Carátulas como en Pepino+: solo crece la imagen con el cursor (el título de debajo baja lo que crece, sin
+  agrandarse); debajo, solo el título (verde con el cursor), sin año (pantallas más limpias, a petición de Suso);
+  única excepción, «Siguiente · T1 E4» en «Seguir viendo». Nada encima de la imagen: ni nota,
   ni calidad, ni «N», ni ✓ de vista, ni corazón de favoritos.
 - «Continuar viendo»: abajo dentro de la carátula, sobre un degradado oscuro, el episodio y una barra de 2 dp verde
   sobre blanco tenue, con margen a los lados (como en Pepino+).
