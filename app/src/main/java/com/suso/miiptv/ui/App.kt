@@ -136,7 +136,6 @@ private fun BoxScope.ExitHint(shownAt: Long) {
             Modifier
                 .clip(RoundedCornerShape(50))
                 .background(C.card)
-                .border(1.dp, C.gold.copy(alpha = 0.55f), RoundedCornerShape(50))
                 .padding(horizontal = 22.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
