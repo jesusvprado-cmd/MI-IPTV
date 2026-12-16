@@ -524,8 +524,9 @@ private fun TimeHeader(winStart: Long, chW: Dp, perMin: Dp, now: Long) {
         }
         val nx = (now - winStart) / 60_000f
         if (nx in 0f..WIN_MIN.toFloat()) {
-            // Un punto pequeño abajo (no una raya): la raya se montaba sobre la hora de al lado.
-            Box(Modifier.offset(x = chW + perMin * nx - 3.dp, y = 24.dp).size(6.dp).clip(CircleShape).background(C.gold))
+            // Marca corta abajo, del ancho de la línea de los canales (2 dp): antes la raya de 8 dp se montaba sobre la
+            // hora de al lado, y un punto de 6 dp se veía demasiado grande.
+            Box(Modifier.offset(x = chW + perMin * nx - 1.dp, y = 26.dp).width(2.dp).height(4.dp).clip(RoundedCornerShape(1.dp)).background(C.gold))
         }
     }
 }
