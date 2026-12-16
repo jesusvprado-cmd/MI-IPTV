@@ -92,6 +92,8 @@ Si Suso lo pide, se puede instalar y probar cada versión directamente:
   recuadro redondeado tenue detrás (`C.focusFill`) y texto en verde, sin raya verde a la izquierda; sin línea
   bajo el menú de arriba. Igual en temporadas, episodios, botones en columna, menú de mantener pulsado y pistas
   del reproductor (`Modifier.focusVeil`; `FocusBar` ya solo deja el margen).
+- Botones en fila (`TvButton`: Reproducir, corazón, Tráiler… y los de las ventanas): el del cursor va sobre un globo
+  redondeado tenue y transparente (`C.focusFill`) con texto verde; los demás en gris sin fondo. El corazón, casi redondo.
 - Episodios vistos: solo el tic verde, sin la palabra «visto».
 - Carátulas sin el año al final del título («(2026)» fuera, `displayTitle`); el año va solo en la ficha.
 - Categorías: sin «Series» delante en Series, ni «Cine»/«Saga» en Películas; mayúsculas convertidas a

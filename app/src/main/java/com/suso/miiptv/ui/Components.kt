@@ -129,9 +129,10 @@ fun TvButton(
     description: String? = null,
     onClick: () -> Unit,
 ) {
-    // Sin recuadros. Botones en fila (horizontal): como el menú de arriba, con el cursor el texto se pone verde y en negrita.
-    // Botones en columna (vertical): línea verde a la izquierda, como los menús que bajan.
-    // El principal («Reproducir») siempre en verde; con el cursor, un verde más vivo y en negrita.
+    // Botones en fila (horizontal): como las pestañas de arriba (y Pepino+), el de con el cursor va sobre un globo
+    // redondeado tenue y transparente (`C.focusFill`) con el texto en verde; los demás, en gris y sin fondo.
+    // Botones en columna (vertical): el mismo recuadro tenue de los menús que bajan.
+    // «Reproducir» se comporta como los demás.
     var focused by remember { mutableStateOf(false) }
     @Suppress("UNUSED_VARIABLE") val principal = filled // «Reproducir» se comporta como los demás.
     // Verde vivo para el botón con el cursor (el verde pastel se veía apagado sobre fondo oscuro).
@@ -141,11 +142,16 @@ fun TvButton(
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
             .memFocus(focusKey) { focused = it }
             .tvClick(onClick = onClick)
-            .then(if (vertical) Modifier.focusVeil(focused) else Modifier)
+            .then(
+                if (vertical) Modifier.focusVeil(focused)
+                else Modifier.background(if (focused) C.focusFill else Color.Transparent, RoundedCornerShape(50))
+            )
             .height(46.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (vertical) FocusBar(focused) else Spacer(Modifier.width(10.dp))
+        // Margen del globo: algo más a los lados si lleva texto; solo el icono (corazón) queda casi redondo.
+        val side = if (vertical) 0.dp else if (text != null) 16.dp else 11.dp
+        if (vertical) FocusBar(focused) else Spacer(Modifier.width(side))
         if (icon != null) Icon(icon, contentDescription = text ?: description, tint = iconTint ?: fg, modifier = Modifier.size(24.dp))
         if (icon != null && text != null) Spacer(Modifier.width(8.dp))
         if (text != null) {
@@ -155,7 +161,7 @@ fun TvButton(
                 Text(text, color = fg, fontWeight = FontWeight.SemiBold, fontSize = Sz.emph, maxLines = 1)
             }
         }
-        Spacer(Modifier.width(10.dp))
+        Spacer(Modifier.width(if (vertical) 10.dp else side))
     }
 }
 
