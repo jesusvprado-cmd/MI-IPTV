@@ -258,10 +258,6 @@ private fun HeaderText(
                 }
                 if (h.meta.isNotBlank()) Text(h.meta, color = C.text2, fontSize = Sz.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            if (ownKey != null && h.key != ownKey) {
-                Spacer(Modifier.height(4.dp))
-                Text("Vista previa · OK para abrir", color = C.text2, fontSize = Sz.small, maxLines = 1)
-            }
             Spacer(Modifier.height(10.dp))
             PlotAndCredits(h, maxPlotLines, Modifier.weight(1f, fill = false)) { o -> onPlotOverflow(h.key, o) }
         }

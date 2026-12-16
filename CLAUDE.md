@@ -102,8 +102,8 @@ Si Suso lo pide, se puede instalar y probar cada versión directamente:
   el nombre del canal con el cursor también (en la sección TV, no).
 - ▶ en la última carátula de una fila de Inicio o de una cuadrícula no hace nada (no sale a Ajustes).
 - Guía: casillas en grises neutros (en emisión, algo más claras); la del cursor, recuadro más claro con texto verde, como en los menús. Nada de fondos verdes. Columna de canales solo con el logo (el nombre completo sale arriba, junto al horario); sin logo, el nombre dentro del recuadro.
-- Fichas: título primero; debajo «★ nota (verde) · año · duración · género»; en un relacionado, «Vista previa · OK para
-  abrir» en otra línea pequeña. Notas siempre con un decimal y coma («8,3», `ratingText`), también en Inicio (verde).
+- Fichas: título primero; debajo «★ nota (verde) · año · duración · género»; en un relacionado, sin la línea «Vista
+  previa · OK para abrir» (quitada a petición de Suso: OK abre sin que haga falta decirlo). Notas siempre con un decimal y coma («8,3», `ratingText`), también en Inicio (verde).
 - Películas y Series con mando: ▼ desde el menú va a las carátulas; la lista de categorías solo con ◀.
 - Barra de progreso de las carátulas fina (2,5 dp).
 - Menús (arriba, Ajustes, categorías, rueda): texto en verde = la sección en la que estás; recuadro tenue (globo) =
