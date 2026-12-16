@@ -172,7 +172,7 @@ Si Suso lo pide, se puede instalar y probar cada versión directamente:
   ver («Portada» de Movistar España). No salen en TV, la guía, Inicio, favoritos ni el buscador: `Repo.items` los
   quita (salvo `withHidden = true`) y `Repo.visible` también. Se guardan en `hidden_ch`.
 - Móvil: categorías de arriba (`CategoryChips`) como en la tele: la elegida con globo tenue y texto verde, las demás
-  solo texto gris (nada de píldora verde rellena). Menú de abajo en vertical (`BottomNav`): iconos de líneas finas y
-  el nombre solo bajo la sección activa.
+  solo texto gris (nada de píldora verde rellena). Menú de abajo en vertical (`BottomNav`): solo iconos de líneas finas,
+  todos a la misma altura y sin nombres (con el nombre bajo la activa saltaba); la activa, verde sobre el globo tenue.
 - Descargar películas para ver sin conexión: descartado.
 - Pepino+ (versión con AllDebrid): descartado; solo se mantiene Pepino IPTV.

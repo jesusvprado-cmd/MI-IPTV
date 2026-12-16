@@ -320,12 +320,16 @@ private fun BottomNav() {
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
-                    Icon(TAB_ICONS.getValue(t), contentDescription = if (t == Tab.SEARCH) "Buscar" else t.label, tint = iconTint(col), modifier = Modifier.size(24.dp))
-                    // Solo la sección en la que estás lleva su nombre (en verde); las demás, solo el icono.
-                    if (sel) Text(
-                        if (t == Tab.SEARCH) "Buscar" else t.label, color = col, fontSize = Sz.label,
-                        fontWeight = FontWeight.Medium, maxLines = 1,
-                    )
+                    // Solo iconos, todos a la misma altura (con el nombre bajo la activa, su icono subía y quedaba
+                    // descolocado). La sección activa: icono verde sobre el globo tenue, como en la tele.
+                    Box(
+                        Modifier
+                            .background(if (sel) C.focusFill else Color.Transparent, androidx.compose.foundation.shape.RoundedCornerShape(50))
+                            .padding(horizontal = 18.dp, vertical = 6.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(TAB_ICONS.getValue(t), contentDescription = if (t == Tab.SEARCH) "Buscar" else t.label, tint = iconTint(col), modifier = Modifier.size(24.dp))
+                    }
                 }
             }
         }
