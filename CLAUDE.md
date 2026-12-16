@@ -126,7 +126,8 @@ Si Suso lo pide, se puede instalar y probar cada versión directamente:
 - Portada de Inicio: solo el título y «★ nota · Serie/Película · año · género» (sin duración, sinopsis ni etiquetas
   NUEVO/FHD), y los botones Ver y Más info.
 - Portada de Inicio como en Pepino+: la imagen ocupa todo el ancho y se oscurece solo donde hay texto (a la izquierda,
-  un poco arriba y fundida con el fondo abajo). En vez del título, su logo de TMDB (español, si no inglés) cuando hay
+  un poco arriba y fundida con el fondo abajo), encuadrada hacia arriba (`BiasAlignment(0, -0.7)`) para no cortar
+  cabezas. En vez del título, su logo de TMDB (español, si no inglés) cuando hay
   «Clave de TMDB» en Ajustes › Contenido y el proveedor manda `tmdb_id`; si no, el título en texto. Los logos se
   guardan en el aparato (`Tmdb.kt`). Con clave, la portada solo enseña títulos con logo (`rememberHeroItems`: mira
   hasta 24 recientes y se queda con 8); si ninguno lo tiene, los de siempre. La clave nunca va en el código: el repositorio es público.

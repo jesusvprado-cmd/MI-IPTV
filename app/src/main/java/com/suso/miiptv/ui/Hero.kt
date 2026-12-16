@@ -217,7 +217,13 @@ fun HeroCarousel(items: List<Item>) {
             modifier = Modifier.fillMaxSize(),
         ) { u ->
             if (u != null) {
-                AsyncImage(model = u, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                // Encuadre hacia arriba: la franja es muy ancha y recorta la imagen por arriba y por abajo; centrada, a
+                // veces cortaba la cabeza del protagonista (las caras suelen ir en el tercio de arriba).
+                AsyncImage(
+                    model = u, contentDescription = null, contentScale = ContentScale.Crop,
+                    alignment = androidx.compose.ui.BiasAlignment(0f, -0.7f),
+                    modifier = Modifier.fillMaxSize(),
+                )
             }
         }
         Box(
