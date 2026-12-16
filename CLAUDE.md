@@ -88,6 +88,7 @@ Si Suso lo pide, se puede instalar y probar cada versión directamente:
   maneja a mano en `BrowseScreen` porque la lista no está a la izquierda). TV y táctil siguen con la columna fija.
   Se prefirió cuadrícula a carrusel (categorías de cientos de títulos).
   Canales: solo aumento de tamaño, sin marco ni letra verde.
+- Guía sin línea de ayuda («OK sobre lo que se emite ahora…», ni la del móvil «Toca un programa…»).
 - Guía con mando: ◀ corto retrocede una hora; ◀ mantenido vuelve al grupo abierto del menú.
   Guía táctil: toda la parrilla se desliza a la vez con inercia; tocar el logo abre la programación en lista.
 - Menús con el aspecto de Pepino+: la opción resaltada (menú de arriba, menú de Ajustes, categorías) lleva un

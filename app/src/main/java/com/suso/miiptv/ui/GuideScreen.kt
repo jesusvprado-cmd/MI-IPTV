@@ -459,12 +459,8 @@ private fun InfoPanel(f: Focused?, now: Long, touch: Boolean = false, card: Bool
     ) {
         if (f == null) {
             Text("Guía de programación", color = Color.White, fontSize = if (touch) Sz.sub else Sz.title, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.height(6.dp))
-            Text(
-                if (touch) "Toca un programa para ver su información y vuelve a tocarlo para verlo, poner un recordatorio o verlo desde el principio (si el canal lo guarda)."
-                else "OK sobre lo que se emite ahora: ver el canal · sobre un programa futuro: recordatorio · sobre uno pasado: verlo (si el canal lo guarda)",
-                color = C.text2, fontSize = Sz.small, maxLines = 2,
-            )
+            // Sin línea de ayuda («OK sobre lo que se emite ahora…»): «▶ Ver», «↺ Ver» y el aviso del recordatorio ya lo
+            // dicen (a petición de Suso, como en Pepino+).
             return@Column
         }
         val e = f.e
