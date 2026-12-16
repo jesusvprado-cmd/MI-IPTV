@@ -136,19 +136,13 @@ private fun LiveInfo(item: Item?, isLast: Boolean = false) {
             Spacer(Modifier.height(5.dp))
             Text("Después  ${hm(next.start)}   ${next.title}", color = C.text2, fontSize = Sz.small, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        // La descripción usa solo el hueco que sobra; «OK pantalla completa» siempre cabe abajo.
-        val desc = cur?.desc?.takeIf { it.isNotBlank() }
-        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
-            val lh = with(LocalDensity.current) { 17.sp.toDp() }
-            val lines = ((maxHeight - 5.dp) / lh).toInt().coerceIn(0, 2)
-            if (desc != null && lines > 0) {
-                Text(
-                    desc, color = C.text2, fontSize = Sz.small, lineHeight = 17.sp, maxLines = lines,
-                    overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 5.dp),
-                )
-            }
+        // Solo la línea de catalogación (género, año, edad), que la guía manda como primera línea corta de la
+        // descripción. La sinopsis no: salía cortada. Tampoco «Último canal visto» ni «OK pantalla completa».
+        val catalog = remember(cur) { catalogLine(cur?.desc) }
+        if (catalog != null) {
+            Spacer(Modifier.height(5.dp))
+            Text(catalog, color = C.text2, fontSize = Sz.small, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        Text(if (isLast) "Último canal visto" else "OK  pantalla completa", color = if (isLast) C.text2 else C.gold, fontSize = Sz.small, maxLines = 1)
     }
 }
 
@@ -219,4 +213,15 @@ fun LivePreviewBox(item: Item?, modifier: Modifier, hint: Boolean = true) {
             )
         }
     }
+}
+
+/**
+ * Primera línea de la descripción de la guía si es la catalogación (corta y separada de la sinopsis por un salto
+ * de línea, p. ej. «Drama · 2019 · +12»); null si la descripción es solo la sinopsis.
+ */
+internal fun catalogLine(desc: String?): String? {
+    val d = desc?.trim() ?: return null
+    val nl = d.indexOf('\n')
+    if (nl <= 0) return null
+    return d.substring(0, nl).trim().takeIf { it.isNotEmpty() && it.length <= 60 }
 }

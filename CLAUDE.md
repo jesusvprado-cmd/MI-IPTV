@@ -140,5 +140,8 @@ Si Suso lo pide, se puede instalar y probar cada versión directamente:
     carátula: un solo fondo liso. Insignias de carátulas sin extranegrita ni letras espaciadas.
   - Ningún marco verde en avisos ni ventanas (salir, avisos breves, siguiente episodio, teclado de números,
     recordatorio, código de envío, actualización).
+- Cabecera de TV (junto a la pantalla pequeña): canal, programa actual con su barra, «Después…» y solo la línea de
+  catalogación (`catalogLine`: primera línea corta de la descripción de la guía). Sin sinopsis (salía cortada), sin
+  «Último canal visto» y sin «OK pantalla completa».
 - Descargar películas para ver sin conexión: descartado.
 - Pepino+ (versión con AllDebrid): descartado; solo se mantiene Pepino IPTV.
