@@ -205,7 +205,7 @@ private fun CodeBox(text: String, code: String, buttons: (@Composable () -> Unit
     ) {
         Column(
             Modifier.widthIn(max = 460.dp).fillMaxWidth(0.88f).clip(RoundedCornerShape(16.dp)).background(C.card)
-                .border(1.dp, C.gold.copy(alpha = 0.5f), RoundedCornerShape(16.dp)).padding(24.dp),
+                .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {

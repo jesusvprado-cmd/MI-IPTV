@@ -73,7 +73,6 @@ fun BoxScope.AppToastHost() {
                 .widthIn(max = 560.dp)
                 .clip(RoundedCornerShape(24.dp))
                 .background(C.card)
-                .border(1.dp, C.gold.copy(alpha = 0.55f), RoundedCornerShape(24.dp))
                 .padding(horizontal = 22.dp, vertical = 12.dp),
         )
     }

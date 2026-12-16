@@ -551,7 +551,6 @@ fun PlayerScreen(ctl: PlayerCtl, onExit: () -> Unit) {
                 notice, color = Color.White, fontSize = Sz.body, fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.align(Alignment.TopCenter).padding(top = 24.dp)
                     .clip(RoundedCornerShape(20.dp)).background(Color(0xE6102414))
-                    .border(1.dp, C.gold.copy(alpha = 0.6f), RoundedCornerShape(20.dp))
                     .padding(horizontal = 18.dp, vertical = 8.dp),
             )
         }

@@ -68,7 +68,7 @@ internal fun NextEpisodeCard(ctl: PlayerCtl, modifier: Modifier) {
     Column(
         modifier
             .width(360.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xEE0B140D))
-            .border(1.dp, C.gold.copy(alpha = 0.5f), RoundedCornerShape(14.dp)).padding(18.dp),
+            .padding(18.dp),
     ) {
         Text("Siguiente episodio en ${(remaining / 1000).coerceAtLeast(0)} s", color = C.gold, fontSize = Sz.body, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(4.dp))

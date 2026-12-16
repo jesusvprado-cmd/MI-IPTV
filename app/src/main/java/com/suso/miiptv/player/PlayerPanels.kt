@@ -387,7 +387,6 @@ internal fun NumberPad(
         modifier
             .clip(RoundedCornerShape(18.dp))
             .background(Color(0xF00B140D))
-            .border(1.dp, C.gold.copy(alpha = 0.35f), RoundedCornerShape(18.dp))
             .padding(22.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {

@@ -784,7 +784,7 @@ fun ReminderPopup(onVisible: (Boolean) -> Unit = {}, onWatch: (Prefs.Reminder) -
     Box(Modifier.fillMaxSize().padding(30.dp), contentAlignment = Alignment.BottomEnd) {
         Column(
             Modifier.width(420.dp).clip(RoundedCornerShape(16.dp)).background(Color(0xF20B140D))
-                .border(1.dp, C.gold.copy(alpha = 0.5f), RoundedCornerShape(16.dp)).padding(20.dp),
+                .padding(20.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 MiniClock(C.gold, 16.dp)

@@ -138,5 +138,7 @@ Si Suso lo pide, se puede instalar y probar cada versión directamente:
     mantener pulsado sin borde verde ni «Atrás para cerrar». Sin textos «OK para…» / «Atrás para…».
   - Arranque: solo logo y nombre sobre el fondo liso (sin lema, barra ni animaciones). Sin fondo difuminado con la
     carátula: un solo fondo liso. Insignias de carátulas sin extranegrita ni letras espaciadas.
+  - Ningún marco verde en avisos ni ventanas (salir, avisos breves, siguiente episodio, teclado de números,
+    recordatorio, código de envío, actualización).
 - Descargar películas para ver sin conexión: descartado.
 - Pepino+ (versión con AllDebrid): descartado; solo se mantiene Pepino IPTV.

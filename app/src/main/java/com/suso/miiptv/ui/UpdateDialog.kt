@@ -61,7 +61,6 @@ fun UpdateDialog() {
                 .fillMaxWidth(0.8f)
                 .clip(RoundedCornerShape(16.dp))
                 .background(Color(0xFF141414))
-                .border(1.dp, C.gold.copy(alpha = 0.5f), RoundedCornerShape(16.dp))
                 .padding(28.dp)
                 // El foco no se escapa a la pantalla de detrás mientras está abierto el aviso.
                 .focusProperties { exit = { FocusRequester.Cancel } }
