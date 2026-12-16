@@ -99,6 +99,8 @@ internal data class HeaderInfo(
     val shortMeta: String? = null,
     /** Logo del título (TMDB), para la portada de Inicio en lugar del título en texto. */
     val logo: String? = null,
+    /** Ya se ha buscado el logo (aunque no lo tenga), para no volver a pedirlo. */
+    val logoChecked: Boolean = false,
 )
 
 private fun plotLines(text: String?): String? = text?.replace("\\n", "\n")

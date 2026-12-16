@@ -126,7 +126,8 @@ Si Suso lo pide, se puede instalar y probar cada versión directamente:
 - Portada de Inicio como en Pepino+: la imagen ocupa todo el ancho y se oscurece solo donde hay texto (a la izquierda,
   un poco arriba y fundida con el fondo abajo). En vez del título, su logo de TMDB (español, si no inglés) cuando hay
   «Clave de TMDB» en Ajustes › Contenido y el proveedor manda `tmdb_id`; si no, el título en texto. Los logos se
-  guardan en el aparato (`Tmdb.kt`). La clave nunca va en el código: el repositorio es público.
+  guardan en el aparato (`Tmdb.kt`). Con clave, la portada solo enseña títulos con logo (`rememberHeroItems`: mira
+  hasta 24 recientes y se queda con 8); si ninguno lo tiene, los de siempre. La clave nunca va en el código: el repositorio es público.
 - Filas de Inicio (todas): 24 dp entre carátulas, para que la del cursor no toque a sus vecinas al crecer.
 - Inicio: cada destacado de la portada dura 6 s, también en modo ligero (12 s se hacía muy lento, a petición de Suso).
 - Mi Box: el «modo ligero» (automático en Mi Box) retrasa el título

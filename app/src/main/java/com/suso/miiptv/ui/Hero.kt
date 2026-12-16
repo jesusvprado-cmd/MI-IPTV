@@ -66,6 +66,7 @@ import com.suso.miiptv.data.Kind
 import com.suso.miiptv.data.PlayItem
 import com.suso.miiptv.data.Repo
 import com.suso.miiptv.player.PlayQueue
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 
 /** Estado de la portada destacada que se conserva al ir y volver de una ficha. */
@@ -77,12 +78,18 @@ internal object HeroState {
 /** Tiempo de cada destacado: 6 s, también en modo ligero (Mi Box); con 12 s se hacía muy lento. */
 private const val SLIDE_MS = 6000
 
-/** Elige los títulos destacados: los más recientes de las filas de películas y series, alternados. */
-fun heroCandidates(rows: List<HomeRow>): List<Item> {
+/** Destacados de la portada. */
+private const val HERO_COUNT = 8
+
+/**
+ * Elige los títulos destacados: los más recientes de las filas de películas y series, alternados (dos películas y
+ * una serie). Con [pool] da más de los que caben, para quedarse luego solo con los que tienen logo.
+ */
+fun heroCandidates(rows: List<HomeRow>, pool: Int = HERO_COUNT): List<Item> {
     val movies = rows.filter { it.kind == Kind.MOVIE }.flatMap { it.items }
-        .filter { it.image != null }.sortedByDescending { it.added }.take(5)
+        .filter { it.image != null }.sortedByDescending { it.added }.take(pool * 5 / 8)
     val series = rows.filter { it.kind == Kind.SERIES }.flatMap { it.items }
-        .filter { it.image != null }.sortedByDescending { it.added }.take(3)
+        .filter { it.image != null }.sortedByDescending { it.added }.take(pool * 3 / 8)
     val out = ArrayList<Item>()
     val mi = movies.iterator()
     val si = series.iterator()
@@ -91,7 +98,40 @@ fun heroCandidates(rows: List<HomeRow>): List<Item> {
         if (mi.hasNext()) out += mi.next()
         if (si.hasNext()) out += si.next()
     }
-    return out.distinctBy { it.key }.take(8)
+    return out.distinctBy { it.key }.take(pool)
+}
+
+/**
+ * Con la clave de TMDB, la portada solo enseña títulos con logo (a petición de Suso): mira, en orden y de dos en dos,
+ * hasta 24 candidatos y se queda con los 8 primeros que lo tienen. Mientras busca, el primero de siempre; si ninguno
+ * tiene logo (o no hay clave), los de siempre con el título en texto. Los logos ya vistos se guardan, así que la
+ * siguiente vez es casi inmediato.
+ */
+@Composable
+fun rememberHeroItems(rows: List<HomeRow>): List<Item> {
+    val key = Repo.prefs.tmdbKey
+    val plain = remember(rows) { heroCandidates(rows) }
+    if (key.isBlank()) return plain
+    val pool = remember(rows) { heroCandidates(rows, pool = 24) }
+    var found by remember(rows, key) { mutableStateOf<List<Item>?>(null) }
+    LaunchedEffect(rows, key) {
+        val out = ArrayList<Item>()
+        for (chunk in pool.chunked(2)) {
+            val got = kotlinx.coroutines.coroutineScope {
+                chunk.map { x ->
+                    async {
+                        HeroState.headers[x.key]?.takeIf { it.logo != null || it.logoChecked }
+                            ?: loadHeader(x, withLogo = true).copy(logoChecked = true).also { HeroState.headers[x.key] = it }
+                    }
+                }.map { it.await() }
+            }
+            chunk.zip(got).forEach { (x, h) -> if (h.logo != null) out += x }
+            if (out.isNotEmpty()) found = out.take(HERO_COUNT).toList()
+            if (out.size >= HERO_COUNT) break
+        }
+        if (out.isEmpty()) found = plain
+    }
+    return found ?: plain.take(1)
 }
 
 /** Portada grande de Inicio: imagen de fondo, título, nota, sinopsis y botones. Pasa sola cada pocos segundos. */
@@ -109,7 +149,7 @@ fun HeroCarousel(items: List<Item>) {
     // Carga los datos (fondo, sinopsis) del destacado actual y del siguiente.
     LaunchedEffect(index, items) {
         for (x in listOf(items[index], items[(index + 1) % n])) {
-            if (!HeroState.headers.containsKey(x.key)) HeroState.headers[x.key] = loadHeader(x, withLogo = true)
+            if (!HeroState.headers.containsKey(x.key)) HeroState.headers[x.key] = loadHeader(x, withLogo = true).copy(logoChecked = true)
         }
     }
     // Avance automático; se para mientras tienes el foco en la portada.

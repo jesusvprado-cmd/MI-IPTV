@@ -129,7 +129,7 @@ fun HomeScreen() {
         b == null -> SkeletonHome()
         else -> {
             val rows = extra + b
-            val hero = remember(b) { heroCandidates(b) }
+            val hero = rememberHeroItems(b)
             if (rows.isEmpty()) {
                 EmptyText("La lista no tiene contenido")
             } else {
