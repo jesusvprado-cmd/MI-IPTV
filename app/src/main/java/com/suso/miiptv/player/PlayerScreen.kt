@@ -69,6 +69,9 @@ fun PlayerScreen(ctl: PlayerCtl, onExit: () -> Unit) {
     val ctx = LocalContext.current
     val item = ctl.current
     var overlay by remember { mutableStateOf(true) }
+    // En directo: la barra se ha abierto con OK (para tocar audio, subtítulos…). Entonces ▲▼ ya no cambian de canal:
+    // ▼ baja a los iconos. La barra que sale sola al cambiar de canal no cuenta, para poder seguir zapeando con ▲▼.
+    var liveMenu by remember { mutableStateOf(false) }
     var overlayTick by remember { mutableIntStateOf(0) }
     var listOpen by remember { mutableStateOf(false) }
     var tracksOpen by remember { mutableStateOf(false) }
@@ -168,12 +171,22 @@ fun PlayerScreen(ctl: PlayerCtl, onExit: () -> Unit) {
     fun closePanel() {
         tracksOpen = false
         icon = if (com.suso.miiptv.data.Device.touch) null else panel
+        // Se vuelve a la barra abierta «a propósito»: en directo, ▲▼ siguen moviéndose por ella sin cambiar de canal.
+        liveMenu = true
         show()
     }
 
-    LaunchedEffect(ctl.index) { show() }
-    // Al esconderse la barra, el cursor sale de los iconos.
-    LaunchedEffect(overlay) { if (!overlay) icon = null }
+    LaunchedEffect(ctl.index) {
+        liveMenu = false
+        show()
+    }
+    // Al esconderse la barra, el cursor sale de los iconos (y ▲▼ vuelven a cambiar de canal).
+    LaunchedEffect(overlay) {
+        if (!overlay) {
+            icon = null
+            liveMenu = false
+        }
+    }
     LaunchedEffect(overlayTick, overlay, ctl.isPlaying, ctl.error) {
         if (overlay && ctl.error == null && (item.live || ctl.isPlaying)) {
             delay(5000)
@@ -247,7 +260,10 @@ fun PlayerScreen(ctl: PlayerCtl, onExit: () -> Unit) {
             ctl.videoProblem != null -> playersOpen = true
             showNext -> ctl.playNext()
             // En directo, OK solo enseña la barra (antes cambiaba el favorito y se tocaba sin querer).
-            item.live -> show()
+            item.live -> {
+                liveMenu = true
+                show()
+            }
             else -> {
                 ctl.togglePlay()
                 show()
@@ -317,13 +333,20 @@ fun PlayerScreen(ctl: PlayerCtl, onExit: () -> Unit) {
         }
         when (e.key) {
             Key.DirectionUp -> {
-                if (item.live) ctl.zap(-1) else show()
+                // Con la barra abierta con OK, ▲ la cierra (vuelve al reproductor limpio) en vez de cambiar de canal.
+                if (item.live && liveMenu && overlay) overlay = false
+                else if (item.live) ctl.zap(-1) else show()
                 true
             }
             Key.DirectionDown -> {
                 // Películas y series: ▼ con la barra a la vista baja a los iconos, sobre Subtítulos (lo que más se
                 // cambia); si no, solo enseña la barra.
-                if (item.live) ctl.zap(1)
+                // Directo: si la barra se abrió con OK, ▼ baja a los iconos (sobre Reproducción, como ▶); si no
+                // (reproductor limpio o barra que sale sola al zapear), cambia de canal.
+                if (item.live && liveMenu && overlay) {
+                    icon = PANEL_PLAYBACK
+                    show()
+                } else if (item.live) ctl.zap(1)
                 else {
                     if (overlay) icon = PANEL_SUBTITLES
                     show()
@@ -355,6 +378,7 @@ fun PlayerScreen(ctl: PlayerCtl, onExit: () -> Unit) {
                 if (item.live) {
                     // ▶ en directo lleva el cursor a los iconos, sobre Reproducción (ahí está el favorito).
                     icon = PANEL_PLAYBACK
+                    liveMenu = true
                     show()
                 } else {
                     ctl.scrubBy(step(rep))
