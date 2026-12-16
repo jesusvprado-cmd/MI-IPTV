@@ -159,9 +159,9 @@ private fun TopBar(restoring: Boolean, compact: Boolean = false) {
                 Clock(fontSize = 14, color = C.textFaint)
                 Spacer(Modifier.width(14.dp))
             }
-            // Con la VPN conectada, el círculo del centro de la rueda se pone verde.
+            // Con la VPN conectada, el círculo del centro de la rueda pasa a ser un punto verde.
             val vpnOn = com.suso.miiptv.vpn.VpnManager.state == com.suso.miiptv.vpn.VpnManager.State.ON
-            TopIcon(Icons.Filled.Settings, "Ajustes", "tab_settings", centerDot = if (vpnOn) C.greenStrong else null) { UiState.push(Screen.Settings) }
+            TopIcon(SettingsGear, "Ajustes", "tab_settings", centerDot = if (vpnOn) C.greenStrong else null) { UiState.push(Screen.Settings) }
         }
     }
 }
@@ -245,6 +245,23 @@ private fun TopTab(
  */
 private fun iconTint(c: Color): Color = if (c == C.gold) C.greenIcon else c
 
+/**
+ * Rueda de Ajustes de líneas finas, como los iconos de Ajustes y del reproductor: dientes redondeados y un círculo
+ * en el centro (con la VPN conectada se convierte en un punto verde). Trazado de Lucide (licencia ISC).
+ */
+private val SettingsGear: ImageVector by lazy {
+    lineIcon(
+        "l_ajustes",
+        "M12.22,2h-0.44a2,2 0 0,0 -2,2v0.18a2,2 0 0,1 -1,1.73l-0.43,0.25a2,2 0 0,1 -2,0l-0.15,-0.08a2,2 0 0,0 -2.73,0.73" +
+            "l-0.22,0.38a2,2 0 0,0 0.73,2.73l0.15,0.1a2,2 0 0,1 1,1.72v0.51a2,2 0 0,1 -1,1.74l-0.15,0.09a2,2 0 0,0 -0.73,2.73" +
+            "l0.22,0.38a2,2 0 0,0 2.73,0.73l0.15,-0.08a2,2 0 0,1 2,0l0.43,0.25a2,2 0 0,1 1,1.73V20a2,2 0 0,0 2,2h0.44" +
+            "a2,2 0 0,0 2,-2v-0.18a2,2 0 0,1 1,-1.73l0.43,-0.25a2,2 0 0,1 2,0l0.15,0.08a2,2 0 0,0 2.73,-0.73l0.22,-0.39" +
+            "a2,2 0 0,0 -0.73,-2.73l-0.15,-0.08a2,2 0 0,1 -1,-1.74v-0.5a2,2 0 0,1 1,-1.74l0.15,-0.09a2,2 0 0,0 0.73,-2.73" +
+            "l-0.22,-0.38a2,2 0 0,0 -2.73,-0.73l-0.15,0.08a2,2 0 0,1 -2,0l-0.43,-0.25a2,2 0 0,1 -1,-1.73V4a2,2 0 0,0 -2,-2Z " +
+            "M15,12A3,3 0 1,1 9,12A3,3 0 1,1 15,12Z",
+    )
+}
+
 /** Icono del menú superior (Ajustes) con el mismo estilo que las secciones. */
 @Composable
 private fun TopIcon(icon: ImageVector, label: String, focusKey: String, centerDot: Color? = null, onClick: () -> Unit) {
@@ -260,8 +277,8 @@ private fun TopIcon(icon: ImageVector, label: String, focusKey: String, centerDo
         contentAlignment = Alignment.Center,
     ) {
         Icon(icon, contentDescription = label, tint = iconTint(color), modifier = Modifier.size(26.dp))
-        // Relleno del agujero central de la rueda (el icono mide 24 de lado y el agujero ~7 de diámetro).
-        if (centerDot != null) Box(Modifier.size(26.dp * 7.4f / 24f).clip(androidx.compose.foundation.shape.CircleShape).background(centerDot))
+        // Punto del centro de la rueda: tapa el círculo de radio 3 y su trazo (6 + 1,6 de 24 unidades).
+        if (centerDot != null) Box(Modifier.size(26.dp * 7.6f / 24f).clip(androidx.compose.foundation.shape.CircleShape).background(centerDot))
     }
 }
 
