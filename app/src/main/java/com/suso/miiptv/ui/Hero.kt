@@ -56,6 +56,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -75,6 +76,9 @@ internal object HeroState {
     var index by mutableStateOf(0)
     val headers = mutableStateMapOf<String, HeaderInfo>()
 }
+
+/** Lo que baja la imagen de la portada por detrás de la primera fila de Inicio. */
+private val HERO_BLEED = 110.dp
 
 /** Tiempo de cada destacado: 6 s, también en modo ligero (Mi Box); con 12 s se hacía muy lento. */
 private const val SLIDE_MS = 6000
@@ -192,7 +196,9 @@ fun HeroCarousel(items: List<Item>) {
         Modifier
             .fillMaxWidth()
             .heightIn(min = 300.dp)
-            .graphicsLayer { alpha = heroAlpha }
+            // ModulateAlpha: sin una capa aparte del tamaño de la portada, que recortaría la imagen que baja por detrás
+            // de «Seguir viendo» al atenuarse.
+            .graphicsLayer { alpha = heroAlpha; compositingStrategy = CompositingStrategy.ModulateAlpha }
             .onPreviewKeyEvent { e ->
                 if (!focused || e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                 when {
@@ -212,7 +218,16 @@ fun HeroCarousel(items: List<Item>) {
         // (bajo el texto) y un poco arriba; se funde con el fondo por abajo. Velos encima, sin máscaras (más ligero).
         val compact = isNarrowTouch()
         val page = C.bg
-        Box(Modifier.matchParentSize()) {
+        // La imagen baja HERO_BLEED por debajo de la portada, por detrás del principio de la primera fila («Seguir
+        // viendo»), sin mover nada: la portada parece más grande. La fila se pinta encima (va después en la lista).
+        val bleed = if (compact) 0.dp else HERO_BLEED
+        Box(
+            Modifier.matchParentSize().layout { m, c ->
+                val extra = bleed.roundToPx()
+                val p = m.measure(c.copy(minHeight = c.maxHeight + extra, maxHeight = c.maxHeight + extra))
+                layout(c.maxWidth, c.maxHeight) { p.place(0, 0) }
+            }
+        ) {
         Crossfade(
             targetState = image,
             animationSpec = tween(700),
@@ -242,7 +257,12 @@ fun HeroCarousel(items: List<Item>) {
         )
         Box(
             Modifier.matchParentSize().background(
-                Brush.verticalGradient(0f to page.copy(alpha = 0.6f), 0.18f to Color.Transparent, 0.5f to Color.Transparent, 1f to page)
+                // Abajo, donde va la primera fila, más oscuro para que su título y sus carátulas se lean bien.
+                if (bleed > 0.dp) Brush.verticalGradient(
+                    0f to page.copy(alpha = 0.6f), 0.15f to Color.Transparent, 0.45f to Color.Transparent,
+                    0.72f to page.copy(alpha = 0.6f), 0.88f to page.copy(alpha = 0.88f), 1f to page,
+                )
+                else Brush.verticalGradient(0f to page.copy(alpha = 0.6f), 0.18f to Color.Transparent, 0.5f to Color.Transparent, 1f to page)
             )
         )
         }
