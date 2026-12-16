@@ -114,5 +114,13 @@ Si Suso lo pide, se puede instalar y probar cada versión directamente:
 - Mi Box: el «modo ligero» (automático en Mi Box) hace la cabecera de Inicio más lenta (12 s) y retrasa el título
   que se desplaza. Medir el rendimiento: `dumpsys gfxinfo` con un recorrido fijo de teclas (el primer ▼ en Películas
   cae en las categorías, no en las carátulas). En Android 9 no se pueden ver las marcas de Compose en la traza.
+- Reproductor como Pepino+: sin textos de ayuda de teclas (ni en directo ni en películas). Barra fina (3 dp), lo
+  visto en blanco y solo el punto en verde; tiempo visto a la izquierda y lo que queda («-12:34») a la derecha.
+  Debajo, play/pausa y tres iconos de líneas (audio, subtítulos, reproducción, `PlayerIcons.kt`); cada uno abre
+  su panel pequeño arriba a la izquierda (`OptionsPanel(column)`), sobre la película algo oscurecida, no un panel
+  grande con todo. Con mando el cursor de los iconos es virtual (`icon` en `PlayerScreen`): en películas ▼ baja a
+  Subtítulos, en directo ▶ va a Reproducción (ahí está el favorito); ◀ ▶ eligen, OK abre, ▲ ▼ o Atrás salen; al
+  cerrar el panel el cursor vuelve a su icono. Menú abre Subtítulos (directo: Reproducción). Las etiquetas FHD,
+  5.1, DOLBY… ya no salen junto al título: están en la línea «Vídeo» del panel de Reproducción.
 - Descargar películas para ver sin conexión: descartado.
 - Pepino+ (versión con AllDebrid): descartado; solo se mantiene Pepino IPTV.

@@ -20,6 +20,8 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -78,7 +80,7 @@ internal fun NextEpisodeCard(ctl: PlayerCtl, modifier: Modifier) {
 
 /** Barra inferior del directo: canal, programa actual con su progreso y el siguiente. */
 @Composable
-internal fun LiveOverlay(ctl: PlayerCtl, item: PlayItem, fav: Boolean, onFav: () -> Unit) {
+internal fun LiveOverlay(ctl: PlayerCtl, item: PlayItem, fav: Boolean, onFav: () -> Unit, icon: Int?, onIcon: (Int) -> Unit) {
     val now = System.currentTimeMillis()
     val cur = ctl.epg.firstOrNull { it.start <= now && it.end > now }
     val next = ctl.epg.firstOrNull { it.start >= (cur?.end ?: now) }
@@ -112,7 +114,7 @@ internal fun LiveOverlay(ctl: PlayerCtl, item: PlayItem, fav: Boolean, onFav: ()
                     Text("$number", color = C.gold, fontSize = Sz.sub, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.width(12.dp))
                     Text(item.title, color = Color.White, fontSize = Sz.title, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                    StreamBadges(ctl.streamBadges)
+                    // Las etiquetas técnicas (FHD, 5.1...) están en el panel de Reproducción, no aquí.
                     Spacer(Modifier.width(10.dp))
                     Icon(
                         if (fav) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
@@ -141,14 +143,9 @@ internal fun LiveOverlay(ctl: PlayerCtl, item: PlayItem, fav: Boolean, onFav: ()
                 if (next != null) {
                     Text("Después  ${hm(next.start)}   ${next.title}", color = C.text2, fontSize = Sz.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-            }
-            Spacer(Modifier.width(20.dp))
-            if (!com.suso.miiptv.data.Device.touch) Column(horizontalAlignment = Alignment.End) {
-                Text("▲ ▼  Cambiar canal", color = C.text2, fontSize = Sz.small)
-                Text("◀  Lista de canales", color = C.text2, fontSize = Sz.small)
-                Text("◀ mantenido  Canal anterior", color = C.text2, fontSize = Sz.small)
-                Text("▶  Opciones y favorito", color = C.text2, fontSize = Sz.small)
-                Text("OK mantenido  Número de canal", color = C.text2, fontSize = Sz.small)
+                // Sin textos de ayuda: los iconos de audio, subtítulos y reproducción (▶ lleva el cursor a ellos).
+                Spacer(Modifier.height(10.dp))
+                ControlIcons(icon, onIcon)
             }
         }
     }
@@ -156,7 +153,7 @@ internal fun LiveOverlay(ctl: PlayerCtl, item: PlayItem, fav: Boolean, onFav: ()
 
 /** Barra inferior de películas y series, como en la captura: carátula, título dorado y barra dorada. */
 @Composable
-internal fun VodOverlay(ctl: PlayerCtl, item: PlayItem) {
+internal fun VodOverlay(ctl: PlayerCtl, item: PlayItem, icon: Int?, onIcon: (Int) -> Unit) {
     Box(Modifier.fillMaxSize()) {
         Box(
             Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(320.dp)
@@ -178,7 +175,7 @@ internal fun VodOverlay(ctl: PlayerCtl, item: PlayItem) {
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(item.title, color = C.gold, fontSize = Sz.title, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                    StreamBadges(ctl.streamBadges)
+                    // Las etiquetas técnicas (FHD, 5.1...) están en el panel de Reproducción, no aquí.
                 }
                 item.subtitle?.let {
                     Text(it, color = C.text3, fontSize = Sz.emph, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -187,32 +184,14 @@ internal fun VodOverlay(ctl: PlayerCtl, item: PlayItem) {
                     val rest = ((ctl.duration - ctl.position).coerceAtLeast(0) / ctl.speed.coerceAtLeast(0.25f)).toLong()
                     Text("Termina a las ${hm(System.currentTimeMillis() + rest)}", color = C.text2, fontSize = Sz.body)
                 }
-                if (!com.suso.miiptv.data.Device.touch) {
-                    Text("▼  Opciones     ◀ ▶  Retroceder / avanzar     OK  Pausa", color = C.text2, fontSize = Sz.small, maxLines = 1)
-                }
                 Spacer(Modifier.height(16.dp))
+                // Como en Pepino+: los tiempos a los lados de la barra, lo que llevas y lo que queda.
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        Modifier
-                            .size(52.dp)
-                            .clip(CircleShape)
-                            .background(C.gold)
-                            .focusProperties { canFocus = false }
-                            .clickable { ctl.togglePlay() },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        if (ctl.isPlaying) {
-                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Box(Modifier.width(6.dp).height(20.dp).background(Color.Black))
-                                Box(Modifier.width(6.dp).height(20.dp).background(Color.Black))
-                            }
-                        } else {
-                            Icon(Icons.Filled.PlayArrow, contentDescription = "Reproducir", tint = Color.Black, modifier = Modifier.size(32.dp))
-                        }
-                    }
-                    Spacer(Modifier.width(18.dp))
                     val shownPos = ctl.scrubPos ?: ctl.position
-                    Text(fmtTime(shownPos), color = if (ctl.scrubPos != null) C.gold else Color.White, fontSize = Sz.body)
+                    Text(
+                        fmtTime(shownPos), color = if (ctl.scrubPos != null) C.gold else Color.White, fontSize = Sz.body,
+                        modifier = Modifier.widthIn(min = 64.dp),
+                    )
                     Spacer(Modifier.width(14.dp))
                     val frac = if (ctl.duration > 0) (shownPos.toFloat() / ctl.duration).coerceIn(0f, 1f) else 0f
                     SeekBar(
@@ -220,7 +199,23 @@ internal fun VodOverlay(ctl: PlayerCtl, item: PlayItem) {
                         onScrub = { f -> ctl.scrubToFraction(f) }, onScrubEnd = { ctl.commitScrub() },
                     ) { f -> ctl.seekToFraction(f) }
                     Spacer(Modifier.width(14.dp))
-                    Text(fmtTime(ctl.duration), color = Color.White, fontSize = Sz.body)
+                    Text(
+                        if (ctl.duration > 0) "-" + fmtTime(ctl.duration - shownPos) else "",
+                        color = Color.White, fontSize = Sz.body, textAlign = TextAlign.End,
+                        modifier = Modifier.widthIn(min = 64.dp),
+                    )
+                }
+                Spacer(Modifier.height(10.dp))
+                // Debajo, sin textos de ayuda: play/pausa y los iconos de audio, subtítulos y reproducción.
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        if (ctl.isPlaying) PlayerIcons.Pause else PlayerIcons.Play,
+                        contentDescription = if (ctl.isPlaying) "Pausa" else "Reproducir",
+                        tint = Color.White,
+                        modifier = Modifier.size(28.dp).focusProperties { canFocus = false }.clickable { ctl.togglePlay() },
+                    )
+                    Spacer(Modifier.width(28.dp))
+                    ControlIcons(icon, onIcon)
                 }
             }
         }
@@ -278,12 +273,13 @@ internal fun SeekBar(
                 )
             }
         }
-        Box(Modifier.fillMaxWidth().height(2.dp).background(Color(0x66FFFFFF)))
-        Box(Modifier.fillMaxWidth(fraction).height(2.dp).background(C.gold))
+        // Como en Pepino+: barra fina, lo visto en blanco y solo el punto en verde (el punto es lo que mueves).
+        Box(Modifier.fillMaxWidth().height(3.dp).clip(RoundedCornerShape(2.dp)).background(Color(0x33FFFFFF)))
+        Box(Modifier.fillMaxWidth(fraction).height(3.dp).clip(RoundedCornerShape(2.dp)).background(Color.White))
         Box(
             Modifier
-                .offset(x = (w * fraction) - 7.dp)
-                .size(14.dp)
+                .offset(x = (w * fraction) - 6.dp)
+                .size(12.dp)
                 .clip(CircleShape)
                 .background(C.gold)
         )

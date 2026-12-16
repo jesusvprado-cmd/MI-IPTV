@@ -72,6 +72,9 @@ fun PlayerScreen(ctl: PlayerCtl, onExit: () -> Unit) {
     var overlayTick by remember { mutableIntStateOf(0) }
     var listOpen by remember { mutableStateOf(false) }
     var tracksOpen by remember { mutableStateOf(false) }
+    // Panel abierto (audio, subtítulos o reproducción) y el icono de abajo con el cursor (null = ninguno).
+    var panel by remember { mutableIntStateOf(PANEL_SUBTITLES) }
+    var icon by remember { mutableStateOf<Int?>(null) }
     // Teclado numérico en pantalla (OK mantenido en un directo) y número tecleado con el mando.
     var padOpen by remember { mutableStateOf(false) }
     var typed by remember { mutableStateOf("") }
@@ -153,7 +156,24 @@ fun PlayerScreen(ctl: PlayerCtl, onExit: () -> Unit) {
         show()
     }
 
+    /** Abre el panel pequeño de un icono (arriba a la izquierda); la barra de abajo se esconde mientras. */
+    fun openPanel(p: Int) {
+        panel = p
+        icon = null
+        overlay = false
+        tracksOpen = true
+    }
+
+    /** Al cerrar el panel, el cursor vuelve a su icono (con mando). */
+    fun closePanel() {
+        tracksOpen = false
+        icon = if (com.suso.miiptv.data.Device.touch) null else panel
+        show()
+    }
+
     LaunchedEffect(ctl.index) { show() }
+    // Al esconderse la barra, el cursor sale de los iconos.
+    LaunchedEffect(overlay) { if (!overlay) icon = null }
     LaunchedEffect(overlayTick, overlay, ctl.isPlaying, ctl.error) {
         if (overlay && ctl.error == null && (item.live || ctl.isPlaying)) {
             delay(5000)
@@ -206,8 +226,12 @@ fun PlayerScreen(ctl: PlayerCtl, onExit: () -> Unit) {
                 typed = ""
             }
             ctl.scrubPos != null -> ctl.cancelScrub()
-            tracksOpen -> tracksOpen = false
+            tracksOpen -> closePanel()
             listOpen -> listOpen = false
+            icon != null -> {
+                icon = null
+                show()
+            }
             ctl.backToLive() -> {}
             else -> onExit()
         }
@@ -234,6 +258,21 @@ fun PlayerScreen(ctl: PlayerCtl, onExit: () -> Unit) {
     val onKey: (KeyEvent) -> Boolean = handler@{ e ->
         if (listOpen || tracksOpen || padOpen || reminderOpen || playersOpen) return@handler false
         val isOk = e.key == Key.DirectionCenter || e.key == Key.Enter || e.key == Key.NumPadEnter
+        // Cursor en los iconos de abajo: ◀ ▶ eligen, OK abre su panel, ▲ ▼ salen (en directo no cambian de canal).
+        val sel = icon
+        if (sel != null && (isOk || e.key == Key.DirectionLeft || e.key == Key.DirectionRight ||
+                e.key == Key.DirectionUp || e.key == Key.DirectionDown)
+        ) {
+            if (e.type == KeyEventType.KeyDown) {
+                when {
+                    isOk -> if (e.nativeKeyEvent.repeatCount == 0) openPanel(sel)
+                    e.key == Key.DirectionLeft -> { icon = (sel - 1).coerceAtLeast(0); show() }
+                    e.key == Key.DirectionRight -> { icon = (sel + 1).coerceAtMost(PANEL_COUNT - 1); show() }
+                    else -> { icon = null; show() }
+                }
+            }
+            return@handler true
+        }
         // En directo, OK se decide al soltar: pulsación corta = lo de siempre; mantenido = teclado de números.
         if (isOk && item.live) {
             if (e.type == KeyEventType.KeyUp) {
@@ -282,11 +321,17 @@ fun PlayerScreen(ctl: PlayerCtl, onExit: () -> Unit) {
                 true
             }
             Key.DirectionDown -> {
-                if (item.live) ctl.zap(1) else tracksOpen = true
+                // Películas y series: ▼ con la barra a la vista baja a los iconos, sobre Subtítulos (lo que más se
+                // cambia); si no, solo enseña la barra.
+                if (item.live) ctl.zap(1)
+                else {
+                    if (overlay) icon = PANEL_SUBTITLES
+                    show()
+                }
                 true
             }
             Key.Menu -> {
-                tracksOpen = true
+                openPanel(if (item.live) PANEL_PLAYBACK else PANEL_SUBTITLES)
                 true
             }
             Key.ChannelUp -> {
@@ -308,7 +353,9 @@ fun PlayerScreen(ctl: PlayerCtl, onExit: () -> Unit) {
             }
             Key.DirectionRight -> {
                 if (item.live) {
-                    tracksOpen = true
+                    // ▶ en directo lleva el cursor a los iconos, sobre Reproducción (ahí está el favorito).
+                    icon = PANEL_PLAYBACK
+                    show()
                 } else {
                     ctl.scrubBy(step(rep))
                     show()
@@ -446,8 +493,8 @@ fun PlayerScreen(ctl: PlayerCtl, onExit: () -> Unit) {
         }
 
         if (overlay && err == null) {
-            if (item.live) LiveOverlay(ctl, item, fav, onFav = { toggleFav() })
-            else VodOverlay(ctl, item)
+            if (item.live) LiveOverlay(ctl, item, fav, onFav = { toggleFav() }, icon = icon, onIcon = { openPanel(it) })
+            else VodOverlay(ctl, item, icon = icon, onIcon = { openPanel(it) })
         }
         // Botones para el dedo (móvil y tablet).
         if (com.suso.miiptv.data.Device.touch && (overlay || err != null) && !listOpen && !tracksOpen && !playersOpen) {
@@ -460,16 +507,18 @@ fun PlayerScreen(ctl: PlayerCtl, onExit: () -> Unit) {
                 onPrev = { ctl.zap(-1); show() },
                 onNext = { ctl.zap(1); show() },
                 onFav = { toggleFav() },
-                onOptions = { tracksOpen = true },
+                onOptions = { openPanel(PANEL_PLAYBACK) },
             )
         }
 
-        // Tocar fuera de un panel lo cierra.
+        // Tocar fuera de un panel lo cierra. El panel pequeño de un icono oscurece algo la película, sin taparla.
         if (listOpen || tracksOpen || playersOpen) {
             Box(
-                Modifier.fillMaxSize().pointerInput(Unit) {
-                    detectTapGestures { listOpen = false; tracksOpen = false; playersOpen = false }
-                }
+                Modifier.fillMaxSize()
+                    .background(if (tracksOpen && !listOpen && !playersOpen) Color(0x73000000) else Color.Transparent)
+                    .pointerInput(Unit) {
+                        detectTapGestures { listOpen = false; tracksOpen = false; playersOpen = false }
+                    }
             )
         }
 
@@ -483,7 +532,7 @@ fun PlayerScreen(ctl: PlayerCtl, onExit: () -> Unit) {
         if (showNext) {
             NextEpisodeCard(
                 ctl,
-                Modifier.align(Alignment.BottomEnd).padding(end = 40.dp, bottom = if (overlay) 150.dp else 40.dp),
+                Modifier.align(Alignment.BottomEnd).padding(end = 40.dp, bottom = if (overlay) 230.dp else 40.dp),
             )
         }
 
@@ -552,7 +601,8 @@ fun PlayerScreen(ctl: PlayerCtl, onExit: () -> Unit) {
         if (tracksOpen) {
             OptionsPanel(
                 ctl,
-                Modifier.align(Alignment.TopEnd),
+                Modifier.align(Alignment.TopStart),
+                column = panel,
                 aspect = aspect,
                 onAspect = {
                     aspect = nextAspect(aspect)
@@ -578,7 +628,7 @@ fun PlayerScreen(ctl: PlayerCtl, onExit: () -> Unit) {
                 },
                 fav = fav,
                 onFav = if (item.live && item.channel != null) ({ toggleFav() }) else null,
-            ) { tracksOpen = false }
+            ) { closePanel() }
         }
         AppToastHost()
     }

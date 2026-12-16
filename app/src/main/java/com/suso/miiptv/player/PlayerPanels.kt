@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -147,11 +148,15 @@ internal fun ChannelListPanel(ctl: PlayerCtl, onPick: (Int) -> Unit, onClose: ()
     }
 }
 
-/** Panel lateral derecho: audio, subtítulos, imagen, velocidad, VPN y reproductor externo. */
+/**
+ * Panel pequeño arriba a la izquierda, como en Pepino+: uno por icono de abajo ([column]: audio, subtítulos o
+ * reproducción, que reúne imagen, velocidad, temporizador, VPN, reproductor externo y los datos del vídeo).
+ */
 @Composable
 internal fun OptionsPanel(
     ctl: PlayerCtl,
     modifier: Modifier,
+    column: Int,
     aspect: String,
     onAspect: () -> Unit,
     onVpn: () -> Unit,
@@ -175,11 +180,13 @@ internal fun OptionsPanel(
         delay(400)
         opening = false
     }
+    val subFocus = if (subsOff) -1 else subs.indexOfFirst { it.selected }
     Column(
         modifier
-            .fillMaxHeight()
-            .width(380.dp)
-            .background(Color(0xF00A0A0A))
+            .padding(24.dp)
+            .widthIn(max = 420.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .background(Color(0xF0101310))
             .onPreviewKeyEvent { e ->
                 when {
                     closesPanel(e) -> {
@@ -195,119 +202,127 @@ internal fun OptionsPanel(
                 }
             }
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 14.dp, vertical = 22.dp),
+            .padding(horizontal = 14.dp, vertical = 18.dp),
     ) {
-        // Directo: el favorito se pone o se quita desde aquí (OK ya no lo cambia).
-        if (onFav != null) {
-            TrackRow(if (fav) "♥  Quitar de favoritos" else "♡  Añadir a favoritos", false, requestFocus = false) { onFav() }
-            Spacer(Modifier.height(18.dp))
+        if (column == PANEL_AUDIO) {
+            Text("Audio", color = C.gold, fontSize = Sz.emph, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 10.dp, bottom = 8.dp))
+            if (audio.isEmpty()) {
+                Text("No hay pistas de audio", color = C.text2, fontSize = Sz.body, modifier = Modifier.padding(start = 10.dp))
+            }
+            audio.forEachIndexed { i, o ->
+                TrackRow(o.label, o.selected, requestFocus = opening && i == focusIdx) {
+                    ctl.selectTrack(MC.TRACK_TYPE_AUDIO, o)
+                }
+            }
+            // Sonido desincronizado (canales de satélite, sobre todo): se ajusta en pasos de 50 ms y se recuerda
+            // para este canal, película o serie.
+            val dl = ctl.audioDelayMs
+            Text(
+                "Sincronía del sonido: " + when {
+                    dl == 0 -> "sin ajuste"
+                    dl > 0 -> "sonido retrasado ${dl} ms"
+                    else -> "sonido adelantado ${-dl} ms"
+                },
+                color = C.text2, fontSize = Sz.small, modifier = Modifier.padding(start = 10.dp, top = 10.dp, bottom = 2.dp),
+            )
+            TrackRow("Retrasar el sonido (+50 ms)", false, requestFocus = opening && audio.isEmpty()) { ctl.changeAudioDelay(50) }
+            TrackRow("Adelantar el sonido (−50 ms)", false, requestFocus = false) { ctl.changeAudioDelay(-50) }
+            if (dl != 0) TrackRow("Quitar el ajuste del sonido", false, requestFocus = false) { ctl.resetAudioDelay() }
         }
-        Text("Audio", color = C.gold, fontSize = Sz.emph, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 10.dp, bottom = 8.dp))
-        if (audio.isEmpty()) {
-            Text("No hay pistas de audio", color = C.text2, fontSize = Sz.body, modifier = Modifier.padding(start = 10.dp))
-        }
-        audio.forEachIndexed { i, o ->
-            TrackRow(o.label, o.selected, requestFocus = opening && i == focusIdx) {
-                ctl.selectTrack(MC.TRACK_TYPE_AUDIO, o)
+        if (column == PANEL_SUBTITLES) {
+            Text("Subtítulos", color = C.gold, fontSize = Sz.emph, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 10.dp, bottom = 8.dp))
+            TrackRow("Desactivados", subsOff, requestFocus = opening && subFocus < 0) {
+                ctl.selectTrack(MC.TRACK_TYPE_TEXT, null)
+            }
+            if (subs.isEmpty()) {
+                Text("Este contenido no trae subtítulos", color = C.text2, fontSize = Sz.body, modifier = Modifier.padding(start = 10.dp, top = 6.dp))
+            }
+            subs.forEachIndexed { i, o ->
+                TrackRow(o.label, o.selected && !subsOff, requestFocus = opening && i == subFocus) {
+                    ctl.selectTrack(MC.TRACK_TYPE_TEXT, o)
+                }
             }
         }
-        // Sonido desincronizado (canales de satélite, sobre todo): se ajusta en pasos de 50 ms y se recuerda
-        // para este canal, película o serie.
-        val dl = ctl.audioDelayMs
-        Text(
-            "Sincronía del sonido: " + when {
-                dl == 0 -> "sin ajuste"
-                dl > 0 -> "sonido retrasado ${dl} ms"
-                else -> "sonido adelantado ${-dl} ms"
-            },
-            color = C.text2, fontSize = Sz.small, modifier = Modifier.padding(start = 10.dp, top = 10.dp, bottom = 2.dp),
-        )
-        TrackRow("Retrasar el sonido (+50 ms)", false, requestFocus = false) { ctl.changeAudioDelay(50) }
-        TrackRow("Adelantar el sonido (−50 ms)", false, requestFocus = false) { ctl.changeAudioDelay(-50) }
-        if (dl != 0) TrackRow("Quitar el ajuste del sonido", false, requestFocus = false) { ctl.resetAudioDelay() }
-        Spacer(Modifier.height(22.dp))
-        Text("Subtítulos", color = C.gold, fontSize = Sz.emph, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 10.dp, bottom = 8.dp))
-        TrackRow("Desactivados", subsOff, requestFocus = opening && audio.isEmpty()) {
-            ctl.selectTrack(MC.TRACK_TYPE_TEXT, null)
-        }
-        if (subs.isEmpty()) {
-            Text("Este contenido no trae subtítulos", color = C.text2, fontSize = Sz.body, modifier = Modifier.padding(start = 10.dp, top = 6.dp))
-        }
-        subs.forEach { o ->
-            TrackRow(o.label, o.selected && !subsOff, requestFocus = false) {
-                ctl.selectTrack(MC.TRACK_TYPE_TEXT, o)
+        if (column == PANEL_PLAYBACK) {
+            Text("Reproducción", color = C.gold, fontSize = Sz.emph, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 10.dp, bottom = 8.dp))
+            // Directo: el favorito se pone o se quita desde aquí (OK ya no lo cambia).
+            if (onFav != null) {
+                TrackRow(if (fav) "♥  Quitar de favoritos" else "♡  Añadir a favoritos", false, requestFocus = opening) { onFav() }
             }
-        }
-        Spacer(Modifier.height(22.dp))
-        Text("Imagen y reproducción", color = C.gold, fontSize = Sz.emph, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 10.dp, bottom = 8.dp))
-        TrackRow("Formato de imagen: ${aspectLabel(aspect)}", false, requestFocus = false) { onAspect() }
-        if (!ctl.current.live) {
-            TrackRow("Velocidad: ${speedLabel(ctl.speed)}", false, requestFocus = false) { ctl.nextSpeed() }
-        }
-        // Si un canal va a saltos: probar el otro formato de emisión o ajustar la frecuencia de la pantalla al vídeo.
-        if (ctl.current.live) {
-            TrackRow("Formato de emisión: ${ctl.liveFormatLabel()} (cambiar)", false, requestFocus = false) { ctl.toggleLiveFormat() }
-        }
-        // Datos técnicos del vídeo (para saber por qué un canal no se ve o va a saltos).
-        val hz = androidx.compose.ui.platform.LocalView.current.display?.refreshRate?.let { " · pantalla a ${"%.0f".format(it)} Hz" } ?: ""
-        ctl.videoInfo?.let {
-            Text("Vídeo: $it$hz", color = C.text2, fontSize = Sz.small, modifier = Modifier.padding(start = 10.dp, top = 6.dp, bottom = 6.dp))
-        }
-        TrackRow(
-            "Ajustar frecuencia de la pantalla: " + (if (Repo.prefs.afr) "sí" else "no"),
-            false, requestFocus = false,
-        ) {
-            Repo.prefs.afr = !Repo.prefs.afr
-            ctl.reapplyFrameRate()
-        }
-        // Película o episodio: quitar o poner la ✓ de «ya visto».
-        val wk = ctl.current.key
-        if (!ctl.current.live && !wk.startsWith("CU|")) {
-            val seen = remember(Repo.prefs.version, wk) { Repo.prefs.isWatched(wk) }
-            TrackRow(if (seen) "Vista ✓ (quitar la marca)" else "Marcar como vista", false, requestFocus = false) {
-                Repo.prefs.setWatched(wk, !seen)
+            TrackRow("Formato de imagen: ${aspectLabel(aspect)}", false, requestFocus = opening && onFav == null) { onAspect() }
+            if (!ctl.current.live) {
+                TrackRow("Velocidad: ${speedLabel(ctl.speed)}", false, requestFocus = false) { ctl.nextSpeed() }
             }
-        }
-        // La cuenta atrás baja también con el panel abierto.
-        var clock by remember { mutableStateOf(System.currentTimeMillis()) }
-        LaunchedEffect(Unit) {
-            while (true) {
-                delay(15_000)
-                clock = System.currentTimeMillis()
+            // Si un canal va a saltos: probar el otro formato de emisión o ajustar la frecuencia de la pantalla al vídeo.
+            if (ctl.current.live) {
+                TrackRow("Formato de emisión: ${ctl.liveFormatLabel()} (cambiar)", false, requestFocus = false) { ctl.toggleLiveFormat() }
             }
+            // Datos técnicos del vídeo (para saber por qué un canal no se ve o va a saltos).
+            val hz = androidx.compose.ui.platform.LocalView.current.display?.refreshRate?.let { " · pantalla a ${"%.0f".format(it)} Hz" } ?: ""
+            // Las etiquetas (FHD, 5.1, DOLBY...) ya no salen junto al título: van aquí, con los datos del vídeo.
+            if (ctl.streamBadges.isNotEmpty() || ctl.videoInfo != null) {
+                Row(Modifier.padding(start = 10.dp, top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("Vídeo", color = C.text2, fontSize = Sz.small)
+                    StreamBadges(ctl.streamBadges)
+                }
+            }
+            ctl.videoInfo?.let {
+                Text("$it$hz", color = C.text2, fontSize = Sz.small, modifier = Modifier.padding(start = 10.dp, top = 2.dp, bottom = 6.dp))
+            }
+            TrackRow(
+                "Ajustar frecuencia de la pantalla: " + (if (Repo.prefs.afr) "sí" else "no"),
+                false, requestFocus = false,
+            ) {
+                Repo.prefs.afr = !Repo.prefs.afr
+                ctl.reapplyFrameRate()
+            }
+            // Película o episodio: quitar o poner la ✓ de «ya visto».
+            val wk = ctl.current.key
+            if (!ctl.current.live && !wk.startsWith("CU|")) {
+                val seen = remember(Repo.prefs.version, wk) { Repo.prefs.isWatched(wk) }
+                TrackRow(if (seen) "Vista ✓ (quitar la marca)" else "Marcar como vista", false, requestFocus = false) {
+                    Repo.prefs.setWatched(wk, !seen)
+                }
+            }
+            // La cuenta atrás baja también con el panel abierto.
+            var clock by remember { mutableStateOf(System.currentTimeMillis()) }
+            LaunchedEffect(Unit) {
+                while (true) {
+                    delay(15_000)
+                    clock = System.currentTimeMillis()
+                }
+            }
+            val left = SleepTimer.minutesLeft(clock)
+            val endWord = if (ctl.current.key.startsWith("EP|")) "al terminar el episodio" else "al terminar la película"
+            TrackRow(
+                "Temporizador de apagado: " + when {
+                    SleepTimer.atEnd -> endWord
+                    left > 0 -> "quedan $left min"
+                    else -> "desactivado"
+                },
+                false, requestFocus = false,
+            ) { SleepTimer.cycle(ctl.current.live) }
+            // Canal que guarda lo emitido: empezar el programa actual desde el principio (p. ej. un partido ya empezado).
+            val ch = ctl.current.channel
+            val nowMs = System.currentTimeMillis()
+            val cur = ctl.epg.firstOrNull { it.start <= nowMs && it.end > nowMs }
+            // Si la guía dice que el servidor no tiene grabado nada de este canal, no se ofrece (daría error 404).
+            val archiveWorks by androidx.compose.runtime.produceState<Boolean?>(null, ch?.key) {
+                value = ch?.let { Repo.archiveWorks(it) }
+            }
+            if (ctl.current.live && ch != null && ch.archive > 0 && cur != null && archiveWorks != false) {
+                TrackRow("Ver desde el principio: ${cur.title}", false, requestFocus = false) { onStartOver(ch, cur) }
+            }
+            val vs = VpnManager.state
+            val vpnText = when (vs) {
+                VpnManager.State.ON -> "VPN: activada" + (VpnManager.info?.let { " · $it" } ?: "")
+                VpnManager.State.CONNECTING -> "VPN: conectando…"
+                VpnManager.State.ERROR -> "VPN: error · " + (VpnManager.message ?: "")
+                VpnManager.State.OFF -> "VPN: desactivada"
+            }
+            TrackRow(vpnText, vs == VpnManager.State.ON, requestFocus = false) { onVpn() }
+            TrackRow("Abrir en otro reproductor", false, requestFocus = false) { onExternal() }
         }
-        val left = SleepTimer.minutesLeft(clock)
-        val endWord = if (ctl.current.key.startsWith("EP|")) "al terminar el episodio" else "al terminar la película"
-        TrackRow(
-            "Temporizador de apagado: " + when {
-                SleepTimer.atEnd -> endWord
-                left > 0 -> "quedan $left min"
-                else -> "desactivado"
-            },
-            false, requestFocus = false,
-        ) { SleepTimer.cycle(ctl.current.live) }
-        // Canal que guarda lo emitido: empezar el programa actual desde el principio (p. ej. un partido ya empezado).
-        val ch = ctl.current.channel
-        val nowMs = System.currentTimeMillis()
-        val cur = ctl.epg.firstOrNull { it.start <= nowMs && it.end > nowMs }
-        // Si la guía dice que el servidor no tiene grabado nada de este canal, no se ofrece (daría error 404).
-        val archiveWorks by androidx.compose.runtime.produceState<Boolean?>(null, ch?.key) {
-            value = ch?.let { Repo.archiveWorks(it) }
-        }
-        if (ctl.current.live && ch != null && ch.archive > 0 && cur != null && archiveWorks != false) {
-            TrackRow("Ver desde el principio: ${cur.title}", false, requestFocus = false) { onStartOver(ch, cur) }
-        }
-        val vs = VpnManager.state
-        val vpnText = when (vs) {
-            VpnManager.State.ON -> "VPN: activada" + (VpnManager.info?.let { " · $it" } ?: "")
-            VpnManager.State.CONNECTING -> "VPN: conectando…"
-            VpnManager.State.ERROR -> "VPN: error · " + (VpnManager.message ?: "")
-            VpnManager.State.OFF -> "VPN: desactivada"
-        }
-        TrackRow(vpnText, vs == VpnManager.State.ON, requestFocus = false) { onVpn() }
-        TrackRow("Abrir en otro reproductor", false, requestFocus = false) { onExternal() }
-        Spacer(Modifier.height(18.dp))
-        Text("◀ para cerrar", color = C.text2, fontSize = Sz.small, modifier = Modifier.padding(start = 10.dp))
     }
 }
 
