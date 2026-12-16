@@ -44,6 +44,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.pointer.pointerInput
@@ -522,12 +523,6 @@ private fun TimeHeader(winStart: Long, chW: Dp, perMin: Dp, now: Long) {
                 t += HALF_HOUR
             }
         }
-        val nx = (now - winStart) / 60_000f
-        if (nx in 0f..WIN_MIN.toFloat()) {
-            // Marca corta abajo, del ancho de la línea de los canales (2 dp): antes la raya de 8 dp se montaba sobre la
-            // hora de al lado, y un punto de 6 dp se veía demasiado grande.
-            Box(Modifier.offset(x = chW + perMin * nx - 1.dp, y = 26.dp).width(2.dp).height(4.dp).clip(RoundedCornerShape(1.dp)).background(C.gold))
-        }
     }
 }
 
@@ -622,11 +617,13 @@ private fun GuideRow(
                     val x = perMin * ((s - winStart) / 60_000f)
                     val w = perMin * ((en - s) / 60_000f)
                     val past = e.end <= now
+                    val live = e.start <= now && e.end > now
                     ProgramCell(
                         title = e.title,
                         x = x, w = w,
-                        live = e.start <= now && e.end > now,
+                        live = live,
                         past = past,
+                        nowX = if (live) perMin * ((now - s) / 60_000f) else null,
                         reminder = remember(pv, e.start) { Repo.prefs.hasReminder("${ch.key}@${e.start}") },
                         // ↺ solo si el programa está grabado (o si el proveedor no lo indica y el canal guarda lo emitido).
                         archived = past && ch.archive > 0 && e.archived != false,
@@ -642,11 +639,7 @@ private fun GuideRow(
                     )
                 }
             }
-            // Línea de «ahora»
-            val nx = (now - winStart) / 60_000f
-            if (nx in 0f..WIN_MIN.toFloat()) {
-                Box(Modifier.offset(x = perMin * nx - 1.dp).width(2.dp).fillMaxHeight().background(C.gold.copy(alpha = 0.8f)))
-            }
+            // Sin línea de «ahora»: la marca el cambio de tono dentro del programa en emisión (ver ProgramCell).
         }
     }
 }
@@ -668,6 +661,8 @@ private fun ProgramCell(
     leftToMenu: Boolean = false,
     toMenu: () -> Unit = {},
     onVertical: (Int, Boolean) -> Boolean = { _, _ -> false },
+    /** En el programa en emisión: dónde cae la hora actual, desde el borde izquierdo de la casilla. */
+    nowX: Dp? = null,
 ) {
     var focused by remember { mutableStateOf(false) }
     var pressed by remember { mutableStateOf(false) }
@@ -677,8 +672,8 @@ private fun ProgramCell(
     val bg = when {
         // Como los menús: el cursor es un recuadro más claro con el texto en verde; el resto, grises neutros.
         focused -> Color.White.copy(alpha = 0.22f)
-        live -> Color.White.copy(alpha = 0.10f)
-        past -> Color.White.copy(alpha = 0.035f)
+        live -> GUIDE_LIVE
+        past -> GUIDE_PAST
         else -> Color.White.copy(alpha = 0.06f)
     }
     Box(
@@ -731,7 +726,18 @@ private fun ProgramCell(
                 detectTapGestures { if (focused) click() else runCatching { fr.requestFocus() } }
             }
             .clip(RoundedCornerShape(6.dp))
-            .background(bg)
+            .then(
+                // En emisión: lo ya emitido con el gris oscuro de lo pasado y lo que falta más claro. El cambio de tono
+                // marca la hora actual sin ninguna línea encima del texto (a petición de Suso).
+                if (nowX != null && !focused) Modifier.drawBehind {
+                    val cut = nowX.toPx().coerceIn(0f, size.width)
+                    drawRect(GUIDE_PAST, size = androidx.compose.ui.geometry.Size(cut, size.height))
+                    drawRect(
+                        GUIDE_LIVE, topLeft = androidx.compose.ui.geometry.Offset(cut, 0f),
+                        size = androidx.compose.ui.geometry.Size(size.width - cut, size.height),
+                    )
+                } else Modifier.background(bg)
+            )
             .padding(horizontal = 8.dp),
         contentAlignment = Alignment.CenterStart,
     ) {
@@ -753,6 +759,10 @@ private fun ProgramCell(
         }
     }
 }
+
+/** Gris de lo ya emitido (también la parte emitida del programa actual) y del programa en emisión. */
+private val GUIDE_PAST = Color.White.copy(alpha = 0.035f)
+private val GUIDE_LIVE = Color.White.copy(alpha = 0.10f)
 
 /** Aviso de recordatorio: cuando está a punto de empezar un programa marcado, permite verlo con OK. */
 @Composable
