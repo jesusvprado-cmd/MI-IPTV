@@ -95,6 +95,8 @@ internal data class HeaderInfo(
     val director: String?,
     val cast: String?,
     val image: String?,
+    /** «año · género», sin la duración: para la portada de Inicio. */
+    val shortMeta: String? = null,
 )
 
 private fun plotLines(text: String?): String? = text?.replace("\\n", "\n")
@@ -108,6 +110,7 @@ private fun MovieDetail.header() = HeaderInfo(
     director = director,
     cast = cast,
     image = backdrop ?: poster ?: item.image,
+    shortMeta = listOfNotNull(year, genre?.replace(",", " /")).joinToString(" · "),
 )
 
 private fun SeriesDetail.header() = HeaderInfo(

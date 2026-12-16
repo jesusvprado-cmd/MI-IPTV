@@ -211,7 +211,8 @@ fun HeroCarousel(items: List<Item>) {
                 val it2 = items.firstOrNull { it.key == key } ?: item
                 val hh = HeroState.headers[key]
                 Column {
-                    // Primero el título; debajo, en una línea discreta: nota · Serie/Película · año y género, y las etiquetas.
+                    // Solo el título y, debajo, «★ nota · Serie/Película · año · género». Sin duración, sin sinopsis y
+                    // sin las etiquetas NUEVO o FHD, para una portada más limpia (a petición de Suso).
                     Text(
                         hh?.title ?: displayTitle(it2.name),
                         color = C.gold, fontSize = Sz.title, fontWeight = FontWeight.ExtraBold,
@@ -227,16 +228,10 @@ fun HeroCarousel(items: List<Item>) {
                             Text(" · ", color = C.text2, fontSize = Sz.body, maxLines = 1)
                         }
                         Text(
-                            listOfNotNull(kindWord, hh?.meta?.takeIf { it.isNotBlank() }).joinToString(" · "),
+                            listOfNotNull(kindWord, (hh?.shortMeta ?: hh?.meta)?.takeIf { it.isNotBlank() }).joinToString(" · "),
                             color = C.text2, fontSize = Sz.body, maxLines = 1, overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f, fill = false),
                         )
-                        if (isNew(it2)) { Spacer(Modifier.width(10.dp)); Pill("NUEVO", C.brand, Color.White) }
-                        qualityOf(it2)?.let { Spacer(Modifier.width(6.dp)); Pill(it, Color(0x33FFFFFF), Color.White) }
-                    }
-                    hh?.plot?.let {
-                        Spacer(Modifier.height(8.dp))
-                        Text(it, color = C.textBody, fontSize = Sz.body, lineHeight = 20.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }

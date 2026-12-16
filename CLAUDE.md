@@ -117,6 +117,8 @@ Si Suso lo pide, se puede instalar y probar cada versión directamente:
   Un solo verde para todo eso: el suave (`C.gold`). El verde intenso solo para estados (VPN activa, interruptores).
 - Películas y Series: al volver desde otra pestaña la cuadrícula empieza arriba (desde una ficha, se conserva).
 - Títulos relacionados: abrir uno sustituye la ficha (un solo «Atrás»). Títulos sin prefijos de lista («ES - »).
+- Portada de Inicio: solo el título y «★ nota · Serie/Película · año · género» (sin duración, sinopsis ni etiquetas
+  NUEVO/FHD), y los botones Ver y Más info.
 - Inicio: cada destacado de la portada dura 6 s, también en modo ligero (12 s se hacía muy lento, a petición de Suso).
 - Mi Box: el «modo ligero» (automático en Mi Box) retrasa el título
   que se desplaza. Medir el rendimiento: `dumpsys gfxinfo` con un recorrido fijo de teclas (el primer ▼ en Películas
