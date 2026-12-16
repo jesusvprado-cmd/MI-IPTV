@@ -73,8 +73,8 @@ internal object HeroState {
     val headers = mutableStateMapOf<String, HeaderInfo>()
 }
 
-/** Tiempo de cada destacado; en modo ligero (Mi Box), más largo: cada cambio cuesta. */
-private val SLIDE_MS get() = if (com.suso.miiptv.data.Perf.light) 12000 else 8000
+/** Tiempo de cada destacado: 6 s, también en modo ligero (Mi Box); con 12 s se hacía muy lento. */
+private const val SLIDE_MS = 6000
 
 /** Elige los títulos destacados: los más recientes de las filas de películas y series, alternados. */
 fun heroCandidates(rows: List<HomeRow>): List<Item> {

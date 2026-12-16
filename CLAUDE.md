@@ -117,7 +117,8 @@ Si Suso lo pide, se puede instalar y probar cada versión directamente:
   Un solo verde para todo eso: el suave (`C.gold`). El verde intenso solo para estados (VPN activa, interruptores).
 - Películas y Series: al volver desde otra pestaña la cuadrícula empieza arriba (desde una ficha, se conserva).
 - Títulos relacionados: abrir uno sustituye la ficha (un solo «Atrás»). Títulos sin prefijos de lista («ES - »).
-- Mi Box: el «modo ligero» (automático en Mi Box) hace la cabecera de Inicio más lenta (12 s) y retrasa el título
+- Inicio: cada destacado de la portada dura 6 s, también en modo ligero (12 s se hacía muy lento, a petición de Suso).
+- Mi Box: el «modo ligero» (automático en Mi Box) retrasa el título
   que se desplaza. Medir el rendimiento: `dumpsys gfxinfo` con un recorrido fijo de teclas (el primer ▼ en Películas
   cae en las categorías, no en las carátulas). En Android 9 no se pueden ver las marcas de Compose en la traza.
 - Reproductor como Pepino+: sin textos de ayuda de teclas (ni en directo ni en películas). Barra fina (3 dp), lo
