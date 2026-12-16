@@ -183,13 +183,13 @@ fun Pill(text: String, bg: Color, fg: Color, modifier: Modifier = Modifier, comp
     }
 }
 
-/** Insignias sobre una carátula: NUEVO, calidad y nota. */
+/**
+ * Marcas sobre una carátula, como en Pepino+ (sin nota, calidad ni «N»): solo el ✓ de ya vista y el corazón de
+ * favoritos, que dicen algo tuyo.
+ */
 @Composable
 fun BoxScope.PosterBadges(item: Item?, favBadge: Boolean = true) {
     if (item == null) return
-    val q = remember(item.key) { qualityOf(item) }
-    val r = remember(item.key, item.rating) { ratingOf(item) }
-    val n = remember(item.key, item.added) { isNew(item) }
     // Ya vista: un ✓ verde discreto arriba a la izquierda.
     val pv = com.suso.miiptv.data.Repo.prefs.version
     val seen = remember(item.key, pv) { com.suso.miiptv.data.Repo.prefs.isWatched(item.key) }
@@ -199,16 +199,6 @@ fun BoxScope.PosterBadges(item: Item?, favBadge: Boolean = true) {
                 .clip(androidx.compose.foundation.shape.CircleShape).background(Color(0xCC000000)),
             contentAlignment = Alignment.Center,
         ) { Text("✓", color = C.gold, fontSize = Sz.small, fontWeight = FontWeight.Medium) }
-    }
-    // Novedad: circulito amarillo con una «N», discreto, abajo a la derecha.
-    if (n) {
-        Box(
-            Modifier.align(Alignment.BottomEnd).padding(6.dp).size(18.dp)
-                .clip(androidx.compose.foundation.shape.CircleShape).background(C.gold),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text("N", color = Color.Black, fontSize = Sz.label, fontWeight = FontWeight.Medium, lineHeight = 11.sp)
-        }
     }
     // En favoritos: corazón verde arriba a la derecha (no en la propia pestaña de Favoritos).
     val fav = favBadge && remember(item.key, pv) { com.suso.miiptv.data.Repo.prefs.isFavorite(item.key) }
@@ -224,7 +214,4 @@ fun BoxScope.PosterBadges(item: Item?, favBadge: Boolean = true) {
             )
         }
     }
-    // Calidad arriba a la derecha (debajo del corazón si lo hay).
-    if (q != null) Pill(q, Color(0xCC000000), Color.White, Modifier.align(Alignment.TopEnd).padding(end = 6.dp, top = if (fav) 32.dp else 6.dp))
-    if (r != null) Pill("★ $r", Color(0xCC000000), C.gold, Modifier.align(Alignment.BottomStart).padding(6.dp), compact = true)
 }

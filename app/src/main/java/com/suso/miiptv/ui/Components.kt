@@ -36,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
@@ -224,23 +225,25 @@ fun PosterCard(
         // Carátulas opacas: en modo ligero, colores de 16 bits (la mitad de memoria; no se nota en una foto).
         coil.request.ImageRequest.Builder(ctx).data(image).allowRgb565(light).build()
     }
-    // Como en Pepino+: sin marco; la carátula con el cursor crece bastante (con su título) y queda por encima de las vecinas.
+    // Como en Pepino+: sin marco; la carátula con el cursor crece bastante y queda por encima de las vecinas. Solo crece
+    // la imagen: el título y el año de debajo no cambian de tamaño, bajan lo que crece la carátula para que no los tape.
     val scale by animateFloatAsState(if (focused) POSTER_FOCUS_SCALE else 1f, Motion.focusSpec(), label = "poster")
     val shape = RoundedCornerShape(8.dp)
-    Column(
-        modifier
-            .zIndex(if (focused) 1f else 0f)
-            .graphicsLayer { scaleX = scale; scaleY = scale },
-    ) {
+    var widthPx by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    val year = remember(title) { YEAR_IN_TITLE.find(title)?.groupValues?.get(1) }
+    Column(modifier.zIndex(if (focused) 1f else 0f)) {
         Box(
             Modifier
                 .fillMaxWidth()
                 .aspectRatio(2f / 3f)
+                .onSizeChanged { widthPx = it.width }
                 .memFocus(focusKey) {
                     focused = it
                     onFocus?.invoke(it)
                 }
                 .tvClick(onLong, onClick)
+                // El foco va antes que la escala (como en Pepino+): así la fila no da saltitos al crecer la carátula.
+                .graphicsLayer { scaleX = scale; scaleY = scale }
                 .clip(shape)
                 .background(C.card)
         ) {
@@ -250,16 +253,7 @@ fun PosterCard(
                     model = req,
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
-                    // Degradado inferior para que las insignias se lean sobre cualquier carátula (dibujado aquí, sin otra caja).
-                    modifier = Modifier.fillMaxSize().drawWithContent {
-                        drawContent()
-                        val h = size.height * 0.3f
-                        drawRect(
-                            Brush.verticalGradient(listOf(Color.Transparent, Color(0x99000000)), startY = size.height - h, endY = size.height),
-                            topLeft = androidx.compose.ui.geometry.Offset(0f, size.height - h),
-                            size = androidx.compose.ui.geometry.Size(size.width, h),
-                        )
-                    },
+                    modifier = Modifier.fillMaxSize(),
                     onState = if (light) null else { st -> loaded = st !is AsyncImagePainter.State.Loading && st !is AsyncImagePainter.State.Empty },
                 )
             } else {
@@ -274,33 +268,75 @@ fun PosterCard(
             }
             PosterBadges(item, favBadge)
             if (progress != null) {
+                // Como en Pepino+: abajo, sobre un degradado oscuro, el episodio (si lo hay) y la barra fina
+                // (2 dp, verde sobre blanco tenue) con un margen a los lados, no pegada al borde.
                 Box(
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .fillMaxHeight(0.42f)
+                        .background(
+                            Brush.verticalGradient(
+                                0f to Color.Transparent,
+                                0.45f to Color.Black.copy(alpha = 0.75f),
+                                1f to Color.Black.copy(alpha = 0.95f),
+                            )
+                        )
+                )
+                Column(
                     Modifier
                         .align(Alignment.BottomStart)
                         .fillMaxWidth()
-                        .height(2.5.dp) // fina: más elegante (antes 4)
-                        .background(Color(0x99000000))
+                        .padding(8.dp),
                 ) {
-                    Box(Modifier.fillMaxWidth(progress.coerceIn(0f, 1f)).fillMaxHeight().background(C.gold))
+                    if (!subtitle.isNullOrBlank()) {
+                        Text(
+                            subtitle, color = Color.White, fontSize = Sz.label, fontWeight = FontWeight.SemiBold,
+                            maxLines = 2, overflow = TextOverflow.Ellipsis,
+                        )
+                        Spacer(Modifier.height(5.dp))
+                    }
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .height(2.dp)
+                            .clip(RoundedCornerShape(1.dp))
+                            .background(Color.White.copy(alpha = 0.3f))
+                    ) {
+                        Box(Modifier.fillMaxWidth(progress.coerceIn(0f, 1f)).fillMaxHeight().background(C.gold))
+                    }
                 }
             }
         }
-        Spacer(Modifier.height(7.dp))
-        Text(
-            shownTitle,
-            color = if (focused) C.gold else C.text3,
-            // En el móvil, un punto menos: el título no le quita protagonismo a la carátula.
-            fontSize = if (isCompactPhone()) (Sz.small.value - 1f).sp else Sz.small,
-            fontWeight = FontWeight.Medium,
-            maxLines = 1,
-            overflow = if (focused) TextOverflow.Clip else TextOverflow.Ellipsis,
-            modifier = safeMarquee(focused),
-        )
-        if (subtitle != null) {
-            Text(subtitle, color = C.text2, fontSize = Sz.small, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        // Título y, debajo, el año (o la línea que se pase, p. ej. el episodio siguiente), como en Pepino+.
+        val details = if (progress != null) null else subtitle?.takeIf { it.isNotBlank() } ?: year
+        Column(
+            Modifier
+                .graphicsLayer {
+                    translationY = (scale - 1f) * widthPx * 1.5f / 2f
+                    translationX = -(scale - 1f) * widthPx / 2f
+                }
+                .padding(top = 8.dp),
+        ) {
+            Text(
+                shownTitle,
+                color = if (focused) C.gold else Color.White,
+                // En el móvil, un punto menos: el título no le quita protagonismo a la carátula.
+                fontSize = if (isCompactPhone()) (Sz.small.value - 1f).sp else Sz.small,
+                fontWeight = FontWeight.Medium,
+                maxLines = 1,
+                overflow = if (focused) TextOverflow.Clip else TextOverflow.Ellipsis,
+                modifier = safeMarquee(focused),
+            )
+            if (details != null) {
+                Text(details, color = C.text2, fontSize = Sz.label, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
         }
     }
 }
+
+/** Año entre paréntesis al final del nombre que trae la lista («Título (2025)»), para ponerlo bajo la carátula. */
+private val YEAR_IN_TITLE = Regex("""[(\[]\s*((?:19|20)\d{2})\s*[)\]]\s*$""")
 
 /** Tarjeta de canal: logo sobre gris oscuro y nombre debajo. */
 @OptIn(ExperimentalFoundationApi::class)
