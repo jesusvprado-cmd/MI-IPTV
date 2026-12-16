@@ -97,6 +97,8 @@ internal data class HeaderInfo(
     val image: String?,
     /** «año · género», sin la duración: para la portada de Inicio. */
     val shortMeta: String? = null,
+    /** Logo del título (TMDB), para la portada de Inicio en lugar del título en texto. */
+    val logo: String? = null,
 )
 
 private fun plotLines(text: String?): String? = text?.replace("\\n", "\n")
@@ -133,8 +135,15 @@ internal fun withoutYear(title: String, year: String?): String {
 
 private fun basicHeader(item: Item) = HeaderInfo(item.key, displayTitle(item.name), "", item.rating, null, null, null, item.image)
 
-internal suspend fun loadHeader(item: Item): HeaderInfo = try {
-    if (item.kind == Kind.SERIES) Repo.seriesDetail(item).header() else Repo.movieDetail(item).header()
+/** [withLogo]: busca también el logo en TMDB (solo la portada de Inicio; si no hay clave, no se pide nada). */
+internal suspend fun loadHeader(item: Item, withLogo: Boolean = false): HeaderInfo = try {
+    if (item.kind == Kind.SERIES) {
+        val d = Repo.seriesDetail(item)
+        d.header().let { if (withLogo) it.copy(logo = com.suso.miiptv.data.Tmdb.logo(d.tmdbId, tv = true)) else it }
+    } else {
+        val d = Repo.movieDetail(item)
+        d.header().let { if (withLogo) it.copy(logo = com.suso.miiptv.data.Tmdb.logo(d.tmdbId, tv = false)) else it }
+    }
 } catch (e: Exception) {
     if (e is kotlinx.coroutines.CancellationException) throw e
     basicHeader(item)

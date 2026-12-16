@@ -150,6 +150,7 @@ class XtreamSource(private val cfg: Config) : Source {
             cast = info.str("cast") ?: info.str("actors"),
             director = info.str("director"),
             rating = info.str("rating") ?: item.rating,
+            tmdbId = tmdbIdOf(info.str("tmdb_id") ?: info.str("tmdb")),
         )
     }
 
@@ -220,6 +221,7 @@ class XtreamSource(private val cfg: Config) : Source {
             cast = info.str("cast"),
             rating = info.str("rating") ?: item.rating,
             seasons = seasons.entries.map { it.key to numberEpisodes(it.value) },
+            tmdbId = tmdbIdOf(info.str("tmdb_id") ?: info.str("tmdb")),
         )
     }
 

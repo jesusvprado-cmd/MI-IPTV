@@ -123,6 +123,10 @@ Si Suso lo pide, se puede instalar y probar cada versión directamente:
 - Títulos relacionados: abrir uno sustituye la ficha (un solo «Atrás»). Títulos sin prefijos de lista («ES - »).
 - Portada de Inicio: solo el título y «★ nota · Serie/Película · año · género» (sin duración, sinopsis ni etiquetas
   NUEVO/FHD), y los botones Ver y Más info.
+- Portada de Inicio como en Pepino+: la imagen ocupa todo el ancho y se oscurece solo donde hay texto (a la izquierda,
+  un poco arriba y fundida con el fondo abajo). En vez del título, su logo de TMDB (español, si no inglés) cuando hay
+  «Clave de TMDB» en Ajustes › Contenido y el proveedor manda `tmdb_id`; si no, el título en texto. Los logos se
+  guardan en el aparato (`Tmdb.kt`). La clave nunca va en el código: el repositorio es público.
 - Filas de Inicio (todas): 24 dp entre carátulas, para que la del cursor no toque a sus vecinas al crecer.
 - Inicio: cada destacado de la portada dura 6 s, también en modo ligero (12 s se hacía muy lento, a petición de Suso).
 - Mi Box: el «modo ligero» (automático en Mi Box) retrasa el título

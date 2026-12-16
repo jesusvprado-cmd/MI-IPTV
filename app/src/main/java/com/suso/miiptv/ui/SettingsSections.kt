@@ -419,7 +419,7 @@ internal fun SubtitlePreview() {
 }
 
 @Composable
-internal fun ContentSection(ask: Ask) {
+internal fun ContentSection(ask: Ask, onTmdb: () -> Unit = {}) {
     @Suppress("UNUSED_VARIABLE")
     val sv = Repo.prefs.settingsVersion // se redibuja al momento al cambiar un ajuste
     val ctx = LocalContext.current
@@ -438,6 +438,11 @@ internal fun ContentSection(ask: Ask) {
             p.hqLogos = v
             if (v) com.suso.miiptv.data.Logos.ensureLoaded()
         }
+        SettingRow(
+            "Clave de TMDB", "set_tmdb",
+            subtitle = "Para los logos de la portada",
+            value = if (p.tmdbKey.isBlank()) "Sin poner" else "Puesta",
+        ) { onTmdb() }
         SettingRow("Borrar «Continuar viendo»", "set_clear", chevron = false) {
             // Se pide confirmación: no se puede deshacer (y el cursor empieza en «No»).
             ask("¿Borrar «Continuar viendo»?", listOf("No, dejarlo" to false, "Sí, borrar el historial" to true), false) { yes ->

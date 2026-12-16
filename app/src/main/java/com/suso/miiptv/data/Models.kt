@@ -102,6 +102,8 @@ data class MovieDetail(
     val cast: String?,
     val director: String?,
     val rating: String?,
+    /** Número de la película en TMDB, si el proveedor lo manda (para buscar su logo). */
+    val tmdbId: String? = null,
 )
 
 data class Episode(
@@ -126,6 +128,8 @@ data class SeriesDetail(
     val cast: String?,
     val rating: String?,
     val seasons: List<Pair<Int, List<Episode>>>,
+    /** Número de la serie en TMDB, si el proveedor lo manda (para buscar su logo). */
+    val tmdbId: String? = null,
 )
 
 /** [archived]: si el proveedor dice que ese programa está grabado (true/false); null si no lo indica. */

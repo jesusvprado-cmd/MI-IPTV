@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -108,7 +109,7 @@ fun HeroCarousel(items: List<Item>) {
     // Carga los datos (fondo, sinopsis) del destacado actual y del siguiente.
     LaunchedEffect(index, items) {
         for (x in listOf(items[index], items[(index + 1) % n])) {
-            if (!HeroState.headers.containsKey(x.key)) HeroState.headers[x.key] = loadHeader(x)
+            if (!HeroState.headers.containsKey(x.key)) HeroState.headers[x.key] = loadHeader(x, withLogo = true)
         }
     }
     // Avance automático; se para mientras tienes el foco en la portada.
@@ -164,37 +165,37 @@ fun HeroCarousel(items: List<Item>) {
                 }
             },
     ) {
-        // Imagen de fondo a la derecha, que se funde con lo que hay detrás (sin bordes duros).
+        // Como en Pepino+: la imagen ocupa toda la portada y se oscurece solo donde hace falta para leer: a la izquierda
+        // (bajo el texto) y un poco arriba; se funde con el fondo por abajo. Velos encima, sin máscaras (más ligero).
         val compact = isNarrowTouch()
+        val page = C.bg
         Box(Modifier.matchParentSize()) {
         Crossfade(
             targetState = image,
             animationSpec = tween(700),
             label = "heroimg",
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                // En el móvil en vertical la imagen ocupa todo el ancho (el texto va encima, sobre la imagen oscurecida).
-                .fillMaxWidth(if (compact) 1f else 0.68f)
-                .fillMaxHeight()
-                .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-                .drawWithContent {
-                    drawContent()
-                    if (!compact) drawRect(
-                        Brush.horizontalGradient(0f to Color.Transparent, 0.45f to Color.Black, 1f to Color.Black),
-                        blendMode = BlendMode.DstIn,
-                    )
-                    drawRect(
-                        Brush.verticalGradient(0f to Color.Black, 0.6f to Color.Black, 1f to Color.Transparent),
-                        blendMode = BlendMode.DstIn,
-                    )
-                },
+            modifier = Modifier.fillMaxSize(),
         ) { u ->
             if (u != null) {
                 AsyncImage(model = u, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
             }
         }
-        // Móvil: se oscurece la imagen para que el texto se lea encima.
-        if (compact) Box(Modifier.matchParentSize().background(Color(0x8C000000)))
+        Box(
+            Modifier.matchParentSize().background(
+                if (compact) Brush.horizontalGradient(0f to page.copy(alpha = 0.7f), 1f to page.copy(alpha = 0.55f))
+                else Brush.horizontalGradient(
+                    0f to page,
+                    0.3f to page.copy(alpha = 0.85f),
+                    0.55f to page.copy(alpha = 0.4f),
+                    0.8f to Color.Transparent,
+                )
+            )
+        )
+        Box(
+            Modifier.matchParentSize().background(
+                Brush.verticalGradient(0f to page.copy(alpha = 0.6f), 0.18f to Color.Transparent, 0.5f to Color.Transparent, 1f to page)
+            )
+        )
         }
 
         Column(
@@ -213,7 +214,19 @@ fun HeroCarousel(items: List<Item>) {
                 Column {
                     // Solo el título y, debajo, «★ nota · Serie/Película · año · género». Sin duración, sin sinopsis y
                     // sin las etiquetas NUEVO o FHD, para una portada más limpia (a petición de Suso).
-                    Text(
+                    // Como en Pepino+: el logo del título (TMDB) si lo hay; si no, o si no carga, el título en texto.
+                    var logoFailed by remember(key) { mutableStateOf(false) }
+                    val logo = hh?.logo
+                    if (logo != null && !logoFailed) {
+                        AsyncImage(
+                            model = logo,
+                            contentDescription = hh?.title,
+                            contentScale = ContentScale.Fit,
+                            alignment = Alignment.CenterStart,
+                            onError = { logoFailed = true },
+                            modifier = Modifier.heightIn(max = 96.dp).widthIn(max = 340.dp),
+                        )
+                    } else Text(
                         hh?.title ?: displayTitle(it2.name),
                         color = C.gold, fontSize = Sz.title, fontWeight = FontWeight.ExtraBold,
                         lineHeight = 35.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,

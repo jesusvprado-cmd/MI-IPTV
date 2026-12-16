@@ -195,6 +195,7 @@ fun SettingsScreen(onChangeList: () -> Unit) {
     var downloadsList by remember { mutableStateOf<List<File>?>(null) }
     var urlDialog by remember { mutableStateOf(false) }
     var epgUrlDialog by remember { mutableStateOf(false) }
+    var tmdbDialog by remember { mutableStateOf(false) }
     var nameDialog by remember { mutableStateOf<Int?>(null) }
     var serverDialog by remember { mutableStateOf(false) }
     var serverBusy by remember { mutableStateOf(false) }
@@ -487,6 +488,19 @@ fun SettingsScreen(onChangeList: () -> Unit) {
         }
         return
     }
+    if (tmdbDialog) {
+        UrlEntry(
+            title = "Clave de TMDB", button = "Guardar", initial = p.tmdbKey,
+            hint = "Clave de la API o token de lectura", onCancel = { tmdbDialog = false },
+        ) { key ->
+            tmdbDialog = false
+            p.tmdbKey = key.trim()
+            // Que la portada vuelva a buscar los títulos, ahora con sus logos.
+            HeroState.headers.clear()
+            Actions.toast(ctx, if (key.isBlank()) "Clave de TMDB quitada" else "Clave de TMDB guardada")
+        }
+        return
+    }
     if (epgUrlDialog) {
         UrlEntry(title = "Dirección de la guía XMLTV", button = "Guardar", initial = p.epgUrl, onCancel = { epgUrlDialog = false }) { url ->
             epgUrlDialog = false
@@ -664,7 +678,7 @@ fun SettingsScreen(onChangeList: () -> Unit) {
                         Sec.VIDEO -> item(key = "video") { VideoSection { t, o, s, f -> ask(t, o, s, f) } }
                         Sec.AUDIO -> item(key = "audio") { AudioSection { t, o, s, f -> ask(t, o, s, f) } }
                         Sec.SUBS -> item(key = "subs") { SubsSection { t, o, s, f -> ask(t, o, s, f) } }
-                        Sec.CONTENT -> item(key = "content") { ContentSection { t, o, s, f -> ask(t, o, s, f) } }
+                        Sec.CONTENT -> item(key = "content") { ContentSection(ask = { t, o, s, f -> ask(t, o, s, f) }, onTmdb = { tmdbDialog = true }) }
                         Sec.EPG -> item(key = "epg") {
                             EpgSection(ask = { t, o, sel, f -> ask(t, o, sel, f) }, onUrl = { epgUrlDialog = true })
                         }

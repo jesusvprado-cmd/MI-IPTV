@@ -429,6 +429,15 @@ class Prefs(ctx: Context) {
         get() = str("epg_url", "")
         set(v) = putStr("epg_url", v)
 
+    /** Clave de TMDB (de la API v3 o el token de lectura) para los logos de la portada. Vacía = sin logos. */
+    var tmdbKey: String
+        get() = str("tmdb_key", "")
+        set(v) = putStr("tmdb_key", v)
+
+    /** Logo de TMDB ya buscado («movie/123» → dirección; «» = no tiene), para no pedirlo cada vez. */
+    fun tmdbLogo(k: String): String? = sp.getString("tmdbl_$k", null)
+    fun setTmdbLogo(k: String, url: String) = sp.edit().putString("tmdbl_$k", url).apply()
+
     /** Ajuste de hora de la guía, en minutos. */
     var epgOffset: Int
         get() = sp.getInt("epg_offset", 0)
