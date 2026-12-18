@@ -185,6 +185,7 @@ fun HeroCarousel(items: List<Item>) {
     LaunchedEffect(focused) {
         if (focused) {
             delay(40)
+            android.util.Log.d("PEPSCROLL", "${System.currentTimeMillis() % 100000} hero scrollTo0")
             runCatching { UiState.homeList.animateScrollToItem(0) }
         }
     }

@@ -138,6 +138,10 @@ fun HomeScreen() {
                 // desplazamiento (`HomeRowView`) y la portada, con el suyo. Antes se sumaban dos movimientos seguidos
                 // (el de la carátula y el de la fila entera) y se notaba un tirón en dos tiempos.
                 CompositionLocalProvider(LocalBringIntoViewSpec provides if (com.suso.miiptv.data.Device.touch) RevealBringIntoView else NoBringIntoView) {
+                LaunchedEffect(Unit) {
+                    androidx.compose.runtime.snapshotFlow { UiState.homeList.firstVisibleItemIndex to UiState.homeList.firstVisibleItemScrollOffset }
+                        .collect { android.util.Log.d("PEPSCROLL", "${System.currentTimeMillis() % 100000} pos $it") }
+                }
                 LazyColumn(
                     state = UiState.homeList,
                     modifier = Modifier.fillMaxSize(),
@@ -208,6 +212,7 @@ fun HomeRowView(row: HomeRow, listIndex: Int? = null) {
             .bringIntoViewRequester(rowView)
             .padding(bottom = 22.dp)
             .onFocusChanged { s ->
+                android.util.Log.d("PEPSCROLL", "${System.currentTimeMillis() % 100000} focus ${row.key} has=${s.hasFocus} had=${hadFocus[0]}")
                 if (s.hasFocus) HomeFocus.row = row.key
                 else if (HomeFocus.row == row.key) HomeFocus.row = null
                 if (s.hasFocus && !hadFocus[0] && !com.suso.miiptv.data.Device.touch) {
@@ -330,6 +335,7 @@ private suspend fun revealRow(key: Any, index: Int) {
         offset + size > container - margin -> offset + size - (container - margin)
         else -> 0f
     }
+    android.util.Log.d("PEPSCROLL", "${System.currentTimeMillis() % 100000} reveal $key off=$offset size=$size cont=$container delta=$delta")
     if (delta != 0f) st.animateScrollBy(delta, TvBringIntoView.scrollAnimationSpec)
 }
 
