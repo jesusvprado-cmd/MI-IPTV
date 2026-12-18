@@ -486,7 +486,7 @@ fun PlayerScreen(ctl: PlayerCtl, onExit: () -> Unit) {
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Text(item.title, color = C.gold, fontSize = Sz.sub, fontWeight = FontWeight.Bold)
+                Text(item.title, color = Color.White, fontSize = Sz.sub, fontWeight = FontWeight.Bold)
                 Text(err, color = Color.White, fontSize = Sz.emph, textAlign = TextAlign.Center)
                 Text(
                     "Pulsa OK para reintentar" + if (item.live) " · ▲▼ para cambiar de canal" else "",
@@ -504,7 +504,7 @@ fun PlayerScreen(ctl: PlayerCtl, onExit: () -> Unit) {
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Text(item.title, color = C.gold, fontSize = Sz.sub, fontWeight = FontWeight.Bold)
+                Text(item.title, color = Color.White, fontSize = Sz.sub, fontWeight = FontWeight.Bold)
                 Text(
                     "No se puede mostrar la imagen en la app: $vp. Otros reproductores del aparato sí pueden.",
                     color = Color.White, fontSize = Sz.body, textAlign = TextAlign.Center,
@@ -565,7 +565,7 @@ fun PlayerScreen(ctl: PlayerCtl, onExit: () -> Unit) {
         // Número que se está tecleando con el mando.
         if (typed.isNotEmpty() && !padOpen) {
             Text(
-                typed, color = C.gold, fontSize = 64.sp, fontWeight = FontWeight.ExtraBold,
+                typed, color = Color.White, fontSize = 64.sp, fontWeight = FontWeight.ExtraBold,
                 modifier = Modifier.align(Alignment.TopEnd).padding(top = 30.dp, end = 50.dp)
                     .clip(RoundedCornerShape(12.dp)).background(Color(0xCC000000)).padding(horizontal = 22.dp, vertical = 6.dp),
             )

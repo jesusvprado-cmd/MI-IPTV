@@ -120,7 +120,7 @@ internal fun ChannelListPanel(ctl: PlayerCtl, onPick: (Int) -> Unit, onClose: ()
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     val n = p.channel?.num?.takeIf { it > 0 } ?: (i + 1)
-                    Text("$n", color = C.gold, fontSize = Sz.body, fontWeight = FontWeight.Bold, modifier = Modifier.width(48.dp))
+                    Text("$n", color = C.text2, fontSize = Sz.body, fontWeight = FontWeight.Bold, modifier = Modifier.width(48.dp))
                     val logo = remember(p.key, Logos.version) { Logos.url(p.title, p.image) }
                     Box(
                         Modifier.width(44.dp).height(28.dp).clip(RoundedCornerShape(4.dp))
@@ -205,7 +205,7 @@ internal fun OptionsPanel(
             .padding(horizontal = 14.dp, vertical = 18.dp),
     ) {
         if (column == PANEL_AUDIO) {
-            Text("Audio", color = C.gold, fontSize = Sz.emph, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 10.dp, bottom = 8.dp))
+            Text("Audio", color = Color.White, fontSize = Sz.emph, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 10.dp, bottom = 8.dp))
             if (audio.isEmpty()) {
                 Text("No hay pistas de audio", color = C.text2, fontSize = Sz.body, modifier = Modifier.padding(start = 10.dp))
             }
@@ -230,7 +230,7 @@ internal fun OptionsPanel(
             if (dl != 0) TrackRow("Quitar el ajuste del sonido", false, requestFocus = false) { ctl.resetAudioDelay() }
         }
         if (column == PANEL_SUBTITLES) {
-            Text("Subtítulos", color = C.gold, fontSize = Sz.emph, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 10.dp, bottom = 8.dp))
+            Text("Subtítulos", color = Color.White, fontSize = Sz.emph, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 10.dp, bottom = 8.dp))
             TrackRow("Desactivados", subsOff, requestFocus = opening && subFocus < 0) {
                 ctl.selectTrack(MC.TRACK_TYPE_TEXT, null)
             }
@@ -244,7 +244,7 @@ internal fun OptionsPanel(
             }
         }
         if (column == PANEL_PLAYBACK) {
-            Text("Reproducción", color = C.gold, fontSize = Sz.emph, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 10.dp, bottom = 8.dp))
+            Text("Reproducción", color = Color.White, fontSize = Sz.emph, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 10.dp, bottom = 8.dp))
             // Directo: el favorito se pone o se quita desde aquí (OK ya no lo cambia).
             if (onFav != null) {
                 TrackRow(if (fav) "♥  Quitar de favoritos" else "♡  Añadir a favoritos", false, requestFocus = opening) { onFav() }
@@ -392,7 +392,7 @@ internal fun NumberPad(
     ) {
         Text("Ir al canal", color = C.text2, fontSize = Sz.body)
         Text(
-            typed.ifEmpty { "—" }, color = C.gold, fontSize = 44.sp, fontWeight = FontWeight.ExtraBold,
+            typed.ifEmpty { "—" }, color = Color.White, fontSize = 44.sp, fontWeight = FontWeight.ExtraBold,
             modifier = Modifier.padding(vertical = 6.dp),
         )
         val rows = listOf(listOf("1", "2", "3"), listOf("4", "5", "6"), listOf("7", "8", "9"), listOf("↩", "0", "⌫"))
@@ -478,7 +478,7 @@ internal fun PlayersPanel(players: List<Pair<String, String>>, modifier: Modifie
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 14.dp, vertical = 22.dp),
     ) {
-        Text("Abrir con otro reproductor", color = C.gold, fontSize = Sz.emph, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 10.dp, bottom = 8.dp))
+        Text("Abrir con otro reproductor", color = Color.White, fontSize = Sz.emph, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 10.dp, bottom = 8.dp))
         if (players.isEmpty()) {
             Text("No hay otros reproductores instalados", color = C.text2, fontSize = Sz.body, modifier = Modifier.padding(start = 10.dp))
         }

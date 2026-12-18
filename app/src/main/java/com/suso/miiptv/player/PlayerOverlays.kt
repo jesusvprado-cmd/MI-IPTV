@@ -70,7 +70,7 @@ internal fun NextEpisodeCard(ctl: PlayerCtl, modifier: Modifier) {
             .width(360.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xEE0B140D))
             .padding(18.dp),
     ) {
-        Text("Siguiente episodio en ${(remaining / 1000).coerceAtLeast(0)} s", color = C.gold, fontSize = Sz.body, fontWeight = FontWeight.Bold)
+        Text("Siguiente episodio en ${(remaining / 1000).coerceAtLeast(0)} s", color = Color.White, fontSize = Sz.body, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(4.dp))
         Text(nextTitle, color = Color.White, fontSize = Sz.emph, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
         Spacer(Modifier.height(8.dp))
@@ -111,7 +111,7 @@ internal fun LiveOverlay(ctl: PlayerCtl, item: PlayItem, fav: Boolean, onFav: ()
             Spacer(Modifier.width(20.dp))
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("$number", color = C.gold, fontSize = Sz.sub, fontWeight = FontWeight.Bold)
+                    Text("$number", color = C.text2, fontSize = Sz.sub, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.width(12.dp))
                     Text(item.title, color = Color.White, fontSize = Sz.title, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                     // Las etiquetas técnicas (FHD, 5.1...) están en el panel de Reproducción, no aquí.
@@ -173,7 +173,8 @@ internal fun VodOverlay(ctl: PlayerCtl, item: PlayItem, icon: Int?, onIcon: (Int
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     // Sin el año ni prefijos de la lista («ES - »): el año ya sale debajo, junto al género.
-                    Text(com.suso.miiptv.ui.displayTitle(item.title), color = C.gold, fontSize = Sz.title, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                    // En blanco: en el reproductor el verde queda solo para el punto de la barra y el icono con el cursor.
+                    Text(com.suso.miiptv.ui.displayTitle(item.title), color = Color.White, fontSize = Sz.title, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                     // Las etiquetas técnicas (FHD, 5.1...) están en el panel de Reproducción, no aquí.
                 }
                 item.subtitle?.let {

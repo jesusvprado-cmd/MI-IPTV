@@ -152,6 +152,9 @@ Si Suso lo pide, se puede instalar y probar cada versión directamente:
 - Mi Box: el «modo ligero» (automático en Mi Box) retrasa el título
   que se desplaza. Medir el rendimiento: `dumpsys gfxinfo` con un recorrido fijo de teclas (el primer ▼ en Películas
   cae en las categorías, no en las carátulas). En Android 9 no se pueden ver las marcas de Compose en la traza.
+- Reproductor: el verde solo en el punto de la barra, el icono o la opción con el cursor y la ✓ de lo elegido (y el
+  tiempo mientras se avanza). Título en blanco (no logo: varían mucho y series/canales necesitan texto); títulos de los
+  paneles, números de canal y avisos en blanco o gris.
 - Reproductor como Pepino+: sin textos de ayuda de teclas (ni en directo ni en películas). Barra fina (3 dp), lo
   visto en blanco y solo el punto en verde; tiempo visto a la izquierda y lo que queda («-12:34») a la derecha.
   Debajo, play/pausa y tres iconos de líneas (audio, subtítulos, reproducción, `PlayerIcons.kt`); cada uno abre
