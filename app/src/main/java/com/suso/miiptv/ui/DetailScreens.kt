@@ -245,6 +245,14 @@ private object DetailIcons {
     val restart = lineIcon("empezar", "M5 12a7 7 0 1 0 2.1-5M5 4.5v3.5h3.5")
 }
 
+/** Teléfono (en vertical o en horizontal), no tablet ni tele. */
+@Composable
+private fun isPhone(): Boolean {
+    if (!com.suso.miiptv.data.Device.touch) return false
+    val c = androidx.compose.ui.platform.LocalConfiguration.current
+    return minOf(c.screenWidthDp, c.screenHeightDp) < 600
+}
+
 /** Móvil en vertical: la ficha ocupa todo el ancho. */
 @Composable
 internal fun compactDetail(): Boolean = isNarrowTouch() // móvil, o tablet en vertical
@@ -684,7 +692,8 @@ fun MovieDetailScreen(item: Item) {
                     }
                     // 32 dp: los botones quedan casi a medio camino entre la sinopsis y «Títulos relacionados».
                     Spacer(Modifier.height(32.dp))
-                    buttons()
+                    // Teléfono en horizontal: los mismos botones de iconos que en vertical (con texto no cabían: «Trái…»).
+                    if (isPhone()) phoneButtons() else buttons()
                 }
                 if (showRelated) {
                     RelatedRow(item, hs)
@@ -835,6 +844,7 @@ fun SeriesDetailScreen(item: Item) {
                             "s_cont",
                             icon = Icons.Filled.PlayArrow,
                             filled = true,
+                            pill = isPhone(),
                             focusRequester = firstFr,
                         ) { continueLast() }
                     } else if (firstSeason != null) {
@@ -844,10 +854,14 @@ fun SeriesDetailScreen(item: Item) {
                             "s_play",
                             icon = Icons.Filled.PlayArrow,
                             filled = true,
+                            pill = isPhone(),
                             focusRequester = firstFr,
                         ) { playEpisodes(firstSeason.second, 0) }
                     }
-                    if (hs.overflow) TvButton("Sinopsis", "s_more", focusRequester = hs.moreFr) { hs.fullOpen = true }
+                    if (hs.overflow) {
+                        if (isPhone()) TvButton(null, "s_more", icon = DetailIcons.plot, description = "Sinopsis", focusRequester = hs.moreFr) { hs.fullOpen = true }
+                        else TvButton("Sinopsis", "s_more", focusRequester = hs.moreFr) { hs.fullOpen = true }
+                    }
                     TvButton(
                         null,
                         "s_fav",
