@@ -88,6 +88,8 @@ Si Suso lo pide, se puede instalar y probar cada versión directamente:
   maneja a mano en `BrowseScreen` porque la lista no está a la izquierda). TV y táctil siguen con la columna fija.
   Se prefirió cuadrícula a carrusel (categorías de cientos de títulos).
   Canales: solo aumento de tamaño, sin marco ni letra verde.
+  Sección TV con mando: menú de categorías de 240 dp (antes 280) y 20 dp entre canales (antes 12), para que el del
+  cursor no toque a sus vecinos al crecer; siguen 6 por fila del mismo tamaño.
 - Guía: sin línea verde de «ahora» ni marca bajo las horas (tapaban texto). La hora actual la marca el sombreado: lo
   emitido (también la parte ya emitida del programa en curso) en gris oscuro y lo que falta más claro (`nowX`).
 - Guía sin línea de ayuda («OK sobre lo que se emite ahora…», ni la del móvil «Toca un programa…»).

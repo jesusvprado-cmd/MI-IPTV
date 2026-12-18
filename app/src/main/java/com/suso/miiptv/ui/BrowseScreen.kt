@@ -187,7 +187,9 @@ fun BrowseScreen(kind: Kind) {
         val overlayRail = !chips && !narrow && kind != Kind.LIVE && !com.suso.miiptv.data.Device.touch
         val rail: @Composable (Modifier) -> Unit = { railMod -> LazyColumn(
                 state = st.cats,
-                modifier = railMod.width(railWidth(narrow)).fillMaxHeight()
+                // TV con mando: 240 dp (antes 280; sobraba casi la mitad tras el nombre más largo) y ese sitio va a
+                // separar los canales.
+                modifier = railMod.width(if (kind == Kind.LIVE && !narrow && !com.suso.miiptv.data.Device.touch) 240.dp else railWidth(narrow)).fillMaxHeight()
                     // Al entrar en la lista (p. ej. ▼ desde el menú de arriba), el cursor va a la categoría abierta;
                     // antes caía en la primera («Favoritos») y, al pasar por encima, esa se abría sola.
                     // Con las categorías por encima (Películas y Series con mando), ▼ desde el menú de arriba va a las
@@ -489,7 +491,8 @@ internal fun gridSpec(kind: Kind, maxWidth: androidx.compose.ui.unit.Dp, maxHeig
         padding = if (!tvGrid) PaddingValues(start = touchPad, end = touchPad, top = 12.dp, bottom = 40.dp)
         else PaddingValues(start = 14.dp, end = 30.dp, top = if (kind == Kind.LIVE) 14.dp else 26.dp, bottom = 40.dp),
         hArrangement = if (posterFit != null) Arrangement.spacedBy(gapH, androidx.compose.ui.Alignment.CenterHorizontally)
-        else Arrangement.spacedBy(if (phoneGrid) 10.dp else if (compact) 14.dp else if (kind == Kind.LIVE) (if (tvGrid) 12.dp else 14.dp) else 18.dp),
-        vGap = if (phoneGrid) 10.dp else if (kind == Kind.LIVE) (if (tvGrid) 12.dp else 14.dp) else 20.dp,
+        // Canales en la tele: 20 dp (antes 12). El del cursor crece un 20 % y casi tocaba a sus vecinos.
+        else Arrangement.spacedBy(if (phoneGrid) 10.dp else if (compact) 14.dp else if (kind == Kind.LIVE) (if (tvGrid) 20.dp else 14.dp) else 18.dp),
+        vGap = if (phoneGrid) 10.dp else if (kind == Kind.LIVE) (if (tvGrid) 20.dp else 14.dp) else 20.dp,
     )
 }
