@@ -238,4 +238,63 @@ object Tmdb {
             }
         }
     }
+
+    // ── Buscar por el nombre ─────────────────────────────────────────────────────────────────────────────────────
+
+    private val found = java.util.concurrent.ConcurrentHashMap<String, String>()
+
+    private fun findKey(query: String, year: String?, tv: Boolean) =
+        (if (tv) "tv/" else "movie/") + query.lowercase().trim() + "|" + (year ?: "")
+
+    private fun storedFound(k: String): String? {
+        val v = Repo.prefs.tmdbFound(k) ?: return null
+        if (!v.startsWith(NONE)) return v
+        val at = v.removePrefix(NONE).toLongOrNull() ?: return null
+        return if (System.currentTimeMillis() - at < RETRY_MS) "" else null
+    }
+
+    /** El número ya encontrado antes por el nombre (sin pedir nada). */
+    fun cachedFind(query: String, year: String?, tv: Boolean): String? {
+        if (query.isBlank() || Repo.prefs.tmdbKey.isBlank()) return null
+        val k = findKey(query, year, tv)
+        return (found[k] ?: storedFound(k))?.ifEmpty { null }
+    }
+
+    /**
+     * Número de TMDB buscando por el nombre (y el año, si se sabe), para los títulos que el proveedor manda sin él
+     * (muchas series): sin número no había logo, edad ni fondo. Se queda con el primer resultado.
+     */
+    suspend fun findId(query: String, year: String?, tv: Boolean): String? {
+        if (query.isBlank()) return null
+        val key = Repo.prefs.tmdbKey.trim()
+        if (key.isEmpty()) return null
+        val k = findKey(query, year, tv)
+        (found[k] ?: storedFound(k))?.let { found[k] = it; return it.ifEmpty { null } }
+        return withContext(Dispatchers.IO) {
+            try {
+                val bearer = key.startsWith("eyJ")
+                fun search(withYear: Boolean): String? {
+                    val q = java.net.URLEncoder.encode(query, "UTF-8")
+                    val y = if (withYear && year != null) (if (tv) "&first_air_date_year=$year" else "&year=$year") else ""
+                    val url = "https://api.themoviedb.org/3/search/" + (if (tv) "tv" else "movie") +
+                        "?query=$q&language=es-ES&include_adult=false$y" + if (bearer) "" else "&api_key=$key"
+                    val req = Request.Builder().url(url).apply { if (bearer) header("Authorization", "Bearer $key") }.build()
+                    val body = Http.client.newCall(req).execute().use { r ->
+                        if (!r.isSuccessful) throw java.io.IOException("TMDB ${r.code}")
+                        r.body?.string() ?: ""
+                    }
+                    val first = JSONObject(body).optJSONArray("results")?.optJSONObject(0) ?: return null
+                    return first.optLong("id").takeIf { it > 0 }?.toString()
+                }
+                val id = search(true) ?: if (year != null) search(false) else null
+                val v = id ?: ""
+                found[k] = v
+                Repo.prefs.setTmdbFound(k, v.ifEmpty { NONE + System.currentTimeMillis() })
+                id
+            } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                null
+            }
+        }
+    }
 }
