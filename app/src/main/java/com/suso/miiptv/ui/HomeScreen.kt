@@ -39,6 +39,8 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.sp
 import com.suso.miiptv.data.Category
 import com.suso.miiptv.data.Item
@@ -142,10 +144,23 @@ fun HomeScreen() {
                     androidx.compose.runtime.snapshotFlow { UiState.homeList.firstVisibleItemIndex to UiState.homeList.firstVisibleItemScrollOffset }
                         .collect { android.util.Log.d("PEPSCROLL", "${System.currentTimeMillis() % 100000} pos $it") }
                 }
+                // Con mando, la lista se mide más alta que la pantalla (lo de abajo no se ve): así las filas siguientes ya
+                // están preparadas antes de llegar. Antes, «TV en directo» se preparaba a mitad del desplazamiento y la
+                // Mi Box se paraba medio segundo: parecían dos saltos.
+                val tvPre = !com.suso.miiptv.data.Device.touch
                 LazyColumn(
                     state = UiState.homeList,
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(top = 6.dp, bottom = 40.dp),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .then(
+                            if (!tvPre) Modifier else Modifier.clipToBounds().layout { m, c ->
+                                val extra = HOME_PRECOMPOSE.roundToPx()
+                                HomeViewport.height = c.maxHeight
+                                val p = m.measure(c.copy(minHeight = c.maxHeight + extra, maxHeight = c.maxHeight + extra))
+                                layout(c.maxWidth, c.maxHeight) { p.place(0, 0) }
+                            }
+                        ),
+                    contentPadding = PaddingValues(top = 6.dp, bottom = 40.dp + if (tvPre) HOME_PRECOMPOSE else 0.dp),
                 ) {
                     if (expiresIn != null) item(key = "expiry") { ExpiryNotice(expiresIn!!) }
                     if (hero.isNotEmpty()) item(key = "hero") { HeroCarousel(hero) }
@@ -323,10 +338,11 @@ private suspend fun revealRow(key: Any, index: Int) {
     val item = info.visibleItemsInfo.firstOrNull { it.key == key }
     if (item == null) {
         // Aún fuera de la pantalla (se ha bajado muy deprisa): se va a ella directamente, arriba con su margen.
-        st.animateScrollToItem(index, -(info.viewportSize.height * 0.14f).toInt())
+        st.animateScrollToItem(index, -((HomeViewport.height.takeIf { it > 0 } ?: info.viewportSize.height) * 0.14f).toInt())
         return
     }
-    val container = info.viewportSize.height.toFloat()
+    // La pantalla de verdad (la lista se mide más alta para preparar las filas siguientes).
+    val container = (HomeViewport.height.takeIf { it > 0 } ?: info.viewportSize.height).toFloat()
     val size = item.size.toFloat()
     val offset = item.offset.toFloat()
     val margin = (container * 0.14f).coerceAtMost(container - size).coerceAtLeast(0f)
@@ -344,4 +360,12 @@ private fun episodeCode(p: com.suso.miiptv.data.PlayItem): String? {
     if (!p.key.startsWith("EP|")) return null
     val m = Regex("""[Ss](\d+)\s*[Ee](\d+)""").find(p.subtitle ?: return null) ?: return null
     return "T${m.groupValues[1].toInt()} E${m.groupValues[2].toInt()}"
+}
+
+/** Alto de lista que se prepara por debajo de la pantalla (no se ve), para que bajar no se pare a medio camino. */
+private val HOME_PRECOMPOSE = 700.dp
+
+/** Alto real de la pantalla de Inicio, en píxeles (la lista se mide más alta). */
+private object HomeViewport {
+    var height = 0
 }
