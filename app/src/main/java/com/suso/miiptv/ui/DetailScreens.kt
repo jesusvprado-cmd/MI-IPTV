@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -151,26 +152,42 @@ internal suspend fun loadHeader(item: Item, withLogo: Boolean = false): HeaderIn
     basicHeader(item)
 }
 
-/** Imagen grande a la derecha que se funde con el negro; cambia con un fundido. */
+/**
+ * Imagen de fondo; cambia con un fundido. En la tele, a pantalla completa (como la portada de Inicio), encuadrada
+ * hacia arriba y oscurecida solo donde hay texto: a la izquierda (logo, sinopsis, botones) y abajo (relacionados).
+ */
 @Composable
 private fun BoxScope.HeroImage(url: String?) {
     val compact = compactDetail()
-    Box(Modifier.align(Alignment.TopEnd).fillMaxWidth(if (compact) 1f else 0.5f).fillMaxHeight(if (compact) 0.5f else 0.82f)) {
+    Box(if (compact) Modifier.align(Alignment.TopEnd).fillMaxWidth().fillMaxHeight(0.5f) else Modifier.fillMaxSize()) {
         Crossfade(targetState = url, animationSpec = tween(400), label = "hero") { u ->
             if (u != null) {
-                AsyncImage(model = u, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                AsyncImage(
+                    model = u, contentDescription = null, contentScale = ContentScale.Crop,
+                    alignment = if (compact) Alignment.Center else androidx.compose.ui.BiasAlignment(0f, -0.7f),
+                    modifier = Modifier.fillMaxSize(),
+                )
             }
         }
-        Box(
-            Modifier.fillMaxSize().background(
-                Brush.horizontalGradient(listOf(C.bg, C.bg.copy(alpha = 0.55f), Color.Transparent, Color.Transparent))
+        if (compact) {
+            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Transparent, C.bg.copy(alpha = 0.7f), C.bg))))
+        } else {
+            Box(
+                Modifier.fillMaxSize().background(
+                    Brush.horizontalGradient(
+                        0f to C.bg, 0.3f to C.bg.copy(alpha = 0.85f), 0.55f to C.bg.copy(alpha = 0.4f), 0.8f to Color.Transparent,
+                    )
+                )
             )
-        )
-        Box(
-            Modifier.fillMaxSize().background(
-                Brush.verticalGradient(listOf(Color.Transparent, Color.Transparent, C.bg.copy(alpha = 0.7f), C.bg))
+            Box(
+                Modifier.fillMaxSize().background(
+                    Brush.verticalGradient(
+                        0f to C.bg.copy(alpha = 0.35f), 0.15f to Color.Transparent, 0.42f to Color.Transparent,
+                        0.6f to C.bg.copy(alpha = 0.8f), 0.8f to C.bg,
+                    )
+                )
             )
-        )
+        }
         // En el móvil el texto va encima de la imagen: se oscurece para que se lea.
         if (compact) Box(Modifier.fillMaxSize().background(C.bg.copy(alpha = 0.55f)))
     }
@@ -192,8 +209,8 @@ private fun detailStart() = if (compactDetail()) 18.dp else 48.dp
 private fun buttonsScroll(): Modifier =
     if (compactDetail()) Modifier.horizontalScroll(rememberScrollState()) else Modifier
 
-/** Líneas de sinopsis en las fichas (películas y series); si no cabe entera, «Leer más» la enseña completa. */
-private const val PLOT_LINES = 3
+/** Líneas de sinopsis en las fichas (películas y series); el botón «Sinopsis» la enseña entera con el reparto. */
+private const val PLOT_LINES = 2
 
 /**
  * Fila de títulos relacionados. Al pasar por encima de uno se avisa con [onPreview]
@@ -201,6 +218,7 @@ private const val PLOT_LINES = 3
  */
 @Composable
 private fun RelatedRow(item: Item, onPreview: (Item) -> Unit) {
+    val ctx = LocalContext.current
     var related by remember(item.key) { mutableStateOf<List<Item>>(emptyList()) }
     LaunchedEffect(item.key) {
         if (item.categoryId.isBlank()) return@LaunchedEffect
@@ -246,7 +264,7 @@ private fun RelatedRow(item: Item, onPreview: (Item) -> Unit) {
                     // Sin el título debajo: al pasar el cursor ya sale arriba, en grande, con el resto de datos.
                     caption = false,
                     onFocus = { f -> if (f) onPreview(x) },
-                ) { Actions.openRelated(x) }
+                ) { Actions.playRelated(ctx, x) }
             }
         }
     }
@@ -274,11 +292,22 @@ private fun HeaderText(
         modifier = modifier,
     ) { h ->
         Column(Modifier.fillMaxWidth()) {
-            // Primero el título; debajo, la nota con el año y el género; y, si es un relacionado, el aviso de vista previa.
-            Text(
-                h.title, color = titleColor, fontSize = Sz.title, fontWeight = FontWeight.Bold,
-                lineHeight = 36.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
-            )
+            // Primero el logo de TMDB (como en Inicio) o, si no hay, el título; debajo, la nota con el año y el género.
+            var logoFailed by remember(h.logo) { mutableStateOf(false) }
+            if (h.logo != null && !logoFailed) {
+                AsyncImage(
+                    model = h.logo, contentDescription = h.title, contentScale = ContentScale.Fit,
+                    alignment = Alignment.CenterStart,
+                    onError = { logoFailed = true },
+                    modifier = Modifier.heightIn(max = 88.dp).widthIn(max = 340.dp),
+                )
+                Spacer(Modifier.height(4.dp))
+            } else {
+                Text(
+                    h.title, color = titleColor, fontSize = Sz.title, fontWeight = FontWeight.Bold,
+                    lineHeight = 36.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                )
+            }
             Spacer(Modifier.height(6.dp))
             val shownRating = remember(h.rating) { ratingText(h.rating) }
             if (shownRating != null || h.meta.isNotBlank()) Row(verticalAlignment = Alignment.CenterVertically) {
@@ -294,24 +323,18 @@ private fun HeaderText(
     }
 }
 
-/**
- * Sinopsis y, debajo, dirección y reparto. La sinopsis tiene preferencia: si el hueco es justo (p. ej. un título de dos líneas),
- * se quitan dirección y reparto para que se vean al menos un par de líneas de sinopsis; todo sigue en «Leer más».
- */
+/** Sinopsis corta ([maxPlotLines]); la entera, con dirección y reparto, en el botón «Sinopsis». */
 @Composable
 private fun PlotAndCredits(h: HeaderInfo, maxPlotLines: Int, modifier: Modifier, onOverflow: (Boolean) -> Unit) {
     BoxWithConstraints(modifier) {
         val base = androidx.compose.material3.LocalTextStyle.current
         val plotStyle = base.merge(androidx.compose.ui.text.TextStyle(color = C.textBody, fontSize = Sz.body, lineHeight = 21.sp))
-        val creditStyle = base.merge(androidx.compose.ui.text.TextStyle(color = C.text2, fontSize = Sz.small))
         val measurer = androidx.compose.ui.text.rememberTextMeasurer()
         val p1 = remember(plotStyle) { measurer.measure("Ág", plotStyle, maxLines = 1).size.height }
         val p2 = remember(plotStyle) { measurer.measure("Ág\nÁg", plotStyle, maxLines = 2).size.height }
         val per = (p2 - p1).coerceAtLeast(1)
-        val c1 = remember(creditStyle) { measurer.measure("Ág", creditStyle, maxLines = 1).size.height }
-        val gap = with(LocalDensity.current) { 6.dp.roundToPx() }
-        val credits = listOfNotNull(h.director?.let { "Dirección: $it" }, h.cast?.let { "Reparto: $it" })
-        val creditsH = if (credits.isEmpty()) 0 else gap + credits.size * c1
+        // Dirección y reparto ya no salen en la ficha (más limpia, a petición de Suso): están en «Sinopsis».
+        val hasCredits = h.director != null || h.cast != null
         val plot = h.plot
         // Líneas que ocupa la sinopsis entera con este ancho.
         val fullLines = remember(plot, constraints.maxWidth) {
@@ -319,19 +342,13 @@ private fun PlotAndCredits(h: HeaderInfo, maxPlotLines: Int, modifier: Modifier,
         }
         fun fit(space: Int): Int = if (space < p1) 0 else 1 + (space - p1) / per
         val maxH = if (constraints.hasBoundedHeight) constraints.maxHeight else Int.MAX_VALUE / 2
-        // Se muestran dirección y reparto solo si aun así caben al menos 3 líneas de sinopsis (o la sinopsis entera).
-        val wantPlot = minOf(fullLines, 3)
-        val showCredits = credits.isNotEmpty() && fit(maxH - creditsH) >= wantPlot
-        val lines = minOf(fit(maxH - if (showCredits) creditsH else 0), maxPlotLines, fullLines)
-        val overflow = lines < fullLines || (credits.isNotEmpty() && !showCredits)
+        val lines = minOf(fit(maxH), maxPlotLines, fullLines)
+        // «Sinopsis» sale si queda texto por ver o hay reparto.
+        val overflow = lines < fullLines || hasCredits
         LaunchedEffect(h.key, overflow) { onOverflow(overflow) }
         Column {
             if (plot != null && lines > 0) {
                 Text(plot, style = plotStyle, maxLines = lines, overflow = TextOverflow.Ellipsis)
-            }
-            if (showCredits) {
-                Spacer(Modifier.height(6.dp))
-                credits.forEach { Text(it, style = creditStyle, maxLines = 1, overflow = TextOverflow.Ellipsis) }
             }
         }
     }
@@ -432,7 +449,7 @@ private fun rememberHeaderState(key: String): HeaderState {
             return@LaunchedEffect
         }
         delay(350)
-        val h = st.cache[p.key] ?: loadHeader(p).also { st.cache[p.key] = it }
+        val h = st.cache[p.key] ?: loadHeader(p, withLogo = true).also { st.cache[p.key] = it }
         if (st.previewItem?.key == p.key) st.previewInfo = h
     }
     return st
@@ -472,7 +489,11 @@ fun MovieDetailScreen(item: Item) {
         }
     }
     val hs = rememberHeaderState(item.key)
-    val own = det?.header() ?: basicHeader(item)
+    // Logo de TMDB en vez del título (si hay clave en Ajustes y el proveedor da el id); si no, el título en texto.
+    val logo by androidx.compose.runtime.produceState<String?>(null, det?.tmdbId) {
+        value = runCatching { com.suso.miiptv.data.Tmdb.logo(det?.tmdbId, tv = false) }.getOrNull()
+    }
+    val own = (det?.header() ?: basicHeader(item)).copy(logo = logo)
     val shown = hs.previewInfo ?: own
     val previewing = hs.previewInfo != null
 
@@ -527,7 +548,7 @@ fun MovieDetailScreen(item: Item) {
                                 focusRequester = playFr,
                             ) { play(prog?.pos ?: 0L) }
                             if (prog != null) TvButton("Empezar", "d_restart") { play(0L) }
-                            if (hs.overflow) TvButton("Leer más", "d_more", focusRequester = hs.moreFr) { hs.fullOpen = true }
+                            if (hs.overflow) TvButton("Sinopsis", "d_more", focusRequester = hs.moreFr) { hs.fullOpen = true }
                             TvButton(
                                 null, "d_fav", icon = if (fav) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, iconTint = if (fav) C.fav else null,
                                 description = if (fav) "Quitar de favoritos" else "Añadir a favoritos",
@@ -598,7 +619,11 @@ fun SeriesDetailScreen(item: Item) {
             runCatching { target.requestFocus() }
         }
     }
-    val own = det?.header() ?: basicHeader(item)
+    // Logo de TMDB en vez del título (si hay clave en Ajustes y el proveedor da el id); si no, el título en texto.
+    val logo by androidx.compose.runtime.produceState<String?>(null, det?.tmdbId) {
+        value = runCatching { com.suso.miiptv.data.Tmdb.logo(det?.tmdbId, tv = true) }.getOrNull()
+    }
+    val own = (det?.header() ?: basicHeader(item)).copy(logo = logo)
     val shown = hs.previewInfo ?: own
     val previewing = hs.previewInfo != null
     val clearPreview = Modifier.onFocusChanged { if (it.hasFocus) hs.previewItem = null }
@@ -694,7 +719,7 @@ fun SeriesDetailScreen(item: Item) {
                             focusRequester = firstFr,
                         ) { playEpisodes(firstSeason.second, 0) }
                     }
-                    if (hs.overflow) TvButton("Leer más", "s_more", focusRequester = hs.moreFr) { hs.fullOpen = true }
+                    if (hs.overflow) TvButton("Sinopsis", "s_more", focusRequester = hs.moreFr) { hs.fullOpen = true }
                     TvButton(
                         null,
                         "s_fav",

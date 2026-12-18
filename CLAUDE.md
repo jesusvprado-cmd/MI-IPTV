@@ -112,8 +112,10 @@ Si Suso lo pide, se puede instalar y probar cada versión directamente:
 - ▶ en la última carátula de una fila de Inicio o de una cuadrícula no hace nada (no sale a Ajustes).
 - Guía: casillas en grises neutros (en emisión, algo más claras); la del cursor, recuadro más claro con texto verde, como en los menús. Nada de fondos verdes. Columna de canales solo con el logo (el nombre completo sale arriba, junto al horario); sin logo, el nombre dentro del recuadro.
 - Fichas: título primero; debajo «★ nota (verde) · año · duración · género»; en un relacionado, sin la línea «Vista
-  previa · OK para abrir» (quitada a petición de Suso: OK abre sin que haga falta decirlo). Sinopsis de 3 líneas como
-  máximo en películas y series (`PLOT_LINES`; el resto en «Leer más»), y carátulas relacionadas de 105 dp con 24 dp encima
+  previa · OK para abrir» (quitada a petición de Suso: OK abre sin que haga falta decirlo). Sinopsis de 2 líneas en películas y
+  series (`PLOT_LINES`), sin dirección ni reparto: todo eso en el botón «Sinopsis» (antes «Leer más»). En la tele, imagen
+  de fondo a pantalla completa (encuadrada arriba, oscurecida a la izquierda y abajo) y logo de TMDB en vez del título
+  (si no hay, el título en texto), también al pasar por un relacionado, y carátulas relacionadas de 105 dp con 24 dp encima
   para que al crecer no toquen «Títulos relacionados». Notas siempre con un decimal y coma («8,3», `ratingText`), también en Inicio (verde).
 - Películas y Series con mando: ▼ desde el menú va a las carátulas; la lista de categorías solo con ◀.
 - Carátulas como en Pepino+: solo crece la imagen con el cursor (el título de debajo baja lo que crece, sin
@@ -126,7 +128,8 @@ Si Suso lo pide, se puede instalar y probar cada versión directamente:
   dónde está el cursor. Nunca negrita al pasar el cursor (en ningún menú, lista ni carátula).
   Un solo verde para todo eso: el suave (`C.gold`). El verde intenso solo para estados (VPN activa, interruptores).
 - Películas y Series: al volver desde otra pestaña la cuadrícula empieza arriba (desde una ficha, se conserva).
-- Títulos relacionados: OK o ▲ sobre uno lo abre, con el cursor en Reproducir (`Actions.openRelated`). Desde la
+- Títulos relacionados: OK sobre uno lo reproduce directamente (`Actions.playRelated`: película donde se dejó; serie,
+  último episodio empezado o el primero). ▲ abre su ficha, con el cursor en Reproducir (`Actions.openRelated`). Desde la
   ficha original se apila (Atrás vuelve a ella); de relacionado en relacionado cada uno sustituye al anterior, así
   que un solo Atrás vuelve a la original. Sin título bajo esas carátulas: ya sale arriba al pasar el cursor. Títulos sin prefijos de lista («ES - »).
 - Portada de Inicio: solo el título y «★ nota · Serie/Película · año · género» (sin duración, sinopsis ni etiquetas

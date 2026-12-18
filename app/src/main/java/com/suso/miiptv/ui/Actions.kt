@@ -6,6 +6,7 @@ import android.content.Intent
 import android.net.Uri
 import com.suso.miiptv.data.Item
 import com.suso.miiptv.data.Kind
+import com.suso.miiptv.data.PlayItem
 import com.suso.miiptv.data.Prefs
 import com.suso.miiptv.data.Repo
 import com.suso.miiptv.player.PlayQueue
@@ -63,6 +64,33 @@ object Actions {
         }
 
     private val scope = kotlinx.coroutines.MainScope()
+
+    /**
+     * OK en un título relacionado: lo reproduce sin abrir su ficha (arriba ya se veía su información).
+     * Película: donde se dejó. Serie: el último episodio empezado o, si no, el primero. Si falla, abre la ficha.
+     */
+    fun playRelated(ctx: Context, item: Item) {
+        if (item.kind == Kind.SERIES) {
+            Repo.prefs.progressList().firstOrNull { it.play.key.startsWith("EP|${item.id}|") }?.let { return resume(ctx, it) }
+        }
+        scope.launch {
+            val ok = runCatching {
+                if (item.kind == Kind.SERIES) {
+                    val m = Repo.seriesDetail(item)
+                    val q = episodeQueue(item.id, m, item.image)
+                    if (q.isEmpty()) return@runCatching false
+                    PlayQueue.start(ctx, q, 0, Repo.prefs.progress(q[0].key)?.pos ?: 0L)
+                } else {
+                    val m = Repo.movieDetail(item)
+                    val sub = listOfNotNull(m.year, m.genre).joinToString(" · ").ifBlank { null }
+                    val p = PlayItem(item.key, m.title, sub, m.poster ?: item.image, Repo.streamUrl(m.item), false)
+                    PlayQueue.start(ctx, listOf(p), 0, Repo.prefs.progress(item.key)?.pos ?: 0L)
+                }
+                true
+            }.getOrElse { e -> if (e is kotlinx.coroutines.CancellationException) throw e; false }
+            if (!ok) openRelated(item)
+        }
+    }
 
     fun resume(ctx: Context, p: Prefs.Progress) {
         val k = p.play.key
