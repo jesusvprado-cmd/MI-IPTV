@@ -232,9 +232,21 @@ private fun RelatedRow(item: Item, onPreview: (Item) -> Unit) {
             val rk = uniqueKeys(related) { it.key }
             itemsIndexed(related, key = { i, _ -> rk[i] }) { _, x ->
                 PosterCard(
-                    x.name, x.image, "rel_${x.key}", Modifier.width(105.dp),
+                    x.name, x.image, "rel_${x.key}",
+                    Modifier
+                        .width(105.dp)
+                        // ▲ desde un relacionado lo abre (como OK), con el cursor en Reproducir: arriba ya se veía su
+                        // información y lo natural era darle a Reproducir (antes volvía a la película original).
+                        .onPreviewKeyEvent { e ->
+                            if (e.key == Key.DirectionUp && e.type == KeyEventType.KeyDown) {
+                                if (e.nativeKeyEvent.repeatCount == 0) Actions.openRelated(x)
+                                true
+                            } else false
+                        },
+                    // Sin el título debajo: al pasar el cursor ya sale arriba, en grande, con el resto de datos.
+                    caption = false,
                     onFocus = { f -> if (f) onPreview(x) },
-                ) { Actions.open(x, replace = true) }
+                ) { Actions.openRelated(x) }
             }
         }
     }

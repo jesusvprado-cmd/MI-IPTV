@@ -126,7 +126,9 @@ Si Suso lo pide, se puede instalar y probar cada versión directamente:
   dónde está el cursor. Nunca negrita al pasar el cursor (en ningún menú, lista ni carátula).
   Un solo verde para todo eso: el suave (`C.gold`). El verde intenso solo para estados (VPN activa, interruptores).
 - Películas y Series: al volver desde otra pestaña la cuadrícula empieza arriba (desde una ficha, se conserva).
-- Títulos relacionados: abrir uno sustituye la ficha (un solo «Atrás»). Títulos sin prefijos de lista («ES - »).
+- Títulos relacionados: OK o ▲ sobre uno lo abre, con el cursor en Reproducir (`Actions.openRelated`). Desde la
+  ficha original se apila (Atrás vuelve a ella); de relacionado en relacionado cada uno sustituye al anterior, así
+  que un solo Atrás vuelve a la original. Sin título bajo esas carátulas: ya sale arriba al pasar el cursor. Títulos sin prefijos de lista («ES - »).
 - Portada de Inicio: solo el título y «★ nota · Serie/Película · año · género» (sin duración, sinopsis ni etiquetas
   NUEVO/FHD), y los botones Ver y Más info.
 - Portada de Inicio como en Pepino+: la imagen ocupa todo el ancho y se oscurece solo donde hay texto (a la izquierda,

@@ -12,8 +12,9 @@ import com.suso.miiptv.data.Kind
 import com.suso.miiptv.data.Prefs
 
 sealed interface Screen {
-    data class Movie(val item: Item) : Screen
-    data class Series(val item: Item) : Screen
+    /** [related]: abierta desde «Títulos relacionados» de otra ficha (Atrás vuelve a esa ficha). */
+    data class Movie(val item: Item, val related: Boolean = false) : Screen
+    data class Series(val item: Item, val related: Boolean = false) : Screen
     data object Settings : Screen
     data object HiddenCats : Screen
     data object HiddenChannels : Screen

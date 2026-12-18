@@ -25,6 +25,21 @@ object Actions {
         if (replace) UiState.replaceTop(s) else UiState.push(s)
     }
 
+    /**
+     * Abre un título relacionado (OK o ▲ desde su carátula). Desde la ficha original se apila, para que Atrás vuelva
+     * a ella; saltando de relacionado en relacionado cada uno sustituye al anterior: un solo Atrás vuelve a la original.
+     */
+    fun openRelated(item: Item) {
+        val s = when (item.kind) {
+            Kind.MOVIE -> Screen.Movie(item, related = true)
+            Kind.SERIES -> Screen.Series(item, related = true)
+            Kind.LIVE -> return
+        }
+        val top = UiState.stack.lastOrNull()
+        val fromRelated = (top as? Screen.Movie)?.related == true || (top as? Screen.Series)?.related == true
+        if (fromRelated) UiState.replaceTop(s) else UiState.push(s)
+    }
+
     fun playLive(ctx: Context, list: List<Item>, index: Int, fromPreview: Boolean = false) {
         try {
             PlayQueue.start(ctx, list.map { Repo.playItem(it) }, index, 0, fromPreview)

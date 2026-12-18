@@ -212,6 +212,8 @@ fun PosterCard(
     onFocus: ((Boolean) -> Unit)? = null,
     onLong: (() -> Unit)? = null,
     favBadge: Boolean = true,
+    /** Título debajo de la carátula. Sin él donde ya sale arriba (títulos relacionados de una ficha). */
+    caption: Boolean = true,
     onClick: () -> Unit,
 ) {
     // Sin el año del final, en todas las carátulas (Películas, Series, Inicio, búsqueda, relacionados).
@@ -310,7 +312,7 @@ fun PosterCard(
         // Debajo, solo el título (sin el año: pantallas más limpias, a petición de Suso) y, si se pasa, una línea
         // útil como «Siguiente · T1 E4» en «Seguir viendo».
         val details = if (progress != null) null else subtitle?.takeIf { it.isNotBlank() }
-        Column(
+        if (caption) Column(
             Modifier
                 .graphicsLayer {
                     translationY = (scale - 1f) * widthPx * 1.5f / 2f
