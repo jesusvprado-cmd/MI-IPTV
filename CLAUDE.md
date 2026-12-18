@@ -123,9 +123,10 @@ Si Suso lo pide, se puede instalar y probar cada versión directamente:
 - Películas y Series con mando: ▼ desde el menú va a las carátulas; la lista de categorías solo con ◀.
 - Carátulas como en Pepino+: solo crece la imagen con el cursor (el título de debajo baja lo que crece, sin
   agrandarse); debajo, solo el título (verde con el cursor), sin año (pantallas más limpias, a petición de Suso);
-  única excepción, «Siguiente · T1 E4» en «Seguir viendo». Nada encima de la imagen: ni nota,
+  única excepción, el episodio («T1 E4») en «Seguir viendo». Nada encima de la imagen: ni nota,
   ni calidad, ni «N», ni ✓ de vista, ni corazón de favoritos.
-- «Continuar viendo»: abajo dentro de la carátula, sobre un degradado oscuro, el episodio y una barra de 2 dp verde
+- «Continuar viendo»: abajo dentro de la carátula, sobre un degradado oscuro, solo «T2 E9» en series (nada en
+  películas: ni año ni género ni nombre del episodio; «Siguiente · T2 E10» si toca el siguiente) y una barra de 2 dp verde
   sobre blanco tenue, con margen a los lados (como en Pepino+).
 - Menús (arriba, Ajustes, categorías, rueda): texto en verde = la sección en la que estás; recuadro tenue (globo) =
   dónde está el cursor. Nunca negrita al pasar el cursor (en ningún menú, lista ni carátula).

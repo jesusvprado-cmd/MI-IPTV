@@ -260,8 +260,9 @@ fun HomeRowView(row: HomeRow, listIndex: Int? = null) {
                         focusKey = "${row.key}:${p.play.key}",
                         modifier = Modifier.width(130.dp),
                         progress = if (p.dur > 0) p.pos.toFloat() / p.dur else null,
-                        // Episodio siguiente a uno terminado (aún sin empezar).
-                        subtitle = if (p.pos == 0L && p.play.key.startsWith("EP|")) "Siguiente · " + (p.play.subtitle ?: "") else p.play.subtitle,
+                        // Solo la barra y el título debajo (más limpio, a petición de Suso). En series, además, el episodio
+                        // corto («T2 E9»), sin su nombre; «Siguiente · T2 E10» si es el siguiente a uno terminado.
+                        subtitle = episodeCode(p.play)?.let { if (p.pos == 0L) "Siguiente · $it" else it },
                         onLong = { ItemMenu.open(p) },
                     ) { Actions.resume(ctx, p) }
                 }
@@ -330,4 +331,11 @@ private suspend fun revealRow(key: Any, index: Int) {
         else -> 0f
     }
     if (delta != 0f) st.animateScrollBy(delta, TvBringIntoView.scrollAnimationSpec)
+}
+
+/** «S2E9 - Nombre» → «T2 E9» en los episodios de «Continuar viendo»; null en películas. */
+private fun episodeCode(p: com.suso.miiptv.data.PlayItem): String? {
+    if (!p.key.startsWith("EP|")) return null
+    val m = Regex("""[Ss](\d+)\s*[Ee](\d+)""").find(p.subtitle ?: return null) ?: return null
+    return "T${m.groupValues[1].toInt()} E${m.groupValues[2].toInt()}"
 }
