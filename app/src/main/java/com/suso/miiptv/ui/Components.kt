@@ -128,6 +128,8 @@ fun TvButton(
     vertical: Boolean = false,
     /** Nombre del botón para el lector de pantalla cuando solo lleva icono (p. ej. el corazón de favoritos). */
     description: String? = null,
+    /** Globo tenue siempre puesto y texto blanco sin cursor (el «Reproducir» del móvil, que no tiene cursor). */
+    pill: Boolean = false,
     onClick: () -> Unit,
 ) {
     // Botones en fila (horizontal): como las pestañas de arriba (y Pepino+), el de con el cursor va sobre un globo
@@ -137,7 +139,7 @@ fun TvButton(
     var focused by remember { mutableStateOf(false) }
     @Suppress("UNUSED_VARIABLE") val principal = filled // «Reproducir» se comporta como los demás.
     // Verde vivo para el botón con el cursor (el verde pastel se veía apagado sobre fondo oscuro).
-    val fg = if (focused) C.gold else C.textInactive // el mismo verde suave de toda la app
+    val fg = if (focused) C.gold else if (pill) Color.White else C.textInactive // el mismo verde suave de toda la app
     Row(
         modifier
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
@@ -145,7 +147,7 @@ fun TvButton(
             .tvClick(onClick = onClick)
             .then(
                 if (vertical) Modifier.focusVeil(focused)
-                else Modifier.background(if (focused) C.focusFill else Color.Transparent, RoundedCornerShape(50))
+                else Modifier.background(if (focused || pill) C.focusFill else Color.Transparent, RoundedCornerShape(50))
             )
             .height(46.dp),
         verticalAlignment = Alignment.CenterVertically,

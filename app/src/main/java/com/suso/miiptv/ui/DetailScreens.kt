@@ -195,13 +195,14 @@ private fun BoxScope.HeroImage(url: String?) {
 
 /**
  * Ficha de película en el móvil (o tablet) en vertical: imagen arriba con el logo encima de su parte de abajo, debajo
- * la nota, 4 líneas de sinopsis y los botones, y justo después los relacionados. Todo se desliza; lo que sobre queda
+ * la nota, 3 líneas de sinopsis y los botones, y justo después los relacionados. Todo se desliza; lo que sobre queda
  * abajo del todo (antes, con el diseño de la tele, quedaba un gran hueco negro en medio).
  */
 @Composable
 private fun CompactDetail(shown: HeaderInfo, ownKey: String, hs: HeaderState, item: Item, buttons: @Composable () -> Unit) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val imgH = minOf(maxHeight * 0.46f, maxWidth * 1.1f)
+        // 38 % del alto: así la ficha cabe entera sin deslizar en un teléfono normal (S23).
+        val imgH = minOf(maxHeight * 0.38f, maxWidth * 1.1f)
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
             Box(Modifier.fillMaxWidth()) {
                 Box(Modifier.fillMaxWidth().height(imgH)) {
@@ -235,7 +236,14 @@ private fun CompactDetail(shown: HeaderInfo, ownKey: String, hs: HeaderState, it
 }
 
 /** Líneas de sinopsis en el móvil en vertical (hay sitio de sobra). */
-private const val PLOT_LINES_PHONE = 4
+private const val PLOT_LINES_PHONE = 3
+
+/** Iconos de líneas finas de los botones de la ficha en el teléfono. */
+private object DetailIcons {
+    val plot = lineIcon("sinopsis", "M5 7h14M5 12h14M5 17h9")
+    val trailer = lineIcon("trailer", "M3.5 6.5h17v11h-17zM10.5 9.5v5l4-2.5z")
+    val restart = lineIcon("empezar", "M5 12a7 7 0 1 0 2.1-5M5 4.5v3.5h3.5")
+}
 
 /** Móvil en vertical: la ficha ocupa todo el ancho. */
 @Composable
@@ -629,9 +637,31 @@ fun MovieDetailScreen(item: Item) {
         }
     }
 
+    // En el teléfono: «Reproducir» con su texto y el resto solo iconos de líneas finas (sinopsis, ♥, tráiler), para
+    // que quepan todos sin deslizar.
+    val phoneButtons: @Composable () -> Unit = {
+        if (det == null) {
+            SmallLoading()
+        } else {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                TvButton(
+                    if (prog != null) "Continuar ${fmtTime(prog.pos)}" else "Reproducir",
+                    "d_play", icon = Icons.Filled.PlayArrow, filled = true, pill = true, focusRequester = playFr,
+                ) { play(prog?.pos ?: 0L) }
+                if (prog != null) TvButton(null, "d_restart", icon = DetailIcons.restart, description = "Empezar") { play(0L) }
+                if (hs.overflow) TvButton(null, "d_more", icon = DetailIcons.plot, description = "Sinopsis", focusRequester = hs.moreFr) { hs.fullOpen = true }
+                TvButton(
+                    null, "d_fav", icon = if (fav) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, iconTint = if (fav) C.fav else null,
+                    description = if (fav) "Quitar de favoritos" else "Añadir a favoritos",
+                ) { Actions.toggleFav(ctx, item) }
+                det.trailer?.let { t -> TvButton(null, "d_trailer", icon = DetailIcons.trailer, description = "Tráiler") { Actions.openTrailer(ctx, t) } }
+            }
+        }
+    }
+
     if (compactDetail()) {
         Box(Modifier.fillMaxSize().background(C.bg)) {
-            CompactDetail(shown, own.key, hs, item, buttons)
+            CompactDetail(shown, own.key, hs, item, phoneButtons)
             if (hs.fullOpen) FullPlotPanel(own) { hs.fullOpen = false }
         }
         return

@@ -133,7 +133,9 @@ Si Suso lo pide, se puede instalar y probar cada versión directamente:
   Un solo verde para todo eso: el suave (`C.gold`). El verde intenso solo para estados (VPN activa, interruptores).
 - Películas y Series: al volver desde otra pestaña la cuadrícula empieza arriba (desde una ficha, se conserva).
 - Ficha de película en el móvil/tablet en vertical (`CompactDetail`): imagen arriba con el logo sobre su parte de abajo,
-  nota, 4 líneas de sinopsis, botones y justo debajo los relacionados; todo se desliza (sin hueco negro en medio).
+  nota, 3 líneas de sinopsis, botones y justo debajo los relacionados; cabe sin deslizar en el S23 (imagen al 38 %).
+  Botones en el teléfono: «Reproducir» con texto sobre globo tenue (`pill`) y el resto solo iconos de líneas
+  (sinopsis, ♥, tráiler; `DetailIcons`). En la tele, como siempre.
   Con el dedo, tocar un relacionado abre su ficha (no lo reproduce).
 - Títulos relacionados: OK sobre uno lo reproduce directamente (`Actions.playRelated`: película donde se dejó; serie,
   último episodio empezado o el primero). ▲ abre su ficha, con el cursor en Reproducir (`Actions.openRelated`). Desde la
