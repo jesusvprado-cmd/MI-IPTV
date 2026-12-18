@@ -144,6 +144,10 @@ fun HomeScreen() {
                 // están preparadas antes de llegar. Antes, «TV en directo» se preparaba a mitad del desplazamiento y la
                 // Mi Box se paraba medio segundo: parecían dos saltos.
                 val tvPre = !com.suso.miiptv.data.Device.touch
+                LaunchedEffect(Unit) {
+                    androidx.compose.runtime.snapshotFlow { UiState.homeList.firstVisibleItemIndex to UiState.homeList.firstVisibleItemScrollOffset }
+                        .collect { android.util.Log.d("PEPSCROLL", "${System.currentTimeMillis() % 100000} pos $it") }
+                }
                 LazyColumn(
                     state = UiState.homeList,
                     modifier = Modifier
@@ -329,11 +333,16 @@ private val NoBringIntoView = object : androidx.compose.foundation.gestures.Brin
  */
 private suspend fun revealRow(key: Any, index: Int) {
     val st = UiState.homeList
+    // Primero se deja pasar el fotograma del cambio de cursor (la carátula crece, la portada se oscurece…), que en la
+    // Mi Box tarda ~0,1 s: si la animación ya contara, ese primer fotograma se comía medio movimiento de golpe.
+    androidx.compose.runtime.withFrameNanos { }
+    androidx.compose.runtime.withFrameNanos { }
     val info = st.layoutInfo
     val item = info.visibleItemsInfo.firstOrNull { it.key == key }
     if (item == null) {
         // Aún fuera de la pantalla (se ha bajado muy deprisa): se va a ella directamente, arriba con su margen.
         st.animateScrollToItem(index, -((HomeViewport.height.takeIf { it > 0 } ?: info.viewportSize.height) * 0.14f).toInt())
+        // (salto excepcional: se ha bajado muy deprisa)
         return
     }
     // La pantalla de verdad (la lista se mide más alta para preparar las filas siguientes).
@@ -346,8 +355,14 @@ private suspend fun revealRow(key: Any, index: Int) {
         offset + size > container - margin -> offset + size - (container - margin)
         else -> 0f
     }
-    if (delta != 0f) st.animateScrollBy(delta, TvBringIntoView.scrollAnimationSpec)
+    android.util.Log.d("PEPSCROLL", "${System.currentTimeMillis() % 100000} reveal delta=$delta")
+    if (delta != 0f) st.animateScrollBy(delta, ROW_SCROLL)
 }
+
+/** Cambio de fila en Inicio: arranca despacio, acelera y frena despacio, en 0,6 s (antes salía disparado). */
+private val ROW_SCROLL = androidx.compose.animation.core.tween<Float>(
+    600, easing = androidx.compose.animation.core.CubicBezierEasing(0.4f, 0f, 0.2f, 1f),
+)
 
 /** «S2E9 - Nombre» → «T2 E9» en los episodios de «Continuar viendo»; null en películas. */
 private fun episodeCode(p: com.suso.miiptv.data.PlayItem): String? {
