@@ -165,6 +165,8 @@ Si Suso lo pide, se puede instalar y probar cada versión directamente:
   de abajo estén preparadas (probado también por arriba, desplazando la lista: el cursor se perdía; no repetir): «TV en directo» paraba la Mi
   Box medio segundo a mitad del movimiento. El movimiento (0,6 s, arranque y frenada suaves) ignora la escala de
   animaciones del aparato (`smoothScroll`): la Mi Box de Suso la tiene a 0,5x y duraba la mitad.
+- Inicio con mando: al subir al menú de arriba (Atrás desde una fila) la lista vuelve a la portada, así que al volver de
+  otra pestaña empieza arriba. Al volver de una ficha o del reproductor se queda donde estaba.
 - Filas de Inicio (todas): 24 dp entre carátulas, para que la del cursor no toque a sus vecinas al crecer.
 - Portada de Inicio: debajo, solo puntitos quietos (el actual en verde); sin la barrita que se llenaba con el tiempo.
 - Inicio: cada destacado de la portada dura 6 s, también en modo ligero (12 s se hacía muy lento, a petición de Suso).

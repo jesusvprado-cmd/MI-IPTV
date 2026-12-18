@@ -117,6 +117,17 @@ fun HomeScreen() {
         }
     }
 
+    // Con mando: al subir al menú de arriba (Atrás desde una fila), Inicio vuelve a la portada con el movimiento suave
+    // de siempre. Así se ve la portada mientras estás en el menú y, al volver de otra pestaña, Inicio empieza arriba
+    // (antes seguía en la fila donde lo dejaste). Al volver de una ficha o del reproductor no pasa: no se sube al menú.
+    val topBar = UiState.topBarFocused
+    LaunchedEffect(topBar) {
+        if (topBar && !com.suso.miiptv.data.Device.touch && UiState.tab == Tab.HOME && UiState.stack.isEmpty()) {
+            HomeFocus.row = null
+            runCatching { scrollHomeToTop() }
+        }
+    }
+
     // Aviso cuando a la suscripción le quedan 7 días o menos (la fecha está en Ajustes › Cuenta).
     var expiresIn by remember { mutableStateOf<Long?>(null) }
     LaunchedEffect(dv) {
