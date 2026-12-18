@@ -439,6 +439,10 @@ class Prefs(ctx: Context) {
     fun tmdbLogo(k: String): String? = sp.getString("tmdbl_$k", null)
     fun setTmdbLogo(k: String, url: String) = sp.edit().putString("tmdbl_$k", url).apply()
 
+    /** Edad recomendada en España (TMDB) ya buscada: «+16», «TP» o «none:fecha». */
+    fun tmdbAge(k: String): String? = sp.getString("tmdba_$k", null)
+    fun setTmdbAge(k: String, v: String) = sp.edit().putString("tmdba_$k", v).apply()
+
     /** Ajuste de hora de la guía, en minutos. */
     var epgOffset: Int
         get() = sp.getInt("epg_offset", 0)

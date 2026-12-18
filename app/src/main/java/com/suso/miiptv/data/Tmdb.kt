@@ -84,4 +84,87 @@ object Tmdb {
             }
         }
     }
+
+    // ── Edad recomendada ─────────────────────────────────────────────────────────────────────────────────────────
+
+    private val ages = java.util.concurrent.ConcurrentHashMap<String, String>()
+
+    /** Lo guardado: «+16»/«TP», "" si no tiene (hace menos de una semana) o null si hay que buscarla. */
+    private fun storedAge(ck: String): String? {
+        val v = Repo.prefs.tmdbAge(ck) ?: return null
+        if (!v.startsWith(NONE)) return v
+        val at = v.removePrefix(NONE).toLongOrNull() ?: return null
+        return if (System.currentTimeMillis() - at < RETRY_MS) "" else null
+    }
+
+    /** La edad si ya se buscó antes (sin pedir nada). */
+    fun cachedAge(id: String?, tv: Boolean): String? {
+        val tid = tmdbIdOf(id) ?: return null
+        if (Repo.prefs.tmdbKey.isBlank()) return null
+        val ck = (if (tv) "tv/" else "movie/") + tid
+        return (ages[ck] ?: storedAge(ck))?.ifEmpty { null }
+    }
+
+    /**
+     * Calificación por edades española: «+7», «+12», «+16», «+18» o «TP» (todos los públicos). Solo la de España: las
+     * de otros países (PG-13…) no se corresponden con las nuestras, así que si no hay española no se enseña nada.
+     */
+    suspend fun age(id: String?, tv: Boolean): String? {
+        val tid = tmdbIdOf(id) ?: return null
+        val key = Repo.prefs.tmdbKey.trim()
+        if (key.isEmpty()) return null
+        val ck = (if (tv) "tv/" else "movie/") + tid
+        (ages[ck] ?: storedAge(ck))?.let { ages[ck] = it; return it.ifEmpty { null } }
+        return withContext(Dispatchers.IO) {
+            try {
+                val bearer = key.startsWith("eyJ")
+                val path = if (tv) "content_ratings" else "release_dates"
+                val url = "https://api.themoviedb.org/3/$ck/$path" + if (bearer) "" else "?api_key=$key"
+                val req = Request.Builder().url(url).apply { if (bearer) header("Authorization", "Bearer $key") }.build()
+                val body = Http.client.newCall(req).execute().use { r ->
+                    if (!r.isSuccessful) return@withContext null
+                    r.body?.string() ?: ""
+                }
+                val results = JSONObject(body).optJSONArray("results")
+                var raw: String? = null
+                if (results != null) for (i in 0 until results.length()) {
+                    val o = results.optJSONObject(i) ?: continue
+                    if (o.optString("iso_3166_1") != "ES") continue
+                    if (tv) {
+                        raw = o.optString("rating").takeIf { it.isNotBlank() }
+                    } else {
+                        // Mejor la del estreno en cines (tipo 3); si no, la primera que tenga calificación.
+                        val dates = o.optJSONArray("release_dates") ?: continue
+                        var any: String? = null
+                        for (j in 0 until dates.length()) {
+                            val dd = dates.optJSONObject(j) ?: continue
+                            val c = dd.optString("certification").trim()
+                            if (c.isEmpty()) continue
+                            if (dd.optInt("type") == 3) { raw = c; break }
+                            if (any == null) any = c
+                        }
+                        if (raw == null) raw = any
+                    }
+                }
+                val found = spanishAge(raw) ?: ""
+                ages[ck] = found
+                Repo.prefs.setTmdbAge(ck, found.ifEmpty { NONE + System.currentTimeMillis() })
+                found.ifEmpty { null }
+            } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                null
+            }
+        }
+    }
+
+    /** «16» → «+16»; «TP», «A», «Ai» → «TP»; «X» → «+18»; lo demás, nada. */
+    private fun spanishAge(raw: String?): String? {
+        val r = raw?.trim()?.uppercase()?.removePrefix("+")?.removeSuffix("+") ?: return null
+        r.toIntOrNull()?.let { return if (it in 1..21) "+$it" else null }
+        return when (r) {
+            "TP", "A", "AI", "APTA" -> "TP"
+            "X" -> "+18"
+            else -> null
+        }
+    }
 }

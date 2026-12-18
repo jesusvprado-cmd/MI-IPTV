@@ -317,7 +317,9 @@ fun HeroCarousel(items: List<Item>) {
                             modifier = Modifier.weight(1f, fill = false),
                         )
                         // La nota al final, en el mismo gris (sin verde, a petición de Suso).
-                        if (rating != null) Text(" · ★ $rating", color = C.text2, fontSize = Sz.body, maxLines = 1)
+                        // Edad recomendada (TMDB, España) y nota al final.
+                        val tail = listOfNotNull(hh?.age, rating?.let { "★ $it" }).joinToString(" · ")
+                        if (tail.isNotEmpty()) Text(" · $tail", color = C.text2, fontSize = Sz.body, maxLines = 1)
                     }
                 }
             }

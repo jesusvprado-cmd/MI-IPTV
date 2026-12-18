@@ -100,6 +100,8 @@ internal data class HeaderInfo(
     val shortMeta: String? = null,
     /** Logo del título (TMDB), para la portada de Inicio en lugar del título en texto. */
     val logo: String? = null,
+    /** Edad recomendada en España («+16», «TP»), de TMDB. */
+    val age: String? = null,
     /** Ya se ha buscado el logo (aunque no lo tenga), para no volver a pedirlo. */
     val logoChecked: Boolean = false,
 )
@@ -142,10 +144,14 @@ private fun basicHeader(item: Item) = HeaderInfo(item.key, displayTitle(item.nam
 internal suspend fun loadHeader(item: Item, withLogo: Boolean = false): HeaderInfo = try {
     if (item.kind == Kind.SERIES) {
         val d = Repo.seriesDetail(item)
-        d.header().let { if (withLogo) it.copy(logo = com.suso.miiptv.data.Tmdb.logo(d.tmdbId, tv = true)) else it }
+        d.header().let {
+            if (withLogo) it.copy(logo = com.suso.miiptv.data.Tmdb.logo(d.tmdbId, tv = true), age = com.suso.miiptv.data.Tmdb.age(d.tmdbId, tv = true)) else it
+        }
     } else {
         val d = Repo.movieDetail(item)
-        d.header().let { if (withLogo) it.copy(logo = com.suso.miiptv.data.Tmdb.logo(d.tmdbId, tv = false)) else it }
+        d.header().let {
+            if (withLogo) it.copy(logo = com.suso.miiptv.data.Tmdb.logo(d.tmdbId, tv = false), age = com.suso.miiptv.data.Tmdb.age(d.tmdbId, tv = false)) else it
+        }
     }
 } catch (e: Exception) {
     if (e is kotlinx.coroutines.CancellationException) throw e
@@ -414,16 +420,16 @@ private fun HeaderText(
             }
             Spacer(Modifier.height(6.dp))
             val shownRating = remember(h.rating) { ratingText(h.rating) }
-            if (shownRating != null || h.meta.isNotBlank()) Row(verticalAlignment = Alignment.CenterVertically) {
+            if (shownRating != null || h.meta.isNotBlank() || h.age != null) Row(verticalAlignment = Alignment.CenterVertically) {
                 // La nota al final y en el mismo gris (sin verde: más limpio, a petición de Suso). Si no cabe todo, se
                 // recortan los géneros, nunca la nota.
                 if (h.meta.isNotBlank()) Text(
                     h.meta, color = C.text2, fontSize = Sz.body, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false),
                 )
-                shownRating?.let {
-                    Text((if (h.meta.isNotBlank()) " · " else "") + "★ $it", color = C.text2, fontSize = Sz.body, maxLines = 1)
-                }
+                // Edad y nota al final; si no cabe todo, se recortan los géneros, nunca estas.
+                val tail = listOfNotNull(h.age, shownRating?.let { "★ $it" }).joinToString(" · ")
+                if (tail.isNotEmpty()) Text((if (h.meta.isNotBlank()) " · " else "") + tail, color = C.text2, fontSize = Sz.body, maxLines = 1)
             }
             Spacer(Modifier.height(10.dp))
             PlotAndCredits(h, maxPlotLines, Modifier.weight(1f, fill = false)) { o -> onPlotOverflow(h.key, o) }
@@ -624,7 +630,10 @@ fun MovieDetailScreen(item: Item) {
     val logo by androidx.compose.runtime.produceState(com.suso.miiptv.data.Tmdb.cached(det?.tmdbId, tv = false), det?.tmdbId) {
         value = runCatching { com.suso.miiptv.data.Tmdb.logo(det?.tmdbId, tv = false) }.getOrNull()
     }
-    val own = (det?.header() ?: basicHeader(item)).copy(logo = logo)
+    val age by androidx.compose.runtime.produceState(com.suso.miiptv.data.Tmdb.cachedAge(det?.tmdbId, tv = false), det?.tmdbId) {
+        value = runCatching { com.suso.miiptv.data.Tmdb.age(det?.tmdbId, tv = false) }.getOrNull()
+    }
+    val own = (det?.header() ?: basicHeader(item)).copy(logo = logo, age = age)
     val shown = hs.previewInfo ?: own
     val previewing = hs.previewInfo != null
 
@@ -793,7 +802,10 @@ fun SeriesDetailScreen(item: Item) {
     val logo by androidx.compose.runtime.produceState(com.suso.miiptv.data.Tmdb.cached(det?.tmdbId, tv = true), det?.tmdbId) {
         value = runCatching { com.suso.miiptv.data.Tmdb.logo(det?.tmdbId, tv = true) }.getOrNull()
     }
-    val own = (det?.header() ?: basicHeader(item)).copy(logo = logo)
+    val age by androidx.compose.runtime.produceState(com.suso.miiptv.data.Tmdb.cachedAge(det?.tmdbId, tv = true), det?.tmdbId) {
+        value = runCatching { com.suso.miiptv.data.Tmdb.age(det?.tmdbId, tv = true) }.getOrNull()
+    }
+    val own = (det?.header() ?: basicHeader(item)).copy(logo = logo, age = age)
     val shown = hs.previewInfo ?: own
     val previewing = hs.previewInfo != null
     val clearPreview = Modifier.onFocusChanged { if (it.hasFocus) hs.previewItem = null }
