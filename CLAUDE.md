@@ -106,19 +106,19 @@ Si Suso lo pide, se puede instalar y probar cada versión directamente:
 - Categorías: sin «Series» delante en Series, ni «Cine»/«Saga» en Películas; mayúsculas convertidas a
   mayúscula inicial respetando siglas.
 - Ordenar categorías en el móvil: tocar una y después tocar el sitio donde va.
-- Inicio: en la cabecera, el título primero y debajo «★ nota · Serie/Película · año · género»; botón «▶ Ver» o
+- Inicio: en la cabecera, el título primero y debajo «Serie/Película · año · género · ★ nota»; botón «▶ Ver» o
   «▶ Continuar» (si ya se empezó). El título de la fila con el cursor va en verde, y en la fila de canales de Inicio
   el nombre del canal con el cursor también (en la sección TV, no).
 - ▶ en la última carátula de una fila de Inicio o de una cuadrícula no hace nada (no sale a Ajustes).
 - Guía: casillas en grises neutros (en emisión, algo más claras); la del cursor, recuadro más claro con texto verde, como en los menús. Nada de fondos verdes. Columna de canales solo con el logo (el nombre completo sale arriba, junto al horario); sin logo, el nombre dentro del recuadro.
-- Fichas: título primero; debajo «★ nota (verde) · año · duración · género»; en un relacionado, sin la línea «Vista
+- Fichas: título primero; debajo «año · duración · género · ★ nota», todo en gris (la nota al final y sin verde); en un relacionado, sin la línea «Vista
   previa · OK para abrir» (quitada a petición de Suso: OK abre sin que haga falta decirlo). Sinopsis de 2 líneas en películas y
   series (`PLOT_LINES`), sin dirección ni reparto: todo eso en el botón «Sinopsis» (antes «Leer más»). En la tele, imagen
   de fondo a pantalla completa (encuadrada arriba, oscurecida a la izquierda y abajo) y logo de TMDB en vez del título
   (si no hay, el título en texto), también al pasar por un relacionado, siempre en un hueco de la misma altura
   (`TITLE_BOX_H`) para que los botones no salten. Fichas ya pedidas en memoria 10 min (`Repo.peekDetail`) y logos ya
   buscados (`Tmdb.cached`): al abrir un relacionado sale todo a la vez, sin título en texto antes del logo, y carátulas relacionadas de 105 dp, 24 dp entre ellas y 24 dp encima
-  para que al crecer no toquen «Títulos relacionados». Notas siempre con un decimal y coma («8,3», `ratingText`), también en Inicio (verde).
+  para que al crecer no toquen «Títulos relacionados». Notas siempre con un decimal y coma («8,3», `ratingText`), también en Inicio (en gris, al final).
 - Películas y Series con mando: ▼ desde el menú va a las carátulas; la lista de categorías solo con ◀.
 - Carátulas como en Pepino+: solo crece la imagen con el cursor (el título de debajo baja lo que crece, sin
   agrandarse); debajo, solo el título (verde con el cursor), sin año (pantallas más limpias, a petición de Suso);
@@ -135,7 +135,7 @@ Si Suso lo pide, se puede instalar y probar cada versión directamente:
   ficha original se apila (Atrás vuelve a ella); de relacionado en relacionado cada uno sustituye al anterior, así
   que un solo Atrás vuelve a la original. Sin título bajo esas carátulas: ya sale arriba al pasar el cursor. Las fichas de los 10 primeros
   relacionados se cargan por adelantado (`HeaderState.prefetch`) para que la información salga al momento. Títulos sin prefijos de lista («ES - »).
-- Portada de Inicio: solo el título y «★ nota · Serie/Película · año · género» (sin duración, sinopsis ni etiquetas
+- Portada de Inicio: solo el título y «Serie/Película · año · género · ★ nota» (todo en gris) (sin duración, sinopsis ni etiquetas
   NUEVO/FHD), y los botones Ver y Más info.
 - Portada de Inicio como en Pepino+: la imagen ocupa todo el ancho y se oscurece solo donde hay texto (a la izquierda,
   un poco arriba y fundida con el fondo abajo), encuadrada hacia arriba (`BiasAlignment(0, -0.7)`) para no cortar

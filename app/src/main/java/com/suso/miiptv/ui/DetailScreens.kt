@@ -320,11 +320,15 @@ private fun HeaderText(
             Spacer(Modifier.height(6.dp))
             val shownRating = remember(h.rating) { ratingText(h.rating) }
             if (shownRating != null || h.meta.isNotBlank()) Row(verticalAlignment = Alignment.CenterVertically) {
+                // La nota al final y en el mismo gris (sin verde: más limpio, a petición de Suso). Si no cabe todo, se
+                // recortan los géneros, nunca la nota.
+                if (h.meta.isNotBlank()) Text(
+                    h.meta, color = C.text2, fontSize = Sz.body, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
                 shownRating?.let {
-                    Text("★ $it", color = C.gold, fontSize = Sz.body, maxLines = 1)
-                    if (h.meta.isNotBlank()) Text(" · ", color = C.text2, fontSize = Sz.body, maxLines = 1)
+                    Text((if (h.meta.isNotBlank()) " · " else "") + "★ $it", color = C.text2, fontSize = Sz.body, maxLines = 1)
                 }
-                if (h.meta.isNotBlank()) Text(h.meta, color = C.text2, fontSize = Sz.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             Spacer(Modifier.height(10.dp))
             PlotAndCredits(h, maxPlotLines, Modifier.weight(1f, fill = false)) { o -> onPlotOverflow(h.key, o) }

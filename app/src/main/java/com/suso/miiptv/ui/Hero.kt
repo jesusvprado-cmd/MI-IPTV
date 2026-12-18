@@ -283,7 +283,7 @@ fun HeroCarousel(items: List<Item>) {
                 val it2 = items.firstOrNull { it.key == key } ?: item
                 val hh = HeroState.headers[key]
                 Column {
-                    // Solo el título y, debajo, «★ nota · Serie/Película · año · género». Sin duración, sin sinopsis y
+                    // Solo el título y, debajo, «Serie/Película · año · género · ★ nota». Sin duración, sin sinopsis y
                     // sin las etiquetas NUEVO o FHD, para una portada más limpia (a petición de Suso).
                     // Como en Pepino+: el logo del título (TMDB) si lo hay; si no, o si no carga, el título en texto.
                     var logoFailed by remember(key) { mutableStateOf(false) }
@@ -307,15 +307,13 @@ fun HeroCarousel(items: List<Item>) {
                         ?.let { String.format(java.util.Locale("es", "ES"), "%.1f", if (it > 10) it / 10 else it) }
                     val kindWord = if (it2.kind == Kind.SERIES) "Serie" else "Película"
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        if (rating != null) {
-                            Text("★ $rating", color = C.gold, fontSize = Sz.body, fontWeight = FontWeight.SemiBold, maxLines = 1)
-                            Text(" · ", color = C.text2, fontSize = Sz.body, maxLines = 1)
-                        }
                         Text(
                             listOfNotNull(kindWord, (hh?.shortMeta ?: hh?.meta)?.takeIf { it.isNotBlank() }).joinToString(" · "),
                             color = C.text2, fontSize = Sz.body, maxLines = 1, overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f, fill = false),
                         )
+                        // La nota al final, en el mismo gris (sin verde, a petición de Suso).
+                        if (rating != null) Text(" · ★ $rating", color = C.text2, fontSize = Sz.body, maxLines = 1)
                     }
                 }
             }
