@@ -212,6 +212,9 @@ private fun buttonsScroll(): Modifier =
 /** Líneas de sinopsis en las fichas (películas y series); el botón «Sinopsis» la enseña entera con el reparto. */
 private const val PLOT_LINES = 2
 
+/** Hueco fijo del logo o del título de la ficha (cabe un título de dos líneas). */
+private val TITLE_BOX_H = 88.dp
+
 /**
  * Fila de títulos relacionados. Al pasar por encima de uno se avisa con [onPreview]
  * para que la cabecera muestre sus datos sin pulsar OK.
@@ -297,19 +300,22 @@ private fun HeaderText(
         Column(Modifier.fillMaxWidth()) {
             // Primero el logo de TMDB (como en Inicio) o, si no hay, el título; debajo, la nota con el año y el género.
             var logoFailed by remember(h.logo) { mutableStateOf(false) }
-            if (h.logo != null && !logoFailed) {
-                AsyncImage(
-                    model = h.logo, contentDescription = h.title, contentScale = ContentScale.Fit,
-                    alignment = Alignment.CenterStart,
-                    onError = { logoFailed = true },
-                    modifier = Modifier.heightIn(max = 88.dp).widthIn(max = 340.dp),
-                )
-                Spacer(Modifier.height(4.dp))
-            } else {
-                Text(
-                    h.title, color = titleColor, fontSize = Sz.title, fontWeight = FontWeight.Bold,
-                    lineHeight = 36.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
-                )
+            // Siempre la misma altura (logo alto o bajito, o título en texto): los botones no suben ni bajan al pasar
+            // por los relacionados. El logo o el título, pegados abajo, junto a la nota.
+            Box(Modifier.height(TITLE_BOX_H), contentAlignment = Alignment.BottomStart) {
+                if (h.logo != null && !logoFailed) {
+                    AsyncImage(
+                        model = h.logo, contentDescription = h.title, contentScale = ContentScale.Fit,
+                        alignment = Alignment.BottomStart,
+                        onError = { logoFailed = true },
+                        modifier = Modifier.heightIn(max = TITLE_BOX_H).widthIn(max = 340.dp),
+                    )
+                } else {
+                    Text(
+                        h.title, color = titleColor, fontSize = Sz.title, fontWeight = FontWeight.Bold,
+                        lineHeight = 36.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
             Spacer(Modifier.height(6.dp))
             val shownRating = remember(h.rating) { ratingText(h.rating) }
@@ -486,7 +492,7 @@ private fun SmallLoading() {
 @Composable
 fun MovieDetailScreen(item: Item) {
     val ctx = LocalContext.current
-    var d by remember(item.key) { mutableStateOf<MovieDetail?>(null) }
+    var d by remember(item.key) { mutableStateOf(Repo.peekDetail(item) as? MovieDetail) }
     LaunchedEffect(item.key) {
         d = try {
             Repo.movieDetail(item)
@@ -511,7 +517,8 @@ fun MovieDetailScreen(item: Item) {
     }
     val hs = rememberHeaderState(item.key)
     // Logo de TMDB en vez del título (si hay clave en Ajustes y el proveedor da el id); si no, el título en texto.
-    val logo by androidx.compose.runtime.produceState<String?>(null, det?.tmdbId) {
+    // Si ya se buscó (al pasar por su carátula), sale desde el principio: sin el título en texto antes del logo.
+    val logo by androidx.compose.runtime.produceState(com.suso.miiptv.data.Tmdb.cached(det?.tmdbId, tv = false), det?.tmdbId) {
         value = runCatching { com.suso.miiptv.data.Tmdb.logo(det?.tmdbId, tv = false) }.getOrNull()
     }
     val own = (det?.header() ?: basicHeader(item)).copy(logo = logo)
@@ -598,7 +605,7 @@ private fun epKey(seriesId: String, ep: Episode) = "EP|$seriesId|${ep.id}"
 @Composable
 fun SeriesDetailScreen(item: Item) {
     val ctx = LocalContext.current
-    var d by remember(item.key) { mutableStateOf<SeriesDetail?>(null) }
+    var d by remember(item.key) { mutableStateOf(Repo.peekDetail(item) as? SeriesDetail) }
     var failed by remember(item.key) { mutableStateOf(false) }
     LaunchedEffect(item.key) {
         d = try {
@@ -641,7 +648,8 @@ fun SeriesDetailScreen(item: Item) {
         }
     }
     // Logo de TMDB en vez del título (si hay clave en Ajustes y el proveedor da el id); si no, el título en texto.
-    val logo by androidx.compose.runtime.produceState<String?>(null, det?.tmdbId) {
+    // Si ya se buscó (al pasar por su carátula), sale desde el principio: sin el título en texto antes del logo.
+    val logo by androidx.compose.runtime.produceState(com.suso.miiptv.data.Tmdb.cached(det?.tmdbId, tv = true), det?.tmdbId) {
         value = runCatching { com.suso.miiptv.data.Tmdb.logo(det?.tmdbId, tv = true) }.getOrNull()
     }
     val own = (det?.header() ?: basicHeader(item)).copy(logo = logo)

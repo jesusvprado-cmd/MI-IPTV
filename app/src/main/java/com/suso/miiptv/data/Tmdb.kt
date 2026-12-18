@@ -16,6 +16,14 @@ fun tmdbIdOf(raw: String?): String? = raw?.trim()?.takeIf { it.isNotEmpty() && i
 object Tmdb {
     private val memory = java.util.concurrent.ConcurrentHashMap<String, String>()
 
+    /** El logo si ya se buscó antes (sin pedir nada), para enseñarlo desde el primer momento. */
+    fun cached(id: String?, tv: Boolean): String? {
+        val tid = tmdbIdOf(id) ?: return null
+        if (Repo.prefs.tmdbKey.isBlank()) return null
+        val ck = (if (tv) "tv/" else "movie/") + tid
+        return (memory[ck] ?: Repo.prefs.tmdbLogo(ck))?.ifEmpty { null }
+    }
+
     /** Dirección del logo (primero en español, si no en inglés o sin idioma), o null. */
     suspend fun logo(id: String?, tv: Boolean): String? {
         val tid = tmdbIdOf(id) ?: return null

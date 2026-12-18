@@ -115,7 +115,9 @@ Si Suso lo pide, se puede instalar y probar cada versión directamente:
   previa · OK para abrir» (quitada a petición de Suso: OK abre sin que haga falta decirlo). Sinopsis de 2 líneas en películas y
   series (`PLOT_LINES`), sin dirección ni reparto: todo eso en el botón «Sinopsis» (antes «Leer más»). En la tele, imagen
   de fondo a pantalla completa (encuadrada arriba, oscurecida a la izquierda y abajo) y logo de TMDB en vez del título
-  (si no hay, el título en texto), también al pasar por un relacionado, y carátulas relacionadas de 105 dp, 24 dp entre ellas y 24 dp encima
+  (si no hay, el título en texto), también al pasar por un relacionado, siempre en un hueco de la misma altura
+  (`TITLE_BOX_H`) para que los botones no salten. Fichas ya pedidas en memoria 10 min (`Repo.peekDetail`) y logos ya
+  buscados (`Tmdb.cached`): al abrir un relacionado sale todo a la vez, sin título en texto antes del logo, y carátulas relacionadas de 105 dp, 24 dp entre ellas y 24 dp encima
   para que al crecer no toquen «Títulos relacionados». Notas siempre con un decimal y coma («8,3», `ratingText`), también en Inicio (verde).
 - Películas y Series con mando: ▼ desde el menú va a las carátulas; la lista de categorías solo con ◀.
 - Carátulas como en Pepino+: solo crece la imagen con el cursor (el título de debajo baja lo que crece, sin

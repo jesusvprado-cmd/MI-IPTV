@@ -211,9 +211,37 @@ object Repo {
     fun favorites(kind: Kind): List<Item> = prefs.favorites().filter { it.kind == kind && visible(it) }
         .map { if (it.kind == Kind.LIVE) it.copy(name = ChannelNames.display(it.name)) else it }
 
-    suspend fun movieDetail(item: Item): MovieDetail = src().movieDetail(item)
+    /**
+     * Fichas ya pedidas, en memoria unos minutos: al abrir un título relacionado (ya cargado al pasar por su carátula)
+     * sale al momento, sin volver a pedirlo. Va por lista (`src()`), para no mezclar listas distintas.
+     */
+    private class CachedDetail(val src: Any, val at: Long, val value: Any)
+    private val detailCache = object : LinkedHashMap<String, CachedDetail>(64, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, CachedDetail>?) = size > 80
+    }
+    private const val DETAIL_TTL_MS = 10 * 60_000L
 
-    suspend fun seriesDetail(item: Item): SeriesDetail = src().seriesDetail(item)
+    private suspend fun <T : Any> cachedDetail(item: Item, load: suspend () -> T): T {
+        val s = src()
+        val now = System.currentTimeMillis()
+        synchronized(detailCache) { detailCache[item.key] }?.let { c ->
+            @Suppress("UNCHECKED_CAST")
+            if (c.src === s && now - c.at < DETAIL_TTL_MS) (c.value as? T)?.let { return it }
+        }
+        val v = load()
+        synchronized(detailCache) { detailCache[item.key] = CachedDetail(s, now, v) }
+        return v
+    }
+
+    /** La ficha si ya está en memoria (sin pedir nada): la pantalla sale entera desde el primer momento. */
+    fun peekDetail(item: Item): Any? {
+        val c = synchronized(detailCache) { detailCache[item.key] } ?: return null
+        return c.value.takeIf { c.src === source && System.currentTimeMillis() - c.at < DETAIL_TTL_MS }
+    }
+
+    suspend fun movieDetail(item: Item): MovieDetail = cachedDetail(item) { src().movieDetail(item) }
+
+    suspend fun seriesDetail(item: Item): SeriesDetail = cachedDetail(item) { src().seriesDetail(item) }
 
     suspend fun epg(item: Item): List<EpgEntry> {
         if (!prefs.epgEnabled || item.kind != Kind.LIVE) return emptyList()
