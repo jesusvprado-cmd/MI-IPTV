@@ -1,6 +1,7 @@
 package com.suso.miiptv.ui
 
 import kotlinx.coroutines.launch
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.layout.Arrangement
@@ -133,7 +134,10 @@ fun HomeScreen() {
             if (rows.isEmpty()) {
                 EmptyText("La lista no tiene contenido")
             } else {
-                CompositionLocalProvider(LocalBringIntoViewSpec provides RevealBringIntoView) {
+                // Con mando, la lista no se mueve sola al cambiar el cursor: cada fila se coloca ella misma con un único
+                // desplazamiento (`HomeRowView`) y la portada, con el suyo. Antes se sumaban dos movimientos seguidos
+                // (el de la carátula y el de la fila entera) y se notaba un tirón en dos tiempos.
+                CompositionLocalProvider(LocalBringIntoViewSpec provides if (com.suso.miiptv.data.Device.touch) RevealBringIntoView else NoBringIntoView) {
                 LazyColumn(
                     state = UiState.homeList,
                     modifier = Modifier.fillMaxSize(),
@@ -141,9 +145,10 @@ fun HomeScreen() {
                 ) {
                     if (expiresIn != null) item(key = "expiry") { ExpiryNotice(expiresIn!!) }
                     if (hero.isNotEmpty()) item(key = "hero") { HeroCarousel(hero) }
-                    items(rows, key = { it.key }) { row ->
+                    val first = (if (expiresIn != null) 1 else 0) + (if (hero.isNotEmpty()) 1 else 0)
+                    itemsIndexed(rows, key = { _, r -> r.key }) { i, row ->
                         // Las filas horizontales mantienen el desplazamiento normal de TV.
-                        CompositionLocalProvider(LocalBringIntoViewSpec provides TvBringIntoView) { HomeRowView(row) }
+                        CompositionLocalProvider(LocalBringIntoViewSpec provides TvBringIntoView) { HomeRowView(row, first + i) }
                     }
                 }
                 }
@@ -184,7 +189,8 @@ object HomeFocus {
 /** Fila horizontal con título, como en la pantalla de Inicio de las capturas. */
 @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-fun HomeRowView(row: HomeRow) {
+/** [listIndex]: posición en la lista de Inicio (allí se coloca sola, ver [revealRow]); null en otras pantallas. */
+fun HomeRowView(row: HomeRow, listIndex: Int? = null) {
     val ctx = LocalContext.current
     // La fila con el foco se ve entera; las demás se atenúan un poco, con transición suave.
     val active = HomeFocus.row
@@ -208,7 +214,8 @@ fun HomeRowView(row: HomeRow) {
                     // Sin esperar y en el mismo instante que el desplazamiento propio del cursor (que solo enseña la
                     // carátula): así la lista hace un único movimiento hasta la fila entera. Antes, con 30 ms de espera,
                     // eran dos movimientos seguidos y se notaba un tirón en dos tiempos (p. ej. de «Ver» a «Continuar viendo»).
-                    scope.launch(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) { rowView.bringIntoView() }
+                    if (listIndex != null) scope.launch { revealRow(row.key, listIndex) }
+                    else scope.launch { kotlinx.coroutines.delay(30); rowView.bringIntoView() }
                 }
                 hadFocus[0] = s.hasFocus
             }
@@ -291,4 +298,36 @@ fun HomeRowView(row: HomeRow) {
         }
         }
     }
+}
+
+/** La lista vertical de Inicio no se desplaza sola (con mando): ver [revealRow]. */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+private val NoBringIntoView = object : androidx.compose.foundation.gestures.BringIntoViewSpec {
+    override val scrollAnimationSpec = TvBringIntoView.scrollAnimationSpec
+    override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float = 0f
+}
+
+/**
+ * Coloca la fila entera a la vista con un solo movimiento suave, con el mismo margen que antes (14 % de la pantalla):
+ * al bajar queda abajo, al subir queda arriba; si ya se ve entera, no se mueve.
+ */
+private suspend fun revealRow(key: Any, index: Int) {
+    val st = UiState.homeList
+    val info = st.layoutInfo
+    val item = info.visibleItemsInfo.firstOrNull { it.key == key }
+    if (item == null) {
+        // Aún fuera de la pantalla (se ha bajado muy deprisa): se va a ella directamente, arriba con su margen.
+        st.animateScrollToItem(index, -(info.viewportSize.height * 0.14f).toInt())
+        return
+    }
+    val container = info.viewportSize.height.toFloat()
+    val size = item.size.toFloat()
+    val offset = item.offset.toFloat()
+    val margin = (container * 0.14f).coerceAtMost(container - size).coerceAtLeast(0f)
+    val delta = when {
+        offset < margin -> offset - margin
+        offset + size > container - margin -> offset + size - (container - margin)
+        else -> 0f
+    }
+    if (delta != 0f) st.animateScrollBy(delta, TvBringIntoView.scrollAnimationSpec)
 }
