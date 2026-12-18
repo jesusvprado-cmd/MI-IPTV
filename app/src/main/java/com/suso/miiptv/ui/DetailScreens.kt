@@ -103,6 +103,8 @@ internal data class HeaderInfo(
     val logo: String? = null,
     /** La imagen es la carátula vertical (no hay fondo horizontal): se enseña entera a la derecha, sin ampliarla. */
     val poster: Boolean = false,
+    /** Aún se está buscando el logo (solo la primera vez, como mucho 1,5 s): el hueco del título se queda vacío. */
+    val logoPending: Boolean = false,
     /** Edad recomendada en España («+16», «TP»), de TMDB. */
     val age: String? = null,
     /** Ya se ha buscado el logo (aunque no lo tenga), para no volver a pedirlo. */
@@ -172,6 +174,13 @@ internal fun tmdbQuery(name: String): String =
 internal fun tmdbYear(year: String?, name: String): String? =
     year?.trim()?.take(4)?.takeIf { it.length == 4 && it.all(Char::isDigit) }
         ?: Regex("""[(\[]\s*((?:19|20)\d{2})\s*[)\]]""").find(name)?.groupValues?.get(1)
+
+/** Estado inicial del logo: ya guardado (sale al momento), sin clave (no hay que esperar) o aún por buscar. */
+private fun logoStart(id: String?, tv: Boolean): Pair<Boolean, String?> {
+    if (com.suso.miiptv.data.Repo.prefs.tmdbKey.isBlank()) return Pair(true, null)
+    val c = com.suso.miiptv.data.Tmdb.cached(id, tv)
+    return if (c != null || com.suso.miiptv.data.Tmdb.knownNoLogo(id, tv)) Pair(true, c) else Pair(false, null)
+}
 
 /** Sin fondo del proveedor: el de TMDB, si lo hay. */
 private fun HeaderInfo.withBackdrop(url: String?) = if (url != null && poster) copy(image = url, poster = false) else this
@@ -465,7 +474,7 @@ private fun HeaderText(
                         onError = { logoFailed = true },
                         modifier = Modifier.heightIn(max = TITLE_BOX_H).widthIn(max = 340.dp),
                     )
-                } else {
+                } else if (!h.logoPending) {
                     Text(
                         h.title, color = titleColor, fontSize = Sz.title, fontWeight = FontWeight.Bold,
                         lineHeight = 36.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
@@ -689,9 +698,20 @@ fun MovieDetailScreen(item: Item) {
         val m = det ?: return@produceState
         value = m.tmdbId ?: runCatching { com.suso.miiptv.data.Tmdb.findId(tmdbQuery(m.title), tmdbYear(m.year, m.title), tv = false) }.getOrNull()
     }
-    val logo by androidx.compose.runtime.produceState(com.suso.miiptv.data.Tmdb.cached(tid, tv = false), tid) {
-        value = runCatching { com.suso.miiptv.data.Tmdb.logo(tid, tv = false) }.getOrNull()
+    // Logo: (ya se sabe si hay, dirección). La primera vez (buscar el número por el nombre y luego el logo) el título
+    // en texto salía antes y luego cambiaba al logo: ahora el hueco espera vacío hasta 1,5 s.
+    val logoState by androidx.compose.runtime.produceState(
+        logoStart(det?.tmdbId ?: det?.let { com.suso.miiptv.data.Tmdb.cachedFind(tmdbQuery(it.title), tmdbYear(it.year, it.title), tv = false) }, false),
+        det == null,
+    ) {
+        val m = det ?: return@produceState
+        if (value.first) return@produceState
+        val id = m.tmdbId ?: runCatching { com.suso.miiptv.data.Tmdb.findId(tmdbQuery(m.title), tmdbYear(m.year, m.title), tv = false) }.getOrNull()
+        value = Pair(true, runCatching { com.suso.miiptv.data.Tmdb.logo(id, tv = false) }.getOrNull())
     }
+    var logoWait by remember(item.key) { mutableStateOf(com.suso.miiptv.data.Repo.prefs.tmdbKey.isNotBlank()) }
+    LaunchedEffect(item.key) { delay(1500); logoWait = false }
+    val logo = logoState.second
     val age by androidx.compose.runtime.produceState(com.suso.miiptv.data.Tmdb.cachedAge(tid, tv = false), tid) {
         value = runCatching { com.suso.miiptv.data.Tmdb.age(tid, tv = false) }.getOrNull()
     }
@@ -712,7 +732,8 @@ fun MovieDetailScreen(item: Item) {
         value = Pair(true, runCatching { com.suso.miiptv.data.Tmdb.backdrop(tid, tv = false) }.getOrNull())
     }
     // Hasta saber qué fondo va (ficha aún sin datos, o esperando a TMDB), sin imagen en vez de la carátula.
-    val own = (det?.header() ?: basicHeader(item)).copy(logo = logo, age = age).withBackdrop(tmdbBack.second)
+    val own = (det?.header() ?: basicHeader(item)).copy(logo = logo, age = age, logoPending = logoWait && !logoState.first)
+        .withBackdrop(tmdbBack.second)
         .let { if ((det == null || !tmdbBack.first) && it.poster) it.copy(image = null) else it }
     val shown = hs.previewInfo ?: own
     val previewing = hs.previewInfo != null
@@ -887,9 +908,20 @@ fun SeriesDetailScreen(item: Item) {
         val m = det ?: return@produceState
         value = m.tmdbId ?: runCatching { com.suso.miiptv.data.Tmdb.findId(tmdbQuery(m.title), tmdbYear(m.year, m.title), tv = true) }.getOrNull()
     }
-    val logo by androidx.compose.runtime.produceState(com.suso.miiptv.data.Tmdb.cached(tid, tv = true), tid) {
-        value = runCatching { com.suso.miiptv.data.Tmdb.logo(tid, tv = true) }.getOrNull()
+    // Logo: (ya se sabe si hay, dirección). La primera vez (buscar el número por el nombre y luego el logo) el título
+    // en texto salía antes y luego cambiaba al logo: ahora el hueco espera vacío hasta 1,5 s.
+    val logoState by androidx.compose.runtime.produceState(
+        logoStart(det?.tmdbId ?: det?.let { com.suso.miiptv.data.Tmdb.cachedFind(tmdbQuery(it.title), tmdbYear(it.year, it.title), tv = true) }, true),
+        det == null,
+    ) {
+        val m = det ?: return@produceState
+        if (value.first) return@produceState
+        val id = m.tmdbId ?: runCatching { com.suso.miiptv.data.Tmdb.findId(tmdbQuery(m.title), tmdbYear(m.year, m.title), tv = true) }.getOrNull()
+        value = Pair(true, runCatching { com.suso.miiptv.data.Tmdb.logo(id, tv = true) }.getOrNull())
     }
+    var logoWait by remember(item.key) { mutableStateOf(com.suso.miiptv.data.Repo.prefs.tmdbKey.isNotBlank()) }
+    LaunchedEffect(item.key) { delay(1500); logoWait = false }
+    val logo = logoState.second
     val age by androidx.compose.runtime.produceState(com.suso.miiptv.data.Tmdb.cachedAge(tid, tv = true), tid) {
         value = runCatching { com.suso.miiptv.data.Tmdb.age(tid, tv = true) }.getOrNull()
     }
@@ -910,7 +942,8 @@ fun SeriesDetailScreen(item: Item) {
         value = Pair(true, runCatching { com.suso.miiptv.data.Tmdb.backdrop(tid, tv = true) }.getOrNull())
     }
     // Hasta saber qué fondo va (ficha aún sin datos, o esperando a TMDB), sin imagen en vez de la carátula.
-    val own = (det?.header() ?: basicHeader(item)).copy(logo = logo, age = age).withBackdrop(tmdbBack.second)
+    val own = (det?.header() ?: basicHeader(item)).copy(logo = logo, age = age, logoPending = logoWait && !logoState.first)
+        .withBackdrop(tmdbBack.second)
         .let { if ((det == null || !tmdbBack.first) && it.poster) it.copy(image = null) else it }
     val shown = hs.previewInfo ?: own
     val previewing = hs.previewInfo != null

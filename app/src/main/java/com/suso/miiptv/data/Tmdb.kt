@@ -24,6 +24,13 @@ object Tmdb {
         return (memory[ck] ?: stored(ck))?.ifEmpty { null }
     }
 
+    /** Ya se sabe que no tiene logo (buscado hace menos de una semana): no hay que esperarlo. */
+    fun knownNoLogo(id: String?, tv: Boolean): Boolean {
+        val tid = tmdbIdOf(id) ?: return false
+        val ck = (if (tv) "tv/" else "movie/") + tid
+        return (memory[ck] ?: stored(ck)) == ""
+    }
+
     /** Sin logo: se apunta la fecha y se vuelve a mirar pasada una semana (TMDB los va añadiendo). */
     private const val NONE = "none:"
     private const val RETRY_MS = 7L * 24 * 3600_000
