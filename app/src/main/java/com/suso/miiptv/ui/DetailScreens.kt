@@ -193,6 +193,50 @@ private fun BoxScope.HeroImage(url: String?) {
     }
 }
 
+/**
+ * Ficha de película en el móvil (o tablet) en vertical: imagen arriba con el logo encima de su parte de abajo, debajo
+ * la nota, 4 líneas de sinopsis y los botones, y justo después los relacionados. Todo se desliza; lo que sobre queda
+ * abajo del todo (antes, con el diseño de la tele, quedaba un gran hueco negro en medio).
+ */
+@Composable
+private fun CompactDetail(shown: HeaderInfo, ownKey: String, hs: HeaderState, item: Item, buttons: @Composable () -> Unit) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val imgH = minOf(maxHeight * 0.46f, maxWidth * 1.1f)
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+            Box(Modifier.fillMaxWidth()) {
+                Box(Modifier.fillMaxWidth().height(imgH)) {
+                    Crossfade(targetState = shown.image, animationSpec = tween(400), label = "heroc") { u ->
+                        if (u != null) AsyncImage(
+                            model = u, contentDescription = null, contentScale = ContentScale.Crop,
+                            alignment = androidx.compose.ui.BiasAlignment(0f, -0.6f), modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+                    Box(
+                        Modifier.fillMaxSize().background(
+                            Brush.verticalGradient(0f to Color.Transparent, 0.5f to Color.Transparent, 0.8f to C.bg.copy(alpha = 0.85f), 1f to C.bg)
+                        )
+                    )
+                }
+                // El logo (o el título) sobre la parte de abajo de la imagen, ya fundida con el fondo.
+                Column(Modifier.padding(start = detailStart(), end = 18.dp, top = (imgH - TITLE_BOX_H - 8.dp).coerceAtLeast(0.dp))) {
+                    // Alto máximo para que la sinopsis (que reparte el sitio con `weight`) se pueda medir dentro de lo que se desliza.
+                    HeaderText(shown, C.gold, PLOT_LINES_PHONE, Modifier.fillMaxWidth().heightIn(max = 420.dp), ownKey = ownKey) { k, o ->
+                        if (k == ownKey) hs.overflow = o
+                    }
+                    Spacer(Modifier.height(20.dp))
+                    buttons()
+                }
+            }
+            Spacer(Modifier.height(28.dp))
+            RelatedRow(item, hs)
+            Spacer(Modifier.height(24.dp))
+        }
+    }
+}
+
+/** Líneas de sinopsis en el móvil en vertical (hay sitio de sobra). */
+private const val PLOT_LINES_PHONE = 4
+
 /** Móvil en vertical: la ficha ocupa todo el ancho. */
 @Composable
 internal fun compactDetail(): Boolean = isNarrowTouch() // móvil, o tablet en vertical
@@ -270,7 +314,11 @@ private fun RelatedRow(item: Item, hs: HeaderState) {
                     // Sin el título debajo: al pasar el cursor ya sale arriba, en grande, con el resto de datos.
                     caption = false,
                     onFocus = { f -> if (f) onPreview(x) },
-                ) { Actions.playRelated(ctx, x) }
+                ) {
+                    // Con mando, OK reproduce (arriba ya se veía su información). Con el dedo no hay cursor que la
+                    // enseñe antes: se abre su ficha.
+                    if (com.suso.miiptv.data.Device.touch) Actions.openRelated(x) else Actions.playRelated(ctx, x)
+                }
             }
         }
     }
@@ -549,6 +597,46 @@ fun MovieDetailScreen(item: Item) {
         }
     }
 
+    val buttons: @Composable () -> Unit = {
+        if (det == null) {
+            SmallLoading()
+        } else {
+            Row(
+                Modifier
+                    .then(buttonsScroll())
+                    .graphicsLayer { alpha = if (previewing) 0.35f else 1f }
+                    .onFocusChanged { if (it.hasFocus) hs.previewItem = null },
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                TvButton(
+                    if (prog != null) "Continuar ${fmtTime(prog.pos)}" else "Reproducir",
+                    "d_play",
+                    icon = Icons.Filled.PlayArrow,
+                    filled = true,
+                    focusRequester = playFr,
+                ) { play(prog?.pos ?: 0L) }
+                if (prog != null) TvButton("Empezar", "d_restart") { play(0L) }
+                if (hs.overflow) TvButton("Sinopsis", "d_more", focusRequester = hs.moreFr) { hs.fullOpen = true }
+                TvButton(
+                    null, "d_fav", icon = if (fav) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, iconTint = if (fav) C.fav else null,
+                    description = if (fav) "Quitar de favoritos" else "Añadir a favoritos",
+                ) {
+                    Actions.toggleFav(ctx, item)
+                }
+                det.trailer?.let { t -> TvButton("Tráiler", "d_trailer") { Actions.openTrailer(ctx, t) } }
+            }
+        }
+    }
+
+    if (compactDetail()) {
+        Box(Modifier.fillMaxSize().background(C.bg)) {
+            CompactDetail(shown, own.key, hs, item, buttons)
+            if (hs.fullOpen) FullPlotPanel(own) { hs.fullOpen = false }
+        }
+        return
+    }
+
     // Todo cabe en la pantalla: el foco en «Reproducir» no desplaza la ficha ni corta el título.
     Box(Modifier.fillMaxSize().background(C.bg)) {
         HeroImage(shown.image)
@@ -566,35 +654,7 @@ fun MovieDetailScreen(item: Item) {
                     }
                     // 32 dp: los botones quedan casi a medio camino entre la sinopsis y «Títulos relacionados».
                     Spacer(Modifier.height(32.dp))
-                    if (det == null) {
-                        SmallLoading()
-                    } else {
-                        Row(
-                            Modifier
-                                .then(buttonsScroll())
-                                .graphicsLayer { alpha = if (previewing) 0.35f else 1f }
-                                .onFocusChanged { if (it.hasFocus) hs.previewItem = null },
-                            horizontalArrangement = Arrangement.spacedBy(14.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            TvButton(
-                                if (prog != null) "Continuar ${fmtTime(prog.pos)}" else "Reproducir",
-                                "d_play",
-                                icon = Icons.Filled.PlayArrow,
-                                filled = true,
-                                focusRequester = playFr,
-                            ) { play(prog?.pos ?: 0L) }
-                            if (prog != null) TvButton("Empezar", "d_restart") { play(0L) }
-                            if (hs.overflow) TvButton("Sinopsis", "d_more", focusRequester = hs.moreFr) { hs.fullOpen = true }
-                            TvButton(
-                                null, "d_fav", icon = if (fav) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, iconTint = if (fav) C.fav else null,
-                                description = if (fav) "Quitar de favoritos" else "Añadir a favoritos",
-                            ) {
-                                Actions.toggleFav(ctx, item)
-                            }
-                            det.trailer?.let { t -> TvButton("Tráiler", "d_trailer") { Actions.openTrailer(ctx, t) } }
-                        }
-                    }
+                    buttons()
                 }
                 if (showRelated) {
                     RelatedRow(item, hs)
