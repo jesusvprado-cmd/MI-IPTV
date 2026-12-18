@@ -974,8 +974,8 @@ fun SeriesDetailScreen(item: Item) {
         PhoneLandscapeScale {
         BoxWithConstraints(Modifier.fillMaxSize()) {
         // Cabecera de altura fija: al pasar por los relacionados, la lista de abajo no sube ni baja.
-        // 54 % (antes 46 %): con el logo cabían solo una línea de sinopsis; así caben 2, como en películas.
-        val headerH = (maxHeight * 0.54f).coerceIn(210.dp, 330.dp)
+        // 51 % (antes 46 %): con el logo cabía solo una línea de sinopsis; así caben 2, con el mismo hueco que en películas.
+        val headerH = (maxHeight * 0.51f).coerceIn(210.dp, 320.dp)
         Column(Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxWidth(detailFrac()).height(headerH).padding(start = detailStart(), top = 28.dp, end = 16.dp)) {
                 HeaderText(shown, C.gold, PLOT_LINES, Modifier.fillMaxWidth().weight(1f), ownKey = own.key) { k, o ->
