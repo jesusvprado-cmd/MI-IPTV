@@ -443,6 +443,10 @@ class Prefs(ctx: Context) {
     fun tmdbAge(k: String): String? = sp.getString("tmdba_$k", null)
     fun setTmdbAge(k: String, v: String) = sp.edit().putString("tmdba_$k", v).apply()
 
+    /** Imagen de fondo de TMDB ya buscada (para títulos sin fondo del proveedor): dirección o «none:fecha». */
+    fun tmdbBack(k: String): String? = sp.getString("tmdbb_$k", null)
+    fun setTmdbBack(k: String, v: String) = sp.edit().putString("tmdbb_$k", v).apply()
+
     /** Ajuste de hora de la guía, en minutos. */
     var epgOffset: Int
         get() = sp.getInt("epg_offset", 0)

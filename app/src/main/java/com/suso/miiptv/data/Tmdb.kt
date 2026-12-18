@@ -167,4 +167,67 @@ object Tmdb {
             else -> null
         }
     }
+
+    // ── Imagen de fondo ──────────────────────────────────────────────────────────────────────────────────────────
+
+    private val backs = java.util.concurrent.ConcurrentHashMap<String, String>()
+
+    private fun storedBack(ck: String): String? {
+        val v = Repo.prefs.tmdbBack(ck) ?: return null
+        if (v.startsWith("http")) return v
+        val at = v.removePrefix(NONE).toLongOrNull() ?: return null
+        return if (System.currentTimeMillis() - at < RETRY_MS) "" else null
+    }
+
+    /** El fondo si ya se buscó antes (sin pedir nada). */
+    fun cachedBackdrop(id: String?, tv: Boolean): String? {
+        val tid = tmdbIdOf(id) ?: return null
+        if (Repo.prefs.tmdbKey.isBlank()) return null
+        val ck = (if (tv) "tv/" else "movie/") + tid
+        return (backs[ck] ?: storedBack(ck))?.ifEmpty { null }
+    }
+
+    /**
+     * Imagen de fondo horizontal para los títulos que el proveedor manda sin ella (p. ej. muchos «Últimos añadidos»):
+     * sin ella se usaba la carátula vertical ampliada a toda la pantalla. Mejor sin texto; si no, en español o inglés.
+     */
+    suspend fun backdrop(id: String?, tv: Boolean): String? {
+        val tid = tmdbIdOf(id) ?: return null
+        val key = Repo.prefs.tmdbKey.trim()
+        if (key.isEmpty()) return null
+        val ck = (if (tv) "tv/" else "movie/") + tid
+        (backs[ck] ?: storedBack(ck))?.let { backs[ck] = it; return it.ifEmpty { null } }
+        return withContext(Dispatchers.IO) {
+            try {
+                val bearer = key.startsWith("eyJ")
+                val url = "https://api.themoviedb.org/3/$ck/images" + if (bearer) "" else "?api_key=$key"
+                val req = Request.Builder().url(url).apply { if (bearer) header("Authorization", "Bearer $key") }.build()
+                val body = Http.client.newCall(req).execute().use { r ->
+                    if (!r.isSuccessful) return@withContext null
+                    r.body?.string() ?: ""
+                }
+                val list = JSONObject(body).optJSONArray("backdrops")
+                var best: String? = null
+                var bestRank = Int.MAX_VALUE
+                if (list != null) for (i in 0 until list.length()) {
+                    val o = list.optJSONObject(i) ?: continue
+                    val path = o.optString("file_path").takeIf { it.isNotBlank() } ?: continue
+                    val rank = when (if (o.isNull("iso_639_1")) null else o.optString("iso_639_1")) {
+                        null, "", "xx" -> 0
+                        "es" -> 1
+                        "en" -> 2
+                        else -> 3
+                    }
+                    if (rank < bestRank) { bestRank = rank; best = path }
+                }
+                val found = best?.let { "https://image.tmdb.org/t/p/w1280$it" } ?: ""
+                backs[ck] = found
+                Repo.prefs.setTmdbBack(ck, found.ifEmpty { NONE + System.currentTimeMillis() })
+                found.ifEmpty { null }
+            } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                null
+            }
+        }
+    }
 }

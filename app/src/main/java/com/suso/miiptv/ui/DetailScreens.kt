@@ -11,6 +11,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -100,6 +101,8 @@ internal data class HeaderInfo(
     val shortMeta: String? = null,
     /** Logo del título (TMDB), para la portada de Inicio en lugar del título en texto. */
     val logo: String? = null,
+    /** La imagen es la carátula vertical (no hay fondo horizontal): se enseña entera a la derecha, sin ampliarla. */
+    val poster: Boolean = false,
     /** Edad recomendada en España («+16», «TP»), de TMDB. */
     val age: String? = null,
     /** Ya se ha buscado el logo (aunque no lo tenga), para no volver a pedirlo. */
@@ -117,6 +120,7 @@ private fun MovieDetail.header() = HeaderInfo(
     director = director,
     cast = cast,
     image = backdrop ?: poster ?: item.image,
+    poster = backdrop == null,
     shortMeta = listOfNotNull(year, genre?.replace(",", " /")).joinToString(" · "),
 )
 
@@ -129,6 +133,7 @@ private fun SeriesDetail.header() = HeaderInfo(
     director = null,
     cast = cast,
     image = backdrop ?: poster ?: item.image,
+    poster = backdrop == null,
 )
 
 /** «La otra madre (2026)» → «La otra madre» cuando el año ya sale debajo («2026 · Terror»). */
@@ -138,19 +143,26 @@ internal fun withoutYear(title: String, year: String?): String {
     return t.ifBlank { title }
 }
 
-private fun basicHeader(item: Item) = HeaderInfo(item.key, displayTitle(item.name), "", item.rating, null, null, null, item.image)
+private fun basicHeader(item: Item) = HeaderInfo(item.key, displayTitle(item.name), "", item.rating, null, null, null, item.image, poster = true)
+
+/** Sin fondo del proveedor: el de TMDB, si lo hay. */
+private fun HeaderInfo.withBackdrop(url: String?) = if (url != null && poster) copy(image = url, poster = false) else this
 
 /** [withLogo]: busca también el logo en TMDB (solo la portada de Inicio; si no hay clave, no se pide nada). */
 internal suspend fun loadHeader(item: Item, withLogo: Boolean = false): HeaderInfo = try {
     if (item.kind == Kind.SERIES) {
         val d = Repo.seriesDetail(item)
         d.header().let {
-            if (withLogo) it.copy(logo = com.suso.miiptv.data.Tmdb.logo(d.tmdbId, tv = true), age = com.suso.miiptv.data.Tmdb.age(d.tmdbId, tv = true)) else it
+            if (withLogo) it.copy(logo = com.suso.miiptv.data.Tmdb.logo(d.tmdbId, tv = true), age = com.suso.miiptv.data.Tmdb.age(d.tmdbId, tv = true))
+                .withBackdrop(if (d.backdrop == null) com.suso.miiptv.data.Tmdb.backdrop(d.tmdbId, tv = true) else null)
+            else it
         }
     } else {
         val d = Repo.movieDetail(item)
         d.header().let {
-            if (withLogo) it.copy(logo = com.suso.miiptv.data.Tmdb.logo(d.tmdbId, tv = false), age = com.suso.miiptv.data.Tmdb.age(d.tmdbId, tv = false)) else it
+            if (withLogo) it.copy(logo = com.suso.miiptv.data.Tmdb.logo(d.tmdbId, tv = false), age = com.suso.miiptv.data.Tmdb.age(d.tmdbId, tv = false))
+                .withBackdrop(if (d.backdrop == null) com.suso.miiptv.data.Tmdb.backdrop(d.tmdbId, tv = false) else null)
+            else it
         }
     }
 } catch (e: Exception) {
@@ -163,8 +175,20 @@ internal suspend fun loadHeader(item: Item, withLogo: Boolean = false): HeaderIn
  * hacia arriba y oscurecida solo donde hay texto: a la izquierda (logo, sinopsis, botones) y abajo (relacionados).
  */
 @Composable
-private fun BoxScope.HeroImage(url: String?) {
+private fun BoxScope.HeroImage(url: String?, poster: Boolean = false) {
     val compact = compactDetail()
+    // Solo hay carátula vertical (ni fondo del proveedor ni de TMDB): entera a la derecha, fundida a la izquierda,
+    // en vez de ampliarla a toda la pantalla (se veía enorme).
+    if (poster && !compact) {
+        Box(Modifier.align(Alignment.TopEnd).fillMaxHeight().aspectRatio(2f / 3f)) {
+            Crossfade(targetState = url, animationSpec = tween(400), label = "heroposter") { u ->
+                if (u != null) AsyncImage(model = u, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            }
+            Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(0f to C.bg, 0.45f to C.bg.copy(alpha = 0.6f), 1f to C.bg.copy(alpha = 0.25f))))
+            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.55f to Color.Transparent, 1f to C.bg)))
+        }
+        return
+    }
     // Teléfono en horizontal: la pantalla es mucho más alargada que la imagen; a pantalla completa se ampliaba y solo
     // se veía la parte de arriba. Va a la derecha (dos tercios del ancho, todo el alto) y se funde hacia la izquierda.
     val side = !compact && isPhone()
@@ -633,7 +657,13 @@ fun MovieDetailScreen(item: Item) {
     val age by androidx.compose.runtime.produceState(com.suso.miiptv.data.Tmdb.cachedAge(det?.tmdbId, tv = false), det?.tmdbId) {
         value = runCatching { com.suso.miiptv.data.Tmdb.age(det?.tmdbId, tv = false) }.getOrNull()
     }
-    val own = (det?.header() ?: basicHeader(item)).copy(logo = logo, age = age)
+    // Sin fondo del proveedor, el de TMDB (antes salía la carátula vertical ampliada a toda la pantalla).
+    val tmdbBack by androidx.compose.runtime.produceState(
+        if (det?.backdrop == null) com.suso.miiptv.data.Tmdb.cachedBackdrop(det?.tmdbId, tv = false) else null, det?.tmdbId,
+    ) {
+        if (det != null && det.backdrop == null) value = runCatching { com.suso.miiptv.data.Tmdb.backdrop(det.tmdbId, tv = false) }.getOrNull()
+    }
+    val own = (det?.header() ?: basicHeader(item)).copy(logo = logo, age = age).withBackdrop(tmdbBack)
     val shown = hs.previewInfo ?: own
     val previewing = hs.previewInfo != null
 
@@ -717,7 +747,7 @@ fun MovieDetailScreen(item: Item) {
 
     // Todo cabe en la pantalla: el foco en «Reproducir» no desplaza la ficha ni corta el título.
     Box(Modifier.fillMaxSize().background(C.bg)) {
-        HeroImage(shown.image)
+        HeroImage(shown.image, shown.poster)
         PhoneLandscapeScale {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val showRelated = maxHeight >= 470.dp
@@ -805,7 +835,13 @@ fun SeriesDetailScreen(item: Item) {
     val age by androidx.compose.runtime.produceState(com.suso.miiptv.data.Tmdb.cachedAge(det?.tmdbId, tv = true), det?.tmdbId) {
         value = runCatching { com.suso.miiptv.data.Tmdb.age(det?.tmdbId, tv = true) }.getOrNull()
     }
-    val own = (det?.header() ?: basicHeader(item)).copy(logo = logo, age = age)
+    // Sin fondo del proveedor, el de TMDB (antes salía la carátula vertical ampliada a toda la pantalla).
+    val tmdbBack by androidx.compose.runtime.produceState(
+        if (det?.backdrop == null) com.suso.miiptv.data.Tmdb.cachedBackdrop(det?.tmdbId, tv = true) else null, det?.tmdbId,
+    ) {
+        if (det != null && det.backdrop == null) value = runCatching { com.suso.miiptv.data.Tmdb.backdrop(det.tmdbId, tv = true) }.getOrNull()
+    }
+    val own = (det?.header() ?: basicHeader(item)).copy(logo = logo, age = age).withBackdrop(tmdbBack)
     val shown = hs.previewInfo ?: own
     val previewing = hs.previewInfo != null
     val clearPreview = Modifier.onFocusChanged { if (it.hasFocus) hs.previewItem = null }
@@ -864,7 +900,7 @@ fun SeriesDetailScreen(item: Item) {
 
     // Cabecera fija arriba; solo se desplaza la lista de temporadas y episodios.
     Box(Modifier.fillMaxSize().background(C.bg)) {
-        HeroImage(shown.image)
+        HeroImage(shown.image, shown.poster)
         PhoneLandscapeScale {
         BoxWithConstraints(Modifier.fillMaxSize()) {
         // Cabecera de altura fija: al pasar por los relacionados, la lista de abajo no sube ni baja.
