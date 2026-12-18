@@ -136,6 +136,8 @@ Si Suso lo pide, se puede instalar y probar cada versión directamente:
   nota, 3 líneas de sinopsis, botones y justo debajo los relacionados; cabe sin deslizar en el S23 (imagen al 38 %).
   Botones en el teléfono: «Reproducir» con texto sobre globo tenue (`pill`) y el resto solo iconos de líneas
   (sinopsis, ♥, tráiler; `DetailIcons`). En la tele, como siempre.
+  Teléfono en horizontal: imagen a la derecha (66 % del ancho, todo el alto, fundida a la izquierda) y texto/botones
+  al 72 % de tamaño (`PhoneLandscapeScale`, baja la densidad); antes la imagen se ampliaba y el texto llenaba el alto.
   Con el dedo, tocar un relacionado abre su ficha (no lo reproduce).
 - Títulos relacionados: OK sobre uno lo reproduce directamente (`Actions.playRelated`: película donde se dejó; serie,
   último episodio empezado o el primero). ▲ abre su ficha, con el cursor en Reproducir (`Actions.openRelated`). Desde la

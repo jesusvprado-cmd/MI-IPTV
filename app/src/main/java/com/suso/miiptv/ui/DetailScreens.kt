@@ -159,18 +159,38 @@ internal suspend fun loadHeader(item: Item, withLogo: Boolean = false): HeaderIn
 @Composable
 private fun BoxScope.HeroImage(url: String?) {
     val compact = compactDetail()
-    Box(if (compact) Modifier.align(Alignment.TopEnd).fillMaxWidth().fillMaxHeight(0.5f) else Modifier.fillMaxSize()) {
+    // Teléfono en horizontal: la pantalla es mucho más alargada que la imagen; a pantalla completa se ampliaba y solo
+    // se veía la parte de arriba. Va a la derecha (dos tercios del ancho, todo el alto) y se funde hacia la izquierda.
+    val side = !compact && isPhone()
+    Box(
+        when {
+            compact -> Modifier.align(Alignment.TopEnd).fillMaxWidth().fillMaxHeight(0.5f)
+            side -> Modifier.align(Alignment.TopEnd).fillMaxWidth(0.66f).fillMaxHeight()
+            else -> Modifier.fillMaxSize()
+        }
+    ) {
         Crossfade(targetState = url, animationSpec = tween(400), label = "hero") { u ->
             if (u != null) {
                 AsyncImage(
                     model = u, contentDescription = null, contentScale = ContentScale.Crop,
-                    alignment = if (compact) Alignment.Center else androidx.compose.ui.BiasAlignment(0f, -0.7f),
+                    alignment = if (compact || side) Alignment.Center else androidx.compose.ui.BiasAlignment(0f, -0.7f),
                     modifier = Modifier.fillMaxSize(),
                 )
             }
         }
         if (compact) {
             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Transparent, C.bg.copy(alpha = 0.7f), C.bg))))
+        } else if (side) {
+            Box(
+                Modifier.fillMaxSize().background(
+                    Brush.horizontalGradient(0f to C.bg, 0.3f to C.bg.copy(alpha = 0.75f), 0.6f to Color.Transparent)
+                )
+            )
+            Box(
+                Modifier.fillMaxSize().background(
+                    Brush.verticalGradient(0f to C.bg.copy(alpha = 0.3f), 0.12f to Color.Transparent, 0.8f to Color.Transparent, 1f to C.bg.copy(alpha = 0.7f))
+                )
+            )
         } else {
             Box(
                 Modifier.fillMaxSize().background(
@@ -243,6 +263,17 @@ private object DetailIcons {
     val plot = lineIcon("sinopsis", "M5 7h14M5 12h14M5 17h9")
     val trailer = lineIcon("trailer", "M3.5 6.5h17v11h-17zM10.5 9.5v5l4-2.5z")
     val restart = lineIcon("empezar", "M5 12a7 7 0 1 0 2.1-5M5 4.5v3.5h3.5")
+}
+
+/**
+ * Teléfono en horizontal: texto y botones a unos dos tercios de su tamaño (con los tamaños del vertical llenaban casi
+ * todo el alto de la pantalla). En el resto de aparatos no cambia nada.
+ */
+@Composable
+private fun PhoneLandscapeScale(content: @Composable () -> Unit) {
+    if (!isPhone() || compactDetail()) return content()
+    val d = LocalDensity.current
+    CompositionLocalProvider(LocalDensity provides androidx.compose.ui.unit.Density(d.density * 0.72f, d.fontScale), content = content)
 }
 
 /** Teléfono (en vertical o en horizontal), no tablet ni tele. */
@@ -678,6 +709,7 @@ fun MovieDetailScreen(item: Item) {
     // Todo cabe en la pantalla: el foco en «Reproducir» no desplaza la ficha ni corta el título.
     Box(Modifier.fillMaxSize().background(C.bg)) {
         HeroImage(shown.image)
+        PhoneLandscapeScale {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val showRelated = maxHeight >= 470.dp
             Column(Modifier.fillMaxSize()) {
@@ -700,6 +732,7 @@ fun MovieDetailScreen(item: Item) {
                     Spacer(Modifier.height(22.dp))
                 }
             }
+        }
         }
         if (hs.fullOpen) FullPlotPanel(own) { hs.fullOpen = false }
     }
@@ -820,6 +853,7 @@ fun SeriesDetailScreen(item: Item) {
     // Cabecera fija arriba; solo se desplaza la lista de temporadas y episodios.
     Box(Modifier.fillMaxSize().background(C.bg)) {
         HeroImage(shown.image)
+        PhoneLandscapeScale {
         BoxWithConstraints(Modifier.fillMaxSize()) {
         // Cabecera de altura fija: al pasar por los relacionados, la lista de abajo no sube ni baja.
         val headerH = (maxHeight * 0.46f).coerceIn(210.dp, 320.dp)
@@ -941,6 +975,7 @@ fun SeriesDetailScreen(item: Item) {
                 }
             }
             }
+        }
         }
         }
         if (hs.fullOpen) FullPlotPanel(own) { hs.fullOpen = false }
