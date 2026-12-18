@@ -21,7 +21,20 @@ object Tmdb {
         val tid = tmdbIdOf(id) ?: return null
         if (Repo.prefs.tmdbKey.isBlank()) return null
         val ck = (if (tv) "tv/" else "movie/") + tid
-        return (memory[ck] ?: Repo.prefs.tmdbLogo(ck))?.ifEmpty { null }
+        return (memory[ck] ?: stored(ck))?.ifEmpty { null }
+    }
+
+    /** Sin logo: se apunta la fecha y se vuelve a mirar pasada una semana (TMDB los va añadiendo). */
+    private const val NONE = "none:"
+    private const val RETRY_MS = 7L * 24 * 3600_000
+
+    /** Lo guardado en el aparato: la dirección, "" si no tiene logo (hace menos de una semana) o null si hay que buscarlo. */
+    private fun stored(ck: String): String? {
+        val v = Repo.prefs.tmdbLogo(ck) ?: return null
+        if (v.startsWith("http")) return v
+        // "" (versiones anteriores, que solo miraban español e inglés) o "none:fecha" ya pasada: se vuelve a buscar.
+        val at = v.removePrefix(NONE).toLongOrNull() ?: return null
+        return if (System.currentTimeMillis() - at < RETRY_MS) "" else null
     }
 
     /** Dirección del logo (primero en español, si no en inglés o sin idioma), o null. */
@@ -30,13 +43,13 @@ object Tmdb {
         val key = Repo.prefs.tmdbKey.trim()
         if (key.isEmpty()) return null
         val ck = (if (tv) "tv/" else "movie/") + tid
-        (memory[ck] ?: Repo.prefs.tmdbLogo(ck))?.let { memory[ck] = it; return it.ifEmpty { null } }
+        (memory[ck] ?: stored(ck))?.let { memory[ck] = it; return it.ifEmpty { null } }
         return withContext(Dispatchers.IO) {
             try {
                 // Clave v3 (32 letras y cifras) en la dirección; el token de lectura (empieza por «eyJ») en la cabecera.
                 val bearer = key.startsWith("eyJ")
-                val url = "https://api.themoviedb.org/3/$ck/images?include_image_language=es,en,null" +
-                    if (bearer) "" else "&api_key=$key"
+                // Todos los idiomas: si no hay en español ni en inglés, vale el del idioma original (p. ej. italiano).
+                val url = "https://api.themoviedb.org/3/$ck/images" + if (bearer) "" else "?api_key=$key"
                 val req = Request.Builder().url(url).apply { if (bearer) header("Authorization", "Bearer $key") }.build()
                 val body = Http.client.newCall(req).execute().use { r ->
                     if (!r.isSuccessful) return@withContext null // clave mal puesta o sin red: se vuelve a intentar otro día
@@ -54,7 +67,7 @@ object Tmdb {
                         "es" -> 0
                         "en" -> 1
                         null, "" -> 2
-                        else -> continue
+                        else -> 3
                     }
                     if (rank < bestRank) {
                         bestRank = rank
@@ -63,7 +76,7 @@ object Tmdb {
                 }
                 val found = best?.let { "https://image.tmdb.org/t/p/w500$it" } ?: ""
                 memory[ck] = found
-                Repo.prefs.setTmdbLogo(ck, found)
+                Repo.prefs.setTmdbLogo(ck, found.ifEmpty { NONE + System.currentTimeMillis() })
                 found.ifEmpty { null }
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e

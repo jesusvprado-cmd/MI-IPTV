@@ -288,20 +288,24 @@ fun HeroCarousel(items: List<Item>) {
                     // Como en Pepino+: el logo del título (TMDB) si lo hay; si no, o si no carga, el título en texto.
                     var logoFailed by remember(key) { mutableStateOf(false) }
                     val logo = hh?.logo
-                    if (logo != null && !logoFailed) {
-                        AsyncImage(
-                            model = logo,
-                            contentDescription = hh?.title,
-                            contentScale = ContentScale.Fit,
-                            alignment = Alignment.CenterStart,
-                            onError = { logoFailed = true },
-                            modifier = Modifier.heightIn(max = 96.dp).widthIn(max = 340.dp),
+                    // Siempre la misma altura (logo alto, bajito o título en texto), pegado abajo: la nota y los botones no
+                    // suben ni bajan al pasar de un destacado a otro.
+                    Box(Modifier.height(96.dp), contentAlignment = Alignment.BottomStart) {
+                        if (logo != null && !logoFailed) {
+                            AsyncImage(
+                                model = logo,
+                                contentDescription = hh?.title,
+                                contentScale = ContentScale.Fit,
+                                alignment = Alignment.BottomStart,
+                                onError = { logoFailed = true },
+                                modifier = Modifier.heightIn(max = 96.dp).widthIn(max = 340.dp),
+                            )
+                        } else Text(
+                            hh?.title ?: displayTitle(it2.name),
+                            color = C.gold, fontSize = Sz.title, fontWeight = FontWeight.ExtraBold,
+                            lineHeight = 35.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
                         )
-                    } else Text(
-                        hh?.title ?: displayTitle(it2.name),
-                        color = C.gold, fontSize = Sz.title, fontWeight = FontWeight.ExtraBold,
-                        lineHeight = 35.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
-                    )
+                    }
                     Spacer(Modifier.height(8.dp))
                     val rating = ratingOf(it2) ?: hh?.rating?.replace(',', '.')?.toFloatOrNull()?.takeIf { it > 0 }
                         ?.let { String.format(java.util.Locale("es", "ES"), "%.1f", if (it > 10) it / 10 else it) }
