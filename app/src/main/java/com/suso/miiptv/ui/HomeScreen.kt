@@ -349,7 +349,9 @@ private suspend fun revealRow(key: Any, index: Int) {
     // La pantalla de verdad (la lista se mide más alta para preparar las filas siguientes).
     val container = (HomeViewport.height.takeIf { it > 0 } ?: info.viewportSize.height).toFloat()
     val size = item.size.toFloat()
-    val offset = (item.offset - HomeViewport.top).toFloat() // desde arriba de la pantalla de verdad
+    // Desde arriba de la pantalla de verdad (las posiciones de la lista empiezan tras su margen de arriba, que incluye
+    // lo que sobresale por encima de la pantalla).
+    val offset = (item.offset + info.beforeContentPadding - HomeViewport.top).toFloat()
     val margin = (container * 0.14f).coerceAtMost(container - size).coerceAtLeast(0f)
     val delta = when {
         offset < margin -> offset - margin
