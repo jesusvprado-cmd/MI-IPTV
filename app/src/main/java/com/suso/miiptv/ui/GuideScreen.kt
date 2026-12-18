@@ -205,7 +205,8 @@ fun GuideScreen() {
         // Categorías (en el móvil, como píldoras arriba)
         if (!compact) LazyColumn(
             state = catsState,
-            modifier = Modifier.width(railWidth()).fillMaxHeight().onFocusChanged { catsFocused = it.hasFocus }
+            // Con mando, 240 dp como en TV (antes 280): mismo ancho en las dos pantallas y más sitio para la parrilla.
+            modifier = Modifier.width(if (com.suso.miiptv.data.Device.touch) railWidth() else 240.dp).fillMaxHeight().onFocusChanged { catsFocused = it.hasFocus }
                 // Tras saltar al menú manteniendo ◀, las repeticiones de ◀ no hacen nada.
                 .onPreviewKeyEvent { e ->
                     e.key == Key.DirectionLeft && e.type == KeyEventType.KeyDown && e.nativeKeyEvent.repeatCount > 0

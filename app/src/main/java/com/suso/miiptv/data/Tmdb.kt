@@ -179,6 +179,14 @@ object Tmdb {
         return if (System.currentTimeMillis() - at < RETRY_MS) "" else null
     }
 
+    /** Merece la pena esperar al fondo de TMDB: hay clave e id, y no se sabe ya que no lo tiene. */
+    fun mayHaveBackdrop(id: String?, tv: Boolean): Boolean {
+        val tid = tmdbIdOf(id) ?: return false
+        if (Repo.prefs.tmdbKey.isBlank()) return false
+        val ck = (if (tv) "tv/" else "movie/") + tid
+        return (backs[ck] ?: storedBack(ck)) != ""
+    }
+
     /** El fondo si ya se buscó antes (sin pedir nada). */
     fun cachedBackdrop(id: String?, tv: Boolean): String? {
         val tid = tmdbIdOf(id) ?: return null

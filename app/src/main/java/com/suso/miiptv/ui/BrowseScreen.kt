@@ -368,7 +368,7 @@ fun BrowseScreen(kind: Kind) {
                                 PosterCard(
                                     x.name, x.image, fk, m,
                                     item = x,
-                                    onFocus = { f -> if (f) st.lastIdx = i },
+                                    onFocus = { f -> if (f) { st.lastIdx = i; DetailPrefetch.focus(x) } },
                                     onLong = { ItemMenu.open(x) },
                                     favBadge = sel != FAV,
                                 ) { Actions.open(x) }

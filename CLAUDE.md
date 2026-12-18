@@ -88,7 +88,7 @@ Si Suso lo pide, se puede instalar y probar cada versión directamente:
   maneja a mano en `BrowseScreen` porque la lista no está a la izquierda). TV y táctil siguen con la columna fija.
   Se prefirió cuadrícula a carrusel (categorías de cientos de títulos).
   Canales: solo aumento de tamaño, sin marco ni letra verde.
-  Sección TV con mando: menú de categorías de 240 dp (antes 280) y 20 dp entre canales (antes 12), para que el del
+  Sección TV y Guía con mando: menú de categorías de 240 dp (antes 280; la Guía igual que TV) y 20 dp entre canales (antes 12), para que el del
   cursor no toque a sus vecinos al crecer; siguen 6 por fila del mismo tamaño.
 - Guía: sin línea verde de «ahora» ni marca bajo las horas (tapaban texto). La hora actual la marca el sombreado: lo
   emitido (también la parte ya emitida del programa en curso) en gris oscuro y lo que falta más claro (`nowX`).
@@ -144,7 +144,8 @@ Si Suso lo pide, se puede instalar y probar cada versión directamente:
   española no se pone nada. Se guarda en el aparato (`tmdba_`), reintento a la semana si no hay.
 - Fichas sin imagen de fondo del proveedor (muchos «Últimos añadidos»): el fondo de TMDB (`Tmdb.backdrop`, `tmdbb_`); si
   tampoco hay, la carátula vertical entera a la derecha y fundida (`HeroImage(poster = true)`), nunca ampliada a toda
-  la pantalla.
+  la pantalla. Mientras se espera a TMDB (solo la primera vez), sin imagen (no la carátula que luego cambiaba), y con el
+  cursor parado medio segundo en una carátula ya se prepara su ficha (`DetailPrefetch`: datos, logo, edad y fondo).
 - Títulos relacionados: OK sobre uno lo reproduce directamente (`Actions.playRelated`: película donde se dejó; serie,
   último episodio empezado o el primero). ▲ abre su ficha, con el cursor en Reproducir (`Actions.openRelated`). Desde la
   ficha original se apila (Atrás vuelve a ella); de relacionado en relacionado cada uno sustituye al anterior, así

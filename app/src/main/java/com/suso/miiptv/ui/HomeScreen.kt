@@ -316,7 +316,10 @@ fun HomeRowView(row: HomeRow, listIndex: Int? = null) {
                             Actions.playLive(ctx, row.items, i)
                         }
                     } else {
-                        PosterCard(x.name, x.image, fk, Modifier.width(130.dp), item = x, onLong = { ItemMenu.open(x) }) {
+                        PosterCard(
+                            x.name, x.image, fk, Modifier.width(130.dp), item = x, onLong = { ItemMenu.open(x) },
+                            onFocus = { f -> if (f) DetailPrefetch.focus(x) },
+                        ) {
                             Actions.open(x)
                         }
                     }

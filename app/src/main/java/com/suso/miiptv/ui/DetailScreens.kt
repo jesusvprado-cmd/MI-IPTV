@@ -145,6 +145,24 @@ internal fun withoutYear(title: String, year: String?): String {
 
 private fun basicHeader(item: Item) = HeaderInfo(item.key, displayTitle(item.name), "", item.rating, null, null, null, item.image, poster = true)
 
+/**
+ * Con el cursor parado en una carátula (medio segundo), se prepara su ficha: datos, logo, edad y, si el proveedor no
+ * manda imagen de fondo, la de TMDB. Así, al pulsar OK, sale todo a la primera (antes el fondo cambiaba al llegar).
+ */
+internal object DetailPrefetch {
+    private val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Main)
+    private var job: kotlinx.coroutines.Job? = null
+
+    fun focus(item: Item) {
+        if (item.kind == Kind.LIVE || com.suso.miiptv.data.Device.touch) return
+        job?.cancel()
+        job = scope.launch {
+            delay(500)
+            runCatching { loadHeader(item, withLogo = true) }
+        }
+    }
+}
+
 /** Sin fondo del proveedor: el de TMDB, si lo hay. */
 private fun HeaderInfo.withBackdrop(url: String?) = if (url != null && poster) copy(image = url, poster = false) else this
 
@@ -658,12 +676,24 @@ fun MovieDetailScreen(item: Item) {
         value = runCatching { com.suso.miiptv.data.Tmdb.age(det?.tmdbId, tv = false) }.getOrNull()
     }
     // Sin fondo del proveedor, el de TMDB (antes salía la carátula vertical ampliada a toda la pantalla).
-    val tmdbBack by androidx.compose.runtime.produceState(
-        if (det?.backdrop == null) com.suso.miiptv.data.Tmdb.cachedBackdrop(det?.tmdbId, tv = false) else null, det?.tmdbId,
+    // Mientras se espera (solo la primera vez), sin imagen: antes salía la carátula y luego cambiaba al fondo bueno.
+    val tmdbBack by androidx.compose.runtime.produceState<Pair<Boolean, String?>>(
+        (det?.backdrop == null).let { need ->
+            val c = if (need) com.suso.miiptv.data.Tmdb.cachedBackdrop(det?.tmdbId, tv = false) else null
+            Pair(!need || c != null || !com.suso.miiptv.data.Tmdb.mayHaveBackdrop(det?.tmdbId, tv = false), c)
+        },
+        det?.tmdbId, det == null,
     ) {
-        if (det != null && det.backdrop == null) value = runCatching { com.suso.miiptv.data.Tmdb.backdrop(det.tmdbId, tv = false) }.getOrNull()
+        val m = det ?: return@produceState
+        if (m.backdrop != null) { value = Pair(true, null); return@produceState }
+        val c = com.suso.miiptv.data.Tmdb.cachedBackdrop(m.tmdbId, tv = false)
+        if (c != null || !com.suso.miiptv.data.Tmdb.mayHaveBackdrop(m.tmdbId, tv = false)) { value = Pair(true, c); return@produceState }
+        value = Pair(false, null)
+        value = Pair(true, runCatching { com.suso.miiptv.data.Tmdb.backdrop(m.tmdbId, tv = false) }.getOrNull())
     }
-    val own = (det?.header() ?: basicHeader(item)).copy(logo = logo, age = age).withBackdrop(tmdbBack)
+    // Hasta saber qué fondo va (ficha aún sin datos, o esperando a TMDB), sin imagen en vez de la carátula.
+    val own = (det?.header() ?: basicHeader(item)).copy(logo = logo, age = age).withBackdrop(tmdbBack.second)
+        .let { if ((det == null || !tmdbBack.first) && it.poster) it.copy(image = null) else it }
     val shown = hs.previewInfo ?: own
     val previewing = hs.previewInfo != null
 
@@ -836,12 +866,24 @@ fun SeriesDetailScreen(item: Item) {
         value = runCatching { com.suso.miiptv.data.Tmdb.age(det?.tmdbId, tv = true) }.getOrNull()
     }
     // Sin fondo del proveedor, el de TMDB (antes salía la carátula vertical ampliada a toda la pantalla).
-    val tmdbBack by androidx.compose.runtime.produceState(
-        if (det?.backdrop == null) com.suso.miiptv.data.Tmdb.cachedBackdrop(det?.tmdbId, tv = true) else null, det?.tmdbId,
+    // Mientras se espera (solo la primera vez), sin imagen: antes salía la carátula y luego cambiaba al fondo bueno.
+    val tmdbBack by androidx.compose.runtime.produceState<Pair<Boolean, String?>>(
+        (det?.backdrop == null).let { need ->
+            val c = if (need) com.suso.miiptv.data.Tmdb.cachedBackdrop(det?.tmdbId, tv = true) else null
+            Pair(!need || c != null || !com.suso.miiptv.data.Tmdb.mayHaveBackdrop(det?.tmdbId, tv = true), c)
+        },
+        det?.tmdbId, det == null,
     ) {
-        if (det != null && det.backdrop == null) value = runCatching { com.suso.miiptv.data.Tmdb.backdrop(det.tmdbId, tv = true) }.getOrNull()
+        val m = det ?: return@produceState
+        if (m.backdrop != null) { value = Pair(true, null); return@produceState }
+        val c = com.suso.miiptv.data.Tmdb.cachedBackdrop(m.tmdbId, tv = true)
+        if (c != null || !com.suso.miiptv.data.Tmdb.mayHaveBackdrop(m.tmdbId, tv = true)) { value = Pair(true, c); return@produceState }
+        value = Pair(false, null)
+        value = Pair(true, runCatching { com.suso.miiptv.data.Tmdb.backdrop(m.tmdbId, tv = true) }.getOrNull())
     }
-    val own = (det?.header() ?: basicHeader(item)).copy(logo = logo, age = age).withBackdrop(tmdbBack)
+    // Hasta saber qué fondo va (ficha aún sin datos, o esperando a TMDB), sin imagen en vez de la carátula.
+    val own = (det?.header() ?: basicHeader(item)).copy(logo = logo, age = age).withBackdrop(tmdbBack.second)
+        .let { if ((det == null || !tmdbBack.first) && it.poster) it.copy(image = null) else it }
     val shown = hs.previewInfo ?: own
     val previewing = hs.previewInfo != null
     val clearPreview = Modifier.onFocusChanged { if (it.hasFocus) hs.previewItem = null }
