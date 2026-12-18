@@ -147,6 +147,9 @@ Si Suso lo pide, se puede instalar y probar cada versión directamente:
   «Clave de TMDB» en Ajustes › Contenido y el proveedor manda `tmdb_id`; si no, el título en texto. Los logos se
   guardan en el aparato (`Tmdb.kt`). Con clave, la portada solo enseña títulos con logo (`rememberHeroItems`: mira
   hasta 24 recientes y se queda con 8); si ninguno lo tiene, los de siempre. La clave nunca va en el código: el repositorio es público.
+- Inicio con mando: la lista no se mueve sola con el cursor (`NoBringIntoView`); cada fila se coloca con un solo
+  movimiento (`revealRow`, margen 14 %). La lista se mide 700 dp más alta que la pantalla (`HOME_PRECOMPOSE`) para que
+  las filas de abajo estén preparadas: «TV en directo» paraba la Mi Box medio segundo a mitad del movimiento.
 - Filas de Inicio (todas): 24 dp entre carátulas, para que la del cursor no toque a sus vecinas al crecer.
 - Portada de Inicio: debajo, solo puntitos quietos (el actual en verde); sin la barrita que se llenaba con el tiempo.
 - Inicio: cada destacado de la portada dura 6 s, también en modo ligero (12 s se hacía muy lento, a petición de Suso).
