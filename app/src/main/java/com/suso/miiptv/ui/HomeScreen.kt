@@ -205,7 +205,10 @@ fun HomeRowView(row: HomeRow) {
                 if (s.hasFocus) HomeFocus.row = row.key
                 else if (HomeFocus.row == row.key) HomeFocus.row = null
                 if (s.hasFocus && !hadFocus[0] && !com.suso.miiptv.data.Device.touch) {
-                    scope.launch { kotlinx.coroutines.delay(30); rowView.bringIntoView() }
+                    // Sin esperar y en el mismo instante que el desplazamiento propio del cursor (que solo enseña la
+                    // carátula): así la lista hace un único movimiento hasta la fila entera. Antes, con 30 ms de espera,
+                    // eran dos movimientos seguidos y se notaba un tirón en dos tiempos (p. ej. de «Ver» a «Continuar viendo»).
+                    scope.launch(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) { rowView.bringIntoView() }
                 }
                 hadFocus[0] = s.hasFocus
             }
