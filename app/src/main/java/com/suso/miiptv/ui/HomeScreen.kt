@@ -140,9 +140,9 @@ fun HomeScreen() {
                 // desplazamiento (`HomeRowView`) y la portada, con el suyo. Antes se sumaban dos movimientos seguidos
                 // (el de la carátula y el de la fila entera) y se notaba un tirón en dos tiempos.
                 CompositionLocalProvider(LocalBringIntoViewSpec provides if (com.suso.miiptv.data.Device.touch) RevealBringIntoView else NoBringIntoView) {
-                // Con mando, la lista se mide más alta que la pantalla, por arriba y por abajo (eso no se ve): así las filas
-                // de encima y de debajo ya están preparadas antes de llegar. Antes se preparaban a mitad del desplazamiento
-                // y la Mi Box se paraba (medio segundo bajando a «TV en directo»): parecían dos saltos.
+                // Con mando, la lista se mide más alta que la pantalla (lo de abajo no se ve): así las filas siguientes ya
+                // están preparadas antes de llegar. Antes se preparaban a mitad del desplazamiento y la Mi Box se paraba
+                // medio segundo (bajando a «TV en directo»): parecían dos saltos.
                 val tvPre = !com.suso.miiptv.data.Device.touch
                 LazyColumn(
                     state = UiState.homeList,
@@ -150,18 +150,13 @@ fun HomeScreen() {
                         .fillMaxSize()
                         .then(
                             if (!tvPre) Modifier else Modifier.clipToBounds().layout { m, c ->
-                                val above = HOME_PRECOMPOSE_UP.roundToPx()
-                                val h = c.maxHeight + above + HOME_PRECOMPOSE.roundToPx()
+                                val h = c.maxHeight + HOME_PRECOMPOSE.roundToPx()
                                 HomeViewport.height = c.maxHeight
-                                HomeViewport.top = above
                                 val p = m.measure(c.copy(minHeight = h, maxHeight = h))
-                                layout(c.maxWidth, c.maxHeight) { p.place(0, -above) }
+                                layout(c.maxWidth, c.maxHeight) { p.place(0, 0) }
                             }
                         ),
-                    contentPadding = PaddingValues(
-                        top = 6.dp + if (tvPre) HOME_PRECOMPOSE_UP else 0.dp,
-                        bottom = 40.dp + if (tvPre) HOME_PRECOMPOSE else 0.dp,
-                    ),
+                    contentPadding = PaddingValues(top = 6.dp, bottom = 40.dp + if (tvPre) HOME_PRECOMPOSE else 0.dp),
                 ) {
                     if (expiresIn != null) item(key = "expiry") { ExpiryNotice(expiresIn!!) }
                     if (hero.isNotEmpty()) item(key = "hero") { HeroCarousel(hero) }
@@ -349,9 +344,7 @@ private suspend fun revealRow(key: Any, index: Int) {
     // La pantalla de verdad (la lista se mide más alta para preparar las filas siguientes).
     val container = (HomeViewport.height.takeIf { it > 0 } ?: info.viewportSize.height).toFloat()
     val size = item.size.toFloat()
-    // Desde arriba de la pantalla de verdad (las posiciones de la lista empiezan tras su margen de arriba, que incluye
-    // lo que sobresale por encima de la pantalla).
-    val offset = (item.offset + info.beforeContentPadding - HomeViewport.top).toFloat()
+    val offset = item.offset.toFloat()
     val margin = (container * 0.14f).coerceAtMost(container - size).coerceAtLeast(0f)
     val delta = when {
         offset < margin -> offset - margin
@@ -392,11 +385,7 @@ private fun episodeCode(p: com.suso.miiptv.data.PlayItem): String? {
 /** Alto de lista que se prepara por debajo de la pantalla (no se ve), para que bajar no se pare a medio camino. */
 private val HOME_PRECOMPOSE = 700.dp
 
-/** Ídem por encima de la pantalla (al subir). */
-private val HOME_PRECOMPOSE_UP = 400.dp
-
 /** Alto real de la pantalla de Inicio y lo que la lista sobresale por arriba, en píxeles (la lista se mide más alta). */
 private object HomeViewport {
     var height = 0
-    var top = 0
 }
