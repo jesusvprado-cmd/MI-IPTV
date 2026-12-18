@@ -359,11 +359,13 @@ private fun PlotAndCredits(h: HeaderInfo, maxPlotLines: Int, modifier: Modifier,
         // «Sinopsis» sale si queda texto por ver o hay reparto.
         val overflow = lines < fullLines || hasCredits
         LaunchedEffect(h.key, overflow) { onOverflow(overflow) }
-        Column {
-            if (plot != null && lines > 0) {
-                Text(plot, style = plotStyle, maxLines = lines, overflow = TextOverflow.Ellipsis)
-            }
-        }
+        // Siempre el hueco de [maxPlotLines] líneas (aunque la sinopsis sea corta o no haya): los botones de debajo
+        // quedan a la misma altura en todas las fichas y al pasar por los relacionados.
+        val reserve = minOf(maxPlotLines, fit(maxH)).coerceAtLeast(1)
+        Text(
+            plot.orEmpty(), style = plotStyle, maxLines = maxOf(lines, reserve), minLines = reserve,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
@@ -562,7 +564,8 @@ fun MovieDetailScreen(item: Item) {
                     HeaderText(shown, C.gold, PLOT_LINES, Modifier.weight(1f, fill = false), ownKey = own.key) { k, o ->
                         if (k == own.key) hs.overflow = o
                     }
-                    Spacer(Modifier.height(16.dp))
+                    // 32 dp: los botones quedan casi a medio camino entre la sinopsis y «Títulos relacionados».
+                    Spacer(Modifier.height(32.dp))
                     if (det == null) {
                         SmallLoading()
                     } else {

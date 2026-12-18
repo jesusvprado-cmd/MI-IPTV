@@ -113,7 +113,8 @@ Si Suso lo pide, se puede instalar y probar cada versión directamente:
 - Guía: casillas en grises neutros (en emisión, algo más claras); la del cursor, recuadro más claro con texto verde, como en los menús. Nada de fondos verdes. Columna de canales solo con el logo (el nombre completo sale arriba, junto al horario); sin logo, el nombre dentro del recuadro.
 - Fichas: título primero; debajo «año · duración · género · ★ nota», todo en gris (la nota al final y sin verde); en un relacionado, sin la línea «Vista
   previa · OK para abrir» (quitada a petición de Suso: OK abre sin que haga falta decirlo). Sinopsis de 2 líneas en películas y
-  series (`PLOT_LINES`), sin dirección ni reparto: todo eso en el botón «Sinopsis» (antes «Leer más»). En la tele, imagen
+  series (`PLOT_LINES`, con su hueco reservado aunque sea corta o no haya: los botones siempre a la misma altura, 32 dp
+  debajo), sin dirección ni reparto: todo eso en el botón «Sinopsis» (antes «Leer más»). En la tele, imagen
   de fondo a pantalla completa (encuadrada arriba, oscurecida a la izquierda y abajo) y logo de TMDB en vez del título
   (si no hay, el título en texto), también al pasar por un relacionado, siempre en un hueco de la misma altura
   (`TITLE_BOX_H`) para que los botones no salten. Fichas ya pedidas en memoria 10 min (`Repo.peekDetail`) y logos ya
