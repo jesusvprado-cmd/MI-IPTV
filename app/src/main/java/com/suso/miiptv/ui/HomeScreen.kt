@@ -140,27 +140,28 @@ fun HomeScreen() {
                 // desplazamiento (`HomeRowView`) y la portada, con el suyo. Antes se sumaban dos movimientos seguidos
                 // (el de la carátula y el de la fila entera) y se notaba un tirón en dos tiempos.
                 CompositionLocalProvider(LocalBringIntoViewSpec provides if (com.suso.miiptv.data.Device.touch) RevealBringIntoView else NoBringIntoView) {
-                // Con mando, la lista se mide más alta que la pantalla (lo de abajo no se ve): así las filas siguientes ya
-                // están preparadas antes de llegar. Antes, «TV en directo» se preparaba a mitad del desplazamiento y la
-                // Mi Box se paraba medio segundo: parecían dos saltos.
+                // Con mando, la lista se mide más alta que la pantalla, por arriba y por abajo (eso no se ve): así las filas
+                // de encima y de debajo ya están preparadas antes de llegar. Antes se preparaban a mitad del desplazamiento
+                // y la Mi Box se paraba (medio segundo bajando a «TV en directo»): parecían dos saltos.
                 val tvPre = !com.suso.miiptv.data.Device.touch
-                LaunchedEffect(Unit) {
-                    androidx.compose.runtime.snapshotFlow { UiState.homeList.firstVisibleItemIndex to UiState.homeList.firstVisibleItemScrollOffset }
-                        .collect { android.util.Log.d("PEPSCROLL", "${System.currentTimeMillis() % 100000} pos $it") }
-                }
                 LazyColumn(
                     state = UiState.homeList,
                     modifier = Modifier
                         .fillMaxSize()
                         .then(
                             if (!tvPre) Modifier else Modifier.clipToBounds().layout { m, c ->
-                                val extra = HOME_PRECOMPOSE.roundToPx()
+                                val above = HOME_PRECOMPOSE_UP.roundToPx()
+                                val h = c.maxHeight + above + HOME_PRECOMPOSE.roundToPx()
                                 HomeViewport.height = c.maxHeight
-                                val p = m.measure(c.copy(minHeight = c.maxHeight + extra, maxHeight = c.maxHeight + extra))
-                                layout(c.maxWidth, c.maxHeight) { p.place(0, 0) }
+                                HomeViewport.top = above
+                                val p = m.measure(c.copy(minHeight = h, maxHeight = h))
+                                layout(c.maxWidth, c.maxHeight) { p.place(0, -above) }
                             }
                         ),
-                    contentPadding = PaddingValues(top = 6.dp, bottom = 40.dp + if (tvPre) HOME_PRECOMPOSE else 0.dp),
+                    contentPadding = PaddingValues(
+                        top = 6.dp + if (tvPre) HOME_PRECOMPOSE_UP else 0.dp,
+                        bottom = 40.dp + if (tvPre) HOME_PRECOMPOSE else 0.dp,
+                    ),
                 ) {
                     if (expiresIn != null) item(key = "expiry") { ExpiryNotice(expiresIn!!) }
                     if (hero.isNotEmpty()) item(key = "hero") { HeroCarousel(hero) }
@@ -348,15 +349,30 @@ private suspend fun revealRow(key: Any, index: Int) {
     // La pantalla de verdad (la lista se mide más alta para preparar las filas siguientes).
     val container = (HomeViewport.height.takeIf { it > 0 } ?: info.viewportSize.height).toFloat()
     val size = item.size.toFloat()
-    val offset = item.offset.toFloat()
+    val offset = (item.offset - HomeViewport.top).toFloat() // desde arriba de la pantalla de verdad
     val margin = (container * 0.14f).coerceAtMost(container - size).coerceAtLeast(0f)
     val delta = when {
         offset < margin -> offset - margin
         offset + size > container - margin -> offset + size - (container - margin)
         else -> 0f
     }
-    android.util.Log.d("PEPSCROLL", "${System.currentTimeMillis() % 100000} reveal delta=$delta")
-    if (delta != 0f) st.animateScrollBy(delta, ROW_SCROLL)
+    if (delta != 0f) smoothScroll { st.animateScrollBy(delta, ROW_SCROLL) }
+}
+
+/**
+ * Los desplazamientos de Inicio duran siempre lo mismo, aunque el aparato tenga las animaciones aceleradas (la Mi Box
+ * de Suso las tiene a 0,5x: el movimiento duraba la mitad y se veía a saltos). El resto de animaciones respeta el ajuste.
+ */
+internal suspend fun smoothScroll(block: suspend () -> Unit) =
+    kotlinx.coroutines.withContext(object : androidx.compose.ui.MotionDurationScale {
+        override val scaleFactor = 1f
+    }) { block() }
+
+/** Vuelve arriba del todo (la portada), con el mismo movimiento suave que entre filas. */
+internal suspend fun scrollHomeToTop() {
+    val st = UiState.homeList
+    if (st.firstVisibleItemIndex == 0) smoothScroll { st.animateScrollBy(-st.firstVisibleItemScrollOffset.toFloat(), ROW_SCROLL) }
+    else st.animateScrollToItem(0)
 }
 
 /** Cambio de fila en Inicio: arranca despacio, acelera y frena despacio, en 0,6 s (antes salía disparado). */
@@ -374,7 +390,11 @@ private fun episodeCode(p: com.suso.miiptv.data.PlayItem): String? {
 /** Alto de lista que se prepara por debajo de la pantalla (no se ve), para que bajar no se pare a medio camino. */
 private val HOME_PRECOMPOSE = 700.dp
 
-/** Alto real de la pantalla de Inicio, en píxeles (la lista se mide más alta). */
+/** Ídem por encima de la pantalla (al subir). */
+private val HOME_PRECOMPOSE_UP = 400.dp
+
+/** Alto real de la pantalla de Inicio y lo que la lista sobresale por arriba, en píxeles (la lista se mide más alta). */
 private object HomeViewport {
     var height = 0
+    var top = 0
 }

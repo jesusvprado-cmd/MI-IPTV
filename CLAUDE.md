@@ -148,8 +148,10 @@ Si Suso lo pide, se puede instalar y probar cada versión directamente:
   guardan en el aparato (`Tmdb.kt`). Con clave, la portada solo enseña títulos con logo (`rememberHeroItems`: mira
   hasta 24 recientes y se queda con 8); si ninguno lo tiene, los de siempre. La clave nunca va en el código: el repositorio es público.
 - Inicio con mando: la lista no se mueve sola con el cursor (`NoBringIntoView`); cada fila se coloca con un solo
-  movimiento (`revealRow`, margen 14 %). La lista se mide 700 dp más alta que la pantalla (`HOME_PRECOMPOSE`) para que
-  las filas de abajo estén preparadas: «TV en directo» paraba la Mi Box medio segundo a mitad del movimiento.
+  movimiento (`revealRow`, margen 14 %). La lista se mide más alta que la pantalla (700 dp por debajo, `HOME_PRECOMPOSE`, y 400
+  por encima, `HOME_PRECOMPOSE_UP`) para que las filas de abajo y de arriba estén preparadas: «TV en directo» paraba la Mi
+  Box medio segundo a mitad del movimiento. El movimiento (0,6 s, arranque y frenada suaves) ignora la escala de
+  animaciones del aparato (`smoothScroll`): la Mi Box de Suso la tiene a 0,5x y duraba la mitad.
 - Filas de Inicio (todas): 24 dp entre carátulas, para que la del cursor no toque a sus vecinas al crecer.
 - Portada de Inicio: debajo, solo puntitos quietos (el actual en verde); sin la barrita que se llenaba con el tiempo.
 - Inicio: cada destacado de la portada dura 6 s, también en modo ligero (12 s se hacía muy lento, a petición de Suso).

@@ -185,7 +185,7 @@ fun HeroCarousel(items: List<Item>) {
     LaunchedEffect(focused) {
         if (focused) {
             delay(40)
-            runCatching { UiState.homeList.animateScrollToItem(0) }
+            runCatching { scrollHomeToTop() }
         }
     }
 
