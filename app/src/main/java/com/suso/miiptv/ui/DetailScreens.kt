@@ -175,7 +175,7 @@ private fun BoxScope.HeroImage(url: String?) {
             Box(
                 Modifier.fillMaxSize().background(
                     Brush.horizontalGradient(
-                        0f to C.bg, 0.3f to C.bg.copy(alpha = 0.85f), 0.55f to C.bg.copy(alpha = 0.4f), 0.8f to Color.Transparent,
+                        0f to C.bg, 0.3f to C.bg.copy(alpha = 0.9f), 0.55f to C.bg.copy(alpha = 0.5f), 0.8f to Color.Transparent,
                     )
                 )
             )
@@ -217,7 +217,8 @@ private const val PLOT_LINES = 2
  * para que la cabecera muestre sus datos sin pulsar OK.
  */
 @Composable
-private fun RelatedRow(item: Item, onPreview: (Item) -> Unit) {
+private fun RelatedRow(item: Item, hs: HeaderState) {
+    val onPreview: (Item) -> Unit = { x -> hs.previewItem = x }
     val ctx = LocalContext.current
     var related by remember(item.key) { mutableStateOf<List<Item>>(emptyList()) }
     LaunchedEffect(item.key) {
@@ -234,6 +235,7 @@ private fun RelatedRow(item: Item, onPreview: (Item) -> Unit) {
             emptyList()
         }
     }
+    LaunchedEffect(related) { if (related.isNotEmpty()) hs.prefetch(related) }
     if (related.isEmpty()) return
     // Mismo margen que el resto de la ficha (en el móvil y la tablet es más estrecho que en la tele).
     val side = detailStart()
@@ -245,7 +247,8 @@ private fun RelatedRow(item: Item, onPreview: (Item) -> Unit) {
         // Arriba más aire (24 dp): la carátula con el cursor crece y no debe tocar el título de la fila.
         LazyRow(
             contentPadding = PaddingValues(start = side, end = side, top = 24.dp, bottom = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            // 24 dp, como en Inicio: la del cursor crece y con 14 casi tocaba a sus vecinas.
+            horizontalArrangement = Arrangement.spacedBy(24.dp),
         ) {
             val rk = uniqueKeys(related) { it.key }
             itemsIndexed(related, key = { i, _ -> rk[i] }) { _, x ->
@@ -426,7 +429,22 @@ private class HeaderState {
     var fullOpen by mutableStateOf(false)
     val cache = HashMap<String, HeaderInfo>()
     val moreFr = FocusRequester()
+
+    /**
+     * Carga por adelantado, de una en una, las fichas de los primeros relacionados, para que al pasar por ellos
+     * la información salga al momento (antes se pedía al llegar y tardaba).
+     */
+    suspend fun prefetch(items: List<Item>) {
+        delay(600) // primero la ficha abierta
+        for (x in items.take(PREFETCH_COUNT)) {
+            if (cache.containsKey(x.key)) continue
+            cache[x.key] = loadHeader(x, withLogo = true)
+        }
+    }
 }
+
+/** Relacionados cuya ficha se carga por adelantado al abrir una película o serie. */
+private const val PREFETCH_COUNT = 10
 
 @Composable
 private fun rememberHeaderState(key: String): HeaderState {
@@ -448,7 +466,10 @@ private fun rememberHeaderState(key: String): HeaderState {
             st.previewInfo = null
             return@LaunchedEffect
         }
-        delay(350)
+        // Ya cargada por adelantado (ver [prefetch]): sale al instante. Si no, una espera corta para no pedir
+        // fichas mientras se pasa deprisa por las carátulas (antes 350 ms).
+        st.cache[p.key]?.let { st.previewInfo = it; return@LaunchedEffect }
+        delay(150)
         val h = st.cache[p.key] ?: loadHeader(p, withLogo = true).also { st.cache[p.key] = it }
         if (st.previewItem?.key == p.key) st.previewInfo = h
     }
@@ -560,7 +581,7 @@ fun MovieDetailScreen(item: Item) {
                     }
                 }
                 if (showRelated) {
-                    RelatedRow(item) { x -> hs.previewItem = x }
+                    RelatedRow(item, hs)
                     Spacer(Modifier.height(22.dp))
                 }
             }
@@ -793,7 +814,7 @@ fun SeriesDetailScreen(item: Item) {
                     Column(Modifier.fillMaxWidth()) {
                         Spacer(Modifier.height(24.dp))
                         CompositionLocalProvider(LocalBringIntoViewSpec provides TvBringIntoView) {
-                            RelatedRow(item) { x -> hs.previewItem = x }
+                            RelatedRow(item, hs)
                         }
                     }
                 }

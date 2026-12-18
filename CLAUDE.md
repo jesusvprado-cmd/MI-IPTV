@@ -115,7 +115,7 @@ Si Suso lo pide, se puede instalar y probar cada versión directamente:
   previa · OK para abrir» (quitada a petición de Suso: OK abre sin que haga falta decirlo). Sinopsis de 2 líneas en películas y
   series (`PLOT_LINES`), sin dirección ni reparto: todo eso en el botón «Sinopsis» (antes «Leer más»). En la tele, imagen
   de fondo a pantalla completa (encuadrada arriba, oscurecida a la izquierda y abajo) y logo de TMDB en vez del título
-  (si no hay, el título en texto), también al pasar por un relacionado, y carátulas relacionadas de 105 dp con 24 dp encima
+  (si no hay, el título en texto), también al pasar por un relacionado, y carátulas relacionadas de 105 dp, 24 dp entre ellas y 24 dp encima
   para que al crecer no toquen «Títulos relacionados». Notas siempre con un decimal y coma («8,3», `ratingText`), también en Inicio (verde).
 - Películas y Series con mando: ▼ desde el menú va a las carátulas; la lista de categorías solo con ◀.
 - Carátulas como en Pepino+: solo crece la imagen con el cursor (el título de debajo baja lo que crece, sin
@@ -131,7 +131,8 @@ Si Suso lo pide, se puede instalar y probar cada versión directamente:
 - Títulos relacionados: OK sobre uno lo reproduce directamente (`Actions.playRelated`: película donde se dejó; serie,
   último episodio empezado o el primero). ▲ abre su ficha, con el cursor en Reproducir (`Actions.openRelated`). Desde la
   ficha original se apila (Atrás vuelve a ella); de relacionado en relacionado cada uno sustituye al anterior, así
-  que un solo Atrás vuelve a la original. Sin título bajo esas carátulas: ya sale arriba al pasar el cursor. Títulos sin prefijos de lista («ES - »).
+  que un solo Atrás vuelve a la original. Sin título bajo esas carátulas: ya sale arriba al pasar el cursor. Las fichas de los 10 primeros
+  relacionados se cargan por adelantado (`HeaderState.prefetch`) para que la información salga al momento. Títulos sin prefijos de lista («ES - »).
 - Portada de Inicio: solo el título y «★ nota · Serie/Película · año · género» (sin duración, sinopsis ni etiquetas
   NUEVO/FHD), y los botones Ver y Más info.
 - Portada de Inicio como en Pepino+: la imagen ocupa todo el ancho y se oscurece solo donde hay texto (a la izquierda,
