@@ -457,8 +457,10 @@ private class HeaderState {
 private const val PREFETCH_COUNT = 10
 
 @Composable
-private fun rememberHeaderState(key: String): HeaderState {
-    val st = remember(key) { HeaderState() }
+private fun rememberHeaderState(key: String, initialOverflow: Boolean = false): HeaderState {
+    // [initialOverflow]: con la ficha ya en memoria, «Sinopsis» sale desde el principio (antes aparecía un instante
+    // después y empujaba el corazón y el tráiler).
+    val st = remember(key) { HeaderState().also { it.overflow = initialOverflow } }
     // Al cerrar el panel de la sinopsis, el foco vuelve a «Leer más».
     var wasOpen by remember(key) { mutableStateOf(false) }
     LaunchedEffect(st.fullOpen) {
@@ -519,7 +521,7 @@ fun MovieDetailScreen(item: Item) {
             runCatching { playFr.requestFocus() }
         }
     }
-    val hs = rememberHeaderState(item.key)
+    val hs = rememberHeaderState(item.key, det != null && (!det.plot.isNullOrBlank() || det.director != null || det.cast != null))
     // Logo de TMDB en vez del título (si hay clave en Ajustes y el proveedor da el id); si no, el título en texto.
     // Si ya se buscó (al pasar por su carátula), sale desde el principio: sin el título en texto antes del logo.
     val logo by androidx.compose.runtime.produceState(com.suso.miiptv.data.Tmdb.cached(det?.tmdbId, tv = false), det?.tmdbId) {
@@ -639,7 +641,7 @@ fun SeriesDetailScreen(item: Item) {
     val lastEp: Prefs.Progress? = remember(pv) { Repo.prefs.progressList().firstOrNull { it.play.key.startsWith("EP|${item.id}|") } }
     val firstFr = remember { FocusRequester() }
     val restoring = remember { FocusMemory.restore != null }
-    val hs = rememberHeaderState(item.key)
+    val hs = rememberHeaderState(item.key, det != null && (!det.plot.isNullOrBlank() || det.cast != null))
     // Sin nada empezado: botón para ver el primer episodio de la serie.
     val firstSeason = det?.seasons?.firstOrNull { it.second.isNotEmpty() }
     val hasPlay = lastEp != null || firstSeason != null
