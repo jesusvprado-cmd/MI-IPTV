@@ -37,7 +37,7 @@ object Actions {
         }
         val top = UiState.stack.lastOrNull()
         val fromRelated = (top as? Screen.Movie)?.related == true || (top as? Screen.Series)?.related == true
-        if (fromRelated) UiState.replaceTop(s) else UiState.push(s)
+        if (fromRelated) UiState.replaceTop(s) else UiState.push(s, returnFocus = false)
     }
 
     fun playLive(ctx: Context, list: List<Item>, index: Int, fromPreview: Boolean = false) {

@@ -96,8 +96,12 @@ object UiState {
     private val tabRequesters = HashMap<Tab, FocusRequester>()
     fun tabRequester(t: Tab): FocusRequester = tabRequesters.getOrPut(t) { FocusRequester() }
 
-    fun push(s: Screen) {
-        focusStack.add(FocusMemory.last)
+    /**
+     * [returnFocus] = false: al volver, la pantalla de debajo coloca el cursor como al abrirla (p. ej. en Reproducir),
+     * no donde estaba (desde un título relacionado, volvía a su carátula y arriba se veía otra vez ese título).
+     */
+    fun push(s: Screen, returnFocus: Boolean = true) {
+        focusStack.add(if (returnFocus) FocusMemory.last else null)
         stack.add(s)
     }
 
