@@ -141,6 +141,7 @@ Si Suso lo pide, se puede instalar y probar cada versión directamente:
   al 72 % de tamaño (`PhoneLandscapeScale`, baja la densidad); antes la imagen se ampliaba y el texto llenaba el alto.
 - Sin `tmdb_id` del proveedor (casi todas las series): se busca en TMDB por el nombre y el año (`Tmdb.findId`, `tmdbs_`),
   para tener logo, edad y fondo. En series, el año del nombre («(2011)») pasa a la línea de datos.
+- Ficha de series: cabecera fija al 54 % del alto (antes 46 %), para que quepan las 2 líneas de sinopsis con el logo.
 - Edad recomendada: solo la española de TMDB (`Tmdb.age`: release_dates / content_ratings, «ES»), como «+16» o «TP»,
   sin recuadro, en gris, antes de la nota: «2026 · 1:16h · Terror · +16 · ★ 6,2» (ficha y portada de Inicio). Sin
   española no se pone nada. Se guarda en el aparato (`tmdba_`), reintento a la semana si no hay.
